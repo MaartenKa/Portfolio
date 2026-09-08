@@ -8,14 +8,16 @@
   <meta name="description"
     content="Persoonlijk portfolio van Maarten Kamps - QA, software testing en test automation." />
   <title>Maarten Kamps | QA & Test Automation</title>
-
   <link rel="stylesheet" href="css/style.css" />
 </head>
 
 <body>
   <header class="site-header">
     <nav class="navbar container">
-      <button class="menu-toggle" id="menu-toggle" aria-label="Open navigatie" aria-expanded="false"></button>
+      // Button used for mobile devices see mail.js
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open navigatie" aria-expanded="false">
+        ☰
+      </button>
 
       <ul class="nav-links" id="nav-links">
         <li><a href="index.html" class="active">Home</a></li>
@@ -103,7 +105,9 @@
               fout optreed. Je moet kritisch nadenken en spoort fouten op voordat gebruikers ze tegenkomen. Je helpt bij
               het verbeteren van het product.
             </p>
-            <a href="testing.html" class="card-link"> Meer over testing → </a>
+            <div class="link-below">
+              <a href="testing.html" class="card-link"> Meer over testing → </a>
+            </div>
           </article>
 
           <article class="card">
