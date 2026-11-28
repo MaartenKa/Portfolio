@@ -151,6 +151,8 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
 | [PLAYWRIGHT.md](Project-documentation/PLAYWRIGHT.md)                             | Projectopbouw, Page Objects, conventies, commando's |
 | [TESTPLAN.md](Project-documentation/TESTPLAN.md)                                 | Teststrategie, testmatrix G1–G13, roadmap           |
 | [TEST-SUITE-STATUS.md](Project-documentation/TEST-SUITE-STATUS.md)               | Actuele backlog: wat gedaan is en wat nog open is   |
+| [DEFECT-LOG.md](Project-documentation/DEFECT-LOG.md)                             | Defectregister: ID's, ernst en de testcase die het opheft |
+| [EXPLORATORY-LOG.md](Project-documentation/EXPLORATORY-LOG.md)                   | Charters en sessieregister voor de handmatige checks |
 | [PLAN-HERO-SOFT-3D.md](Project-documentation/PLAN-HERO-SOFT-3D.md)               | Plan en resultaat van de soft-3D homepage-card     |
 | [BESTPRACTICES.md](Project-documentation/BESTPRACTICES.md)                       | ISTQB-, Playwright-methodiek en commentaarconventies |
 | [CI-OVERVIEW.md](Project-documentation/CI-OVERVIEW.md)                           | CI/CD in gewoon taalgebruik + bestandsgids          |
@@ -181,7 +183,10 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   Chromium met eigen DOM-asserts. axe-core en Lighthouse zijn niet opgenomen
   (`package.json` heeft geen extra dependency), dus screenreader-gedrag en
   performance-meting blijven handmatig; visual baselines (VIS-01) staan als fase 5 in het
-  testplan. De E2E-laag is gebouwd (zes flows S1–S6, `playwright/tests/e2e/e2e.spec.ts`);
+  testplan. De charters en het sessieregister van die handmatige practice staan in
+  [EXPLORATORY-LOG.md](Project-documentation/EXPLORATORY-LOG.md), de opgeheven defects
+  met ID, ernst en testcase-link in [DEFECT-LOG.md](Project-documentation/DEFECT-LOG.md),
+  en de dekking per acceptatiecriterium in `TESTPLAN.md` §15.2. De E2E-laag is gebouwd (zes flows S1–S6, `playwright/tests/e2e/e2e.spec.ts`);
   `compatibility/` en `regression/` zijn nog gereserveerd. De accessibility-suite inclusief
   de vier CIH-08-tests en de E2E-laag draaiden groen in de CI: run 76 met 152/152 op de
   runner. De submit-guard van het contactformulier en de `maxlength`-limieten van de
