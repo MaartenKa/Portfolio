@@ -156,7 +156,10 @@ kader gebruikt om de scope te bepalen en prioriteiten te onderbouwen.
 **Acceptatiecriteria:** een release is acceptabel wanneer de in §11 genoemde
 release-target-criteria én de Definition of Done per test (§14) gelden. De
 statuslegenda in §5 maakt zichtbaar welke criteria nu al door de suite worden
-gedekt en welke pas na fase 1–7.
+gedekt en welke pas na fase 1–7. **De dekking per criterium — criterium →
+testcase, met de niet-gedekte delen expliciet — staat in §15.2.** De open
+defecten met ID, ernst en testcase-link staan in `DEFECT-LOG.md`; de handmatige
+en exploratoire charters en hun sessies staan in `EXPLORATORY-LOG.md`.
 
 ---
 
@@ -282,6 +285,11 @@ uitgevoerde UAT.
   scroll, sticky-header, `backdrop-filter`-compat (oudere Safari), emoji/☰-fallback.
 - Verifieer handmatig: echte Formward-eindpunt (éénmalige smoke, niet in CI),
   HTTPS + CSP/headers op de live-host, e-mail-daadwerkelijk ontvangen.
+
+De charters uit deze twee bullets — en de zes andere handmatige onderzoeken van
+§5.2 en §5.4 — staan als charterlijst in `EXPLORATORY-LOG.md` §1, met het
+sessieregister in §2 en de follow-up naar `DEFECT-LOG.md` of naar een testcase.
+Een exploratoire sessie zonder registratie is geen bewijs (§12.4).
 
 ### 5.4 Testtypes volgens ISTQB — toewijzing aan dit project
 
@@ -780,7 +788,9 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
 3. **Geen blokkerende of hoge defects** in de gedekte gebieden; bekende
    niet-blokkerende issues zijn gedocumenteerd. De sitemap/robots-contradictie (SEO-04)
    en de compacte-layout-dekking (8 van de 10 pagina's hebben `.button`-elementen) zijn
-   documentvindingen, geen defecten.
+   documentvindingen, geen defecten. De 8 opgeheven defecten met ernst en
+   testcase-link staan in `DEFECT-LOG.md`, met de trace testcase ↔ defect in §3
+   en de stand van de open defecten in §5 van dat bestand.
 4. **Determinisme** — de suite is herhaalbaar groen: lokaal met `retries: 0`, CI met
    `retries: 2` als vangnet. Een test die alleen via een retry slaagt, telt als
    **flaky** en moet worden onderzocht (zie §12.1).
@@ -852,6 +862,12 @@ stappen tot reproduceren, verwacht vs. daadwerkelijk resultaat, viewport/browser
 screenshot/trace (Playwright `retain-on-failure`). Triage door de QA Engineer;
 fix-ownership bij de ontwikkelaar/site (zie §13 Rollen).
 
+**Het register is de plaats waar dat gebeurt:** `DEFECT-LOG.md` geeft élke
+registratie een defect-ID (D-01…), de ernst uit de legenda hierboven, de status,
+de viewport/browser, de reproduceerstappen en de testcase die het opheft, met de
+trace testcase ↔ defect in §3 van dat bestand. De regel "een defect is géén
+testcase" is daar expliciet opgenomen; de testcase is het bewijs van de opheffing.
+
 ### 12.2 Opschortingscriteria (test suspension)
 
 Testing wordt opgeschort wanneer:
@@ -878,6 +894,10 @@ Na de laatste run van een release-target worden vastgelegd:
 - de actuele traceabilitytabel (§15), inclusief welke cases **Bestaand** zijn;
 - lessons learned en de reden van een planwijziging; bij een volgende release
   wordt de planversie in de kop van dit document bijgewerkt.
+
+De closure-log staat als §8 in `TEST-SUITE-STATUS.md`, de sessies en de open
+charters uit §5.3 in `EXPLORATORY-LOG.md` §2, en de open defecten met ernst uit
+§12.1 in `DEFECT-LOG.md` §5.
 
 ---
 
@@ -997,6 +1017,44 @@ werk, niet als bewijs.
 > fase 5. F8 is op 28 november 2026 gebouwd en staat sindsdien in deze tabel. De tabel beschrijft de bestaande suite — inclusief de non-functionele suites
 > uit stap 2 (RESP-01, SEO-01…04, LINK-01/LINK-02/IMG-01) en de accessibility-suite.
 
+### 15.2 Dekking per acceptatiecriterium
+
+De tabel hierboven mapt **doel → testcase**. Deze tabel mapt **criterium →
+testcase**, zoals `Obselete/REVIEW-TESTPLAN.md` regels 103–105 vragen en
+`TEST-SUITE-STATUS.md` §4.2 als open punt noteerde. De criteria zijn de
+release-target-criteria van §11, de Definition of Done per test uit §14 en de
+aanname "niet-functioneel binnen drempels" uit §3.3. De dekkings-metric van §11
+telt alleen een testcase met status **Bestaand**; geplande cases tellen niet mee.
+De open defecten en de open charters staan in `DEFECT-LOG.md` en
+`EXPLORATORY-LOG.md`.
+
+| ID | Acceptatiecriterium (bron) | Testcases / poort | Status | Restdekking |
+| --- | --- | --- | --- | --- |
+| AC-01 | Smoke 100%: alle pagina's laden, geen console- of page-errors, inclusief de 404-fallback (§11 release-target 1) | SM-01, SM-02, SM-03 in `playwright/tests/smoke/smoke.spec.ts` (10 tests) | Gedeeld | de live 404-fallback van GitHub Pages op een onbekend pad is een handmatige check (charter EX-07); de smoke-set heeft `retries: 0` zodat een blijvende hostfout als failure telt |
+| AC-02 | Functioneel: NAV-01…NAV-05, F1…F10, MENU-01…MENU-10, CIH-01…CIH-05 en E2E-01…E2E-06 (§11 release-target 2) | de vijf functionele spec-bestanden plus `playwright/tests/e2e/e2e.spec.ts`; de datasuite CIH-06/07 (9 tests) als poort | Gedekt: de F-matrix is 10/10 bestaand (F8 gebouwd 28 november 2026, §7.1 regel R8), de E2E-laag is bestaand (6 flows) | — |
+| AC-03 | Non-functioneel: RESP-01, A11Y-01…A11Y-04, SEO-01…SEO-04, LINK-01, LINK-02, IMG-01, VIS-01, PERF-01 en HTML-01 op alle 10 pagina's (§11 release-target 3, §5.2) | `responsive.spec.ts` (8), `accessibility.spec.ts` (21, inclusief CIH-08), `seo.spec.ts` (32), `content-integrity.spec.ts` (11) en `npm run validate:html` als poort voor HTML-01 | Gedeeld: **8 van de 10 cases van dit criterium bestaan**; VIS-01 en PERF-01 staan als Gepland in §15 (G9 en G10, fase 5) | screenreader-uitvoering en echte devices blijven handmatig (EX-04, EX-01); de drempels van §5.2 bestaan op papier, de meting bestaat niet (EX-05, EX-06) |
+| AC-04 | Geen blokkerende defects; geen open defect met ernst Hoog zonder workaround; Middel/Laag gedocumenteerd (§11 release-target 4, §12.1, §14) | het defectregister met ID's, ernst en testcase-link: `DEFECT-LOG.md` | Gedekt voor de baseline: 8 registraties, alle 8 opgeheven met een testcase die het gedrag ná de fix bewijst, en 0 open defecten in de gedekte gebieden | het CI-bewijs van D-08 (de submit-guard op de runner) staat open tot de eerste run na de deploy van de 157-suite |
+| AC-05 | Stabiliteit: 5 opeenvolgende groene runs op dezelfde commit, 0 flaky (§11 release-target 5, §12.1) | de CI-record in `docs/data/playwright-history.json`, het Playwright JSON-report, `retries: 0` lokaal in `playwright.local.config.ts` | Gedeeld: lokaal 157/157 met `retries: 0`; in de CI draaiden run 73 (139/139, `passRate` 100) en run 76 (152/152, `suiteTests` 152) groen op dezelfde runner | de 157-suite heeft nog geen CI-run op de runner, en 5 opeenvolgende runs op één commit zijn niet geleverd; de pre-deploy-gate (G12, §10.2) is een open beslispunt |
+| AC-06 | Definition of Done per test, met review op testkwaliteit (§14, §13 reviewrol) | `npm run check` (typecheck + lint met `--max-warnings=0` + html-validate), `npm run test:ci-summary`, de DoD-checks per test | Gedeeld: de poorten groen zijn het meetbare deel van de DoD, en de DoD-checks per test staan in §14 | de reviewrol uit §13 heeft geen PR-workflow: pushes gaan direct naar `main` en de history-commit komt van de bot (`TEST-SUITE-STATUS.md` §4.2; stap 7 in §6) |
+
+**Expliciet niet gedekt** — de delen van de criteria die nu geen testcase hebben:
+
+| Wat het criterium vraagt | Waarom niet gedekt | Waar het staat |
+| --- | --- | --- |
+| VIS-01: visuele baselines met `maxDiffPixelRatio` 0,01 | geen baseline en geen dependency in de repo | Gepland, fase 5; charter EX-06; `TEST-SUITE-STATUS.md` §6 stap 8 |
+| PERF-01: Lighthouse ≥ 90/95/90/90, LCP < 2,5 s, CLS < 0,1, TBT < 200 ms | Lighthouse staat niet in `package.json`; de drempels bestaan, de meting bestaat niet | Gepland, fase 5; charter EX-05; stap 8 |
+| Screenreader-uitvoering op navigatie, menu, formulier en de CI-tabel | Playwright bewijst het DOM-/interactiecontract, niet de stemuitvoering (BESTPRACTICES §34 en §22) | charter EX-04, handmatig |
+| Echte devices en andere engines (iOS/Android, Firefox, WebKit) | de configs definiëren één `chromium`-project; `compatibility/` is een lege map | Gepland, fase 7; charter EX-01 |
+| Echte e-mailontvangst via Formward en de response-headers op de live-host | Formward is een externe, niet-testbare dienst (§3.3 aanname); §3.2 zet security en backend buiten scope | charter EX-02 (bewezen, niet in CI) en EX-03, handmatig |
+| Live 404-fallback van GitHub Pages op een onbekend pad | lokaal test SM-03 `docs/404.html` direct; het pad-gedrag is van de host, niet van de site | charter EX-07, `TEST-SUITE-STATUS.md` §3 punt 2 |
+
+> De dekings-metric van §11 telt de productdoelen G1–G10, G13 en G14.
+> **G9 (VIS-01) en G10 (PERF-01) hebben geen bestaande testcase**; G1–G8, G13 en
+> G14 hebben er minimaal één. Deze criteria-ries is het auditspoor uit
+> `TEST-SUITE-STATUS.md` §4.2, nu meetbaar: de dekkingsmetriek staat op criteria,
+> niet alleen op doelen.
+
+
 ---
 
 ## 16. Deliverables, planning en goedkeuring
@@ -1011,6 +1069,9 @@ werk, niet als bewijs.
 | E2E-gebruikersflows | zes flows S1–S6 (E2E-01…E2E-06), gebouwd (6 tests) | `playwright/tests/e2e/e2e.spec.ts` + `playwright/pages/flows.page.ts`; planbesluit in `TESTPLAN.md` §8.6 en §10 fase 9 |
 | CI-history datalaag | datasuite op `scripts/ci-summary.mjs` — CIH-06/07, gebouwd (9 tests), in de CI bewezen in runs 72, 73, 75 en 76 | `playwright/tests/unit/ci-summary.spec.ts` + `npm run test:ci-summary` + `playwright.unit.config.ts`; plan `PLAN-CI-HISTORY-TESTS.md` §7 |
 | Showcase-media | video-clips van de suite op de portfolio (gepland, §10.4) | kijkmodus in `playwright.local.config.ts` (`PW_VIEW=1`) |
+| Defectbeheer | defectregister met ID's, ernst, status, viewport/browser, reproduceerstappen en testcase-link — gebouwd november 2026: 8 registraties, alle 8 opgeheven, 0 open defecten in de gedekte gebieden | `Project-documentation/DEFECT-LOG.md` + §12.1 en §15.2 AC-04 |
+| Exploratory en handmatige checks | charterlijst uit §5.3 plus sessieregister met de follow-up naar een defect-ID of een testcase — gebouwd november 2026: 8 charters en 3 geregistreerde sessies | `Project-documentation/EXPLORATORY-LOG.md` + §5.3 en §12.4 |
+| Dekking per acceptatiecriterium | criteria → testcase, met de niet-gedekte delen expliciet — gebouwd november 2026 | §15.2 + `TEST-SUITE-STATUS.md` §4.2 en §8 |
 
 **Planning en inspanning:** de fasering staat in §10. Fase 1–3 zijn de
 functionele basis, fase 4–5 de non-functionele kwaliteit en fase 6–7 de
