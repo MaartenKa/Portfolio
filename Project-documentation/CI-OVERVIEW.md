@@ -256,7 +256,7 @@ Twee dingen die opvallen:
 | `playwright/pages/flows.page.ts` | Page object `FlowPage`: journey-continuity voor de E2E-flows — landing op URL én `h1`, footerstate, run-link-contract en de 404-herstelroute |
 | `playwright/tests/e2e/e2e.spec.ts` | **gebouwd**: E2E-gebruikersflows (E2E-01…E2E-06, scenarios S1–S6) — navigatietour, contactjourney, mobiel menu, CI-dashboard, footerreis en 404-herstel. De pyramide-kern uit `TESTPLAN.md` §4 en §8.6 |
 | `playwright/tests/compatibility/`, `regression/` | Nu lege mappen: de plek waar cross-browser (fase 7) en een latere integriteitssuite komen. De gebruikersflows staan inmiddels in `e2e/`, de content-integriteit (LINK/IMG) en SEO in eigen mappen |
-| `Project-documentation/` | `PLAYWRIGHT.md`, `TESTPLAN.md`, `TEST-SUITE-STATUS.md`, `BESTPRACTICES.md`, `CI-PLAYWRIGHT-HISTORY.md` en dit bestand |
+| `Project-documentation/` | `PLAYWRIGHT.md`, `TESTPLAN.md`, `TEST-SUITE-STATUS.md`, `BESTPRACTICES.md`, `CI-PLAYWRIGHT-HISTORY.md`, `DEFECT-LOG.md`, `EXPLORATORY-LOG.md` en dit bestand |
 
 Waarom `base.page.ts` zo belangrijk is voor de CI: de runtime-error check betekent
 dat een kapotte fetch — bijvoorbeeld een ontbrekende history-JSON — de eigen tests
@@ -510,6 +510,8 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
 | `PLAYWRIGHT.md` | Hoe is het testproject opgebouwd: structuur, POM, conventies, commando's |
 | `TESTPLAN.md` | Wat er getest moet worden, en wat er al is |
 | `TEST-SUITE-STATUS.md` | De actuele backlog: wat gedaan is, wat open is, en de theorie–praktijkaudit |
+| `DEFECT-LOG.md` | De defecten met ID, ernst uit het plan, status en de testcase die ze opheft; de trace testcase ↔ defect |
+| `EXPLORATORY-LOG.md` | De charters en de sessies van de handmatige en exploratoire practice, met de follow-up naar een defect of een testcase |
 | `PLAN-CI-HISTORY-TESTS.md` | Testsoort van de CI-history tests, de plaats ervan in `TESTPLAN.md` en de roadmap |
 | `PLAN-DEPENDENCY-UPGRADES.md` | Versiebeleid en de upgrade-reeks (Node, npm, actions, de CI-deprecation-warns) |
 | `PLAN-HERO-SOFT-3D.md` | Plan en resultaat van de soft-3D homepage-card |

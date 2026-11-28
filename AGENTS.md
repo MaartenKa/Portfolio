@@ -10,6 +10,8 @@ Relevante bestanden staan in de map `Project-documentation` van de portfoliofold
 - CI-OVERVIEW.md : CI/CD in gewoon taalgebruik + bestandsgids van het CI-proces
 - PLAN-CI-HISTORY-TESTS.md : plan voor de CI-history tests (testsoort, testplan-koppeling, roadmap)
 - PLAN-DEPENDENCY-UPGRADES.md : plan voor versie-upgrades (de CI-deprecation-warns, Node-, npm- en action-peil)
+- DEFECT-LOG.md : defectregister met ID's, ernst uit het testplan en de testcase die het opheft
+- EXPLORATORY-LOG.md : charters en sessieregister voor de handmatige en exploratoire checks
 
 
 Buiten die map, op de repo-root:
