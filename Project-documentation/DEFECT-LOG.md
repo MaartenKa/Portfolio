@@ -1,0 +1,95 @@
+# Defectregister — portfolio
+
+> **Status:** actueel register, november 2026.
+> Dit register is het artefact dat `TESTPLAN.md` §12.1, §12.4 en §14 (Definition of
+> Done) vragen: elk defect met een ID, de ernst uit §12.1 en de link naar de
+> testcase die het opheft. De regel uit §12.1 blijft: **een defect is géén
+> testcase.** De testcase is het bewijs; het register is de lijst van wat er mis
+> was en welk bewijs het opheft.
+> Bewijzen zijn de stand in de bestanden en de meting van de poorten, niet
+> commit-SHA's.
+
+## 1. Ernstlegenda (uit `TESTPLAN.md` §12.1)
+
+| Ernst      | Definitie                                   | Voorbeeld uit §12.1             |
+| ---------- | ------------------------------------------- | --------------------------------- |
+| Blokkerend | site onbruikbaar / data-verlies             | pagina laadt niet; formulier crasht |
+| Hoog       | kernfunctionaliteit defect, geen workaround | navigatie-link naar verkeerde URL |
+| Middel     | functioneel gebrekkig met workaround        | focus-ordening verstoord          |
+| Laag       | kosmeetisch / typografisch                  | tyfo in tekst; kleine margin      |
+
+## 2. Register
+
+| ID | Onderwerp | Ernst | Status | Gevonden in | Verwacht vs. werkelijk | Viewport / browser | Testcase (ID) | Bewijs in de repo |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D-01 | Raw `&` in de tekst van `docs/curriculum.html` | Laag | Opgelost | De HTML-validering (HTML-01); vóór dit register stond het als openstaand, gedocumenteerd defect in `TESTPLAN.md` §11 | De strikte HTML-validator accepteert geen losse `&` in tekst / één losse `&` liet de validering van de pagina falen | statische HTML, alle browsers | HTML-01 | `&amp;` in `docs/curriculum.html`; `npm run validate:html` groen op alle 10 pagina's, als poort vóór de tests in `playwright.yml` |
+| D-02 | Skip-link zette de focus niet op de hoofdinhoud: `main` was niet focusbaar | Middel | Opgelost | Accessibility-review van de site (de P2-fixen in `PLAYWRIGHT.md` §4); het veld stond vóór dit register niet genoteerd | Enter op de skip-link moet de focus op de hoofdinhoud zetten / een niet-focusbaar element nam de focus niet over, dus de sprong was toetsenbord-technisch weg | alle 10 pagina's, Chromium en screenreader, desktop | A11Y-03 | `main id="hoofdinhoud" tabindex="-1"` in alle 10 pagina's van `docs/`, met de site-comment die de `tabindex` uitlegt; `A11Y-03: de skip-link brengt de focus naar de hoofdinhoud` in `playwright/tests/accessibility/accessibility.spec.ts` |
+| D-03 | Decoratieve emoji-icoontjes en pijlen kregen een accessible name | Middel | Opgelost | Accessibility-review van de site (P2-fixen, `PLAYWRIGHT.md` §4) | Decoratie mag de screenreader niet lezen / 44 `.card-icon`-emoji's en decoratieve pijl-`span`-elementen werden voorgelezen | alle pagina's met cards, Chromium + screenreader | A11Y-02, A11Y-03 | `aria-hidden="true"` op de decoratieve iconen in `docs/`; de per-pagina-structuurtest in `accessibility.spec.ts` op alle 10 pagina's |
+| D-04 | Section-labels stonden in het Engels op een Nederlandse site | Middel | Opgelost | Accessibility-review van de site (P2-fixen, `PLAYWRIGHT.md` §4) | Section-labels zijn in de taal van de site / de `aria-label`s waren Engelstalig | alle pagina's, Chromium + screenreader | A11Y-02, A11Y-03 | Nederlandse `aria-label`s in `docs/` (o.a. `Intro`, `Meer weten`, `Naar GitHub`, `Contact`, `Vaardigheden`); de per-pagina-structuurtest op alle 10 pagina's |
+| D-05 | Placeholder-tekst had contrast beneden de AA-drempel | Middel | Opgelost | Accessibility-review van de site (P2-fixen, `PLAYWRIGHT.md` §4) | Placeholder-contrast ≥ 4,5:1 (WCAG 1.4.3) / de semi-transparante invoerachtergrond maakte de berekende ratio lager | contactformulier, desktop en mobiel, Chromium | A11Y-04 | placeholderkleur `#94a3b8` in de site-CSS; de gemeten ratio via `playwright/utils/contrast.ts` tegen de samengestelde achtergrondketen is ≥ `MIN_CONTRAST_AA` (4,5) in `A11Y-04: de placeholder heeft voldoende contrast tegen de invoerachtergrond` |
+| D-06 | Hero-tekst viel weg in high-contrast / forced-colors-modus | Middel | Opgelost | Accessibility-review van de site (P2-fixen, `PLAYWRIGHT.md` §4) | De hero-tekst blijft leesbaar in high-contrastmodus / `color: transparent` met `background-clip: text` maakte de tekst volledig onzichtbaar | homepage, Windows High Contrast / forced-colors, Chromium | A11Y-04 | `@media (forced-colors: active)` met `color: CanvasText` en zonder gradient-clip in `docs/css/style.css`; `A11Y-04: de hero-tekst blijft leesbaar in forced-colors-modus` in `accessibility.spec.ts` |
+| D-07 | Lange woorden en URLs braken de kolom: horizontale scroll op smalle viewports | Hoog | Opgelost | **CI-run 72** — vier RESP-01-cases faalden met in elke poging dezelfde maat, dus géén testflake | De pagina past in de viewport zonder horizontale scroll / de documentbreedte liep 37–46 px boven de viewport: `automation.html` 533/533/432/355 px op 500/499/390/320, `testing.html` 342 px op 320, `contact.html` 393/323 px, `privacy.html` 337 px | runner (GitHub Actions, bredere uitvalfont) op 500×640, 499×640, 390×844 en 320×568; lokaal reproduceerbaar met de wide-font proxy op de lokale `docs/`-build | RESP-01 | `overflow-wrap: break-word` op `body` in `docs/css/style.css`; na de fix is `scrollWidth == innerWidth` op alle 10 pagina's in alle 7 viewports, en run 73 draaide de 139-suite groen op dezelfde runner (139/139, `passRate` 100) |
+| D-08 | Het contactformulier had geen veldlimiet in de HTML en geen submit-guard: een dubbele actie kan twee POSTs naar Formward sturen | Hoog | Opgelost (het CI-bewijs van de site-JS staat open) | Uit de conditie-actietabel van `TESTPLAN.md` §7.1, regel R8: "de dubbele submit-actie gaat met maximaal één POST naar Formward, de redirect blijft idempotent" stond daar als Gepland zonder guard | Slechts één geldige submit mag één POST produceren, en de velden hebben een specificatiegrens om te bounderen / zonder `maxlength` was er geen grens en zonder guard kon een tweede submit een tweede POST sturen | contactformulier, Chromium met gemockt Formward-endpoint, desktop | F8a, F8b, F8c, F8d, F8e | `id="contact-form"` en `maxlength` (60 op naam, 100 op onderwerp, 500 op bericht) in `docs/contact.html`; de guard in `src/ts/main.ts` (`dataset.submitted` en `preventDefault()`), gebouwd in `docs/js/ts/main.js`; contact-suite 21/21 en de suite 157/157 lokaal op 28 november 2026 |
+
+## 3. Trace testcase ↔ defect
+
+De kolom **Locatie** is het bewijs dat de testcase in de suite staat; de tellingen zijn
+gemeten met `npx playwright test --list` (157 tests in 12 files).
+
+| Defect | Testcase-ID | Locatie van de testcase | Wat de testcase na de fix bewijst |
+| --- | --- | --- | --- |
+| D-01 | HTML-01 | `npm run validate:html` over `docs/**/*.html` — de CI-poort vóór de tests, geen Playwright-test | de HTML van alle 10 pagina's is strikt geldig |
+| D-02 | A11Y-03 | `playwright/tests/accessibility/accessibility.spec.ts` | Enter op de skip-link zet de focus op `#hoofdinhoud` |
+| D-03, D-04 | A11Y-02, A11Y-03 | `playwright/tests/accessibility/accessibility.spec.ts` (10 per-pagina-tests) | op élke pagina zijn de decoratieve iconen `aria-hidden` en de section-labels Nederlands |
+| D-05 | A11Y-04 | `playwright/tests/accessibility/accessibility.spec.ts` | de gemeten placeholder-ratio tegen de samengestelde achtergrond is ≥ 4,5:1 |
+| D-06 | A11Y-04 | `playwright/tests/accessibility/accessibility.spec.ts` | in forced-colors-modus is de hero-kleur niet `transparent` en de clip niet `text` |
+| D-07 | RESP-01 | `playwright/tests/responsive/responsive.spec.ts` (7 viewports × alle 10 pagina's) | `scrollWidth == innerWidth` op de gemeten CSS-grenzen 850/849 en 500/499 |
+| D-08 | F8c, F8d, F8e, F8a, F8b | `playwright/tests/functional/contact-functional.spec.ts` (contact-suite 21 tests) | de limieten staan in het formulier, de velden vullen tot op de limiet, een bericht boven de limiet wordt afgekapte, bij een ongeldige submit staat de guard niet op, en de dubbele submit-actie levert maximaal één POST |
+
+## 4. Expliciet géén defect
+
+Deze vier bevindingen staan in de documentatie en zijn géén defect. Ze worden hier
+genoemd, zodat de registerlijst niet als afrekening van de site wordt gelezen.
+
+| Bevinding | Waarom géén defect | Waar gedekt |
+| --- | --- | --- |
+| De sitemap publiceert 8 content-pagina's alsof de site indexeerbaar is, terwijl elke pagina `noindex, nofollow` draagt en `robots.txt` `Disallow: /` op `User-agent: *` | een bewuste, gedocumenteerde site-keus; SEO-04 assert de onderlinge consistentie van de gepubliceerde bestanden en de indexatie-keus per pagina, niet de indexeerbaarheid | `playwright/tests/seo/seo.spec.ts` (SEO-04), `TESTPLAN.md` §8.4 en §10.2, `TEST-SUITE-STATUS.md` §2 |
+| `404.html` en `privacy.html` hebben geen `.button`-elementen, dus het full-width-knopcontract geldt op 8 van de 10 pagina's | het contract gaat over knoppen; een assert op een lege lijst zou die twee pagina's onterecht laten falen | `ResponsivePage.expectViewportContract()` in `playwright/pages/responsive.page.ts`, `TEST-SUITE-STATUS.md` §2 |
+| `section.privacy-policy` heeft bewust géén `aria-label` | zonder accessible name is zo'n section geen landmark; de site-keus is expliciet en de suite dukt die keus niet af | `PLAYWRIGHT.md` §4, de per-pagina-structuurtest in `accessibility.spec.ts` |
+| Een 5xx/timeout van de live host tijdens een smoke-check | een omgevingsfout, geen site-defect; de preflight en de host-retry vangen het op, en de smoke-set heeft `retries: 0` zodat een blijvende hostfout als failure telt en niet als flaky | `scripts/site-check.mjs`, `BasePage.gotoWithRetry()`, `TESTPLAN.md` §12.1 (run #64: `testing.html` 503) |
+
+## 5. Stand van de open defects
+
+**Geen open defecten** in de gedekte gebieden: alle acht registraties hier zijn
+opgeheven met een testcase die het gedrag na de fix bewijst. De release-target-criteria
+van `TESTPLAN.md` §11 en de dekking per acceptatiecriterium in §15.2 zijn de plaats
+waar een nieuwe open defect zich meldt; de open punten in `TEST-SUITE-STATUS.md` §3
+zijn dekingspunten, geen defecten.
+
+Open **bewijs**, niet open defect: het CI-bewijs van D-08 — de eerste CI-run na de
+deploy van de 157-suite met de submit-guard. De laatste CI-record is run 76 met 152
+(`suiteTests` 152), dus de guard is lokaal bewezen (157/157) en nog niet op de runner.
+De open punten uit `TEST-SUITE-STATUS.md` §6 stap 7 en stap 8 (de pre-deploy gate,
+cross-browser, Lighthouse en visual baselines) zijn besluiten, geen defecten.
+
+## 6. Conventies voor nieuwe records
+
+- **Eén record per defect.** Meerdere tests die hetzelfde defect ophefen, zijn één
+  rij met meerdere testcase-ID's. Een testcase die een opgeheven defect bewijst,
+  is géén defect (§12.1).
+- **De ernst is de ernst van het gedrag op de site**, niet van de testnaam. Een
+  CI-failure door de omgeving is een omgevingsfout, geen site-defect (§12.1).
+- **Een regel is pas Opgelost** als er een testcase is die het gedrag ná de fix
+  bewijst, plus de meting van die testcase. De bevestiging na de fix is
+  confirmation testing (`TESTPLAN.md` §5.4).
+- **Bewijzen verwijzen naar bestanden en metingen**, niet naar commit-SHA's: de
+  werkbom en de groene poorten (`npm run check`, `npm run test:local`) zijn het
+  bewijs.
+- **Een bevinding uit een exploratoire sessie** begint in `EXPLORATORY-LOG.md` en
+  krijgt hier een ID als het een defect is. Een bewuste keus of een contract dat
+  de suite niet dukt, is géén defect (§4).
+- **Bij test closure** (`TESTPLAN.md` §12.4) worden de open defecten met ernst en
+  workaround uit dit register overgenomen in de closure-log van
+  `TEST-SUITE-STATUS.md` §8.
+
+
