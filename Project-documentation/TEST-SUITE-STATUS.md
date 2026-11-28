@@ -18,6 +18,16 @@
   `157 passed`, 1 worker, `retries: 0`, tegen de lokale `docs/` op poort 8080, in 1,2 m). De
   contact-suite draaide 21/21 groen, inclusief de vijf F8-tests.
 - `npx playwright test --list` → 157 tests in 12 files.
+- **Testmanagement-artefacten (november 2026, stap 5 uit §6):** het defectregister
+  met defect-ID's, ernst uit `TESTPLAN.md` §12.1 en testcase-link staat in
+  `Project-documentation/DEFECT-LOG.md` (8 registraties D-01…D-08, 0 open defecten
+  in de gedekte gebieden), het charter- en sessieregister voor de handmatige en
+  exploratoire checks uit §5.3 staat in
+  `Project-documentation/EXPLORATORY-LOG.md` (8 charters EX-01…EX-08, 3
+  geregistreerde sessies SES-01…SES-03, 1 open sessie), de dekking per
+  acceptatiecriterium (AC-01…AC-06) staat in `TESTPLAN.md` §15.2, en de closure-log
+  is §8 van dit document. Documentatie-only: de suite en de configs zijn
+  onveranderd, de telling blijft **157 tests in 12 files**.
 - Sequencering: lokaal **157/157** (gemeten 28 november, na de F8-bouw). De 139-suite
   draaide voor het
   eerst in de CI in run **72**:
@@ -96,17 +106,18 @@
 | **Responsive-defect in CI — opgeheven in run 73** | Vier RESP-01-cases (500×640, 499×640, 390×844, 320×568) faalden in CI op de check "geen horizontale scroll": de documentbreedte liep 37–46 px boven de viewport, in elke poging met dezelfde maat. Root-cause is environment-gevoelig: de runner-uitvalfont is breder dan het lokale "Segoe UI", dus is de min-content van lange onbreekbare woorden groter dan de kolom — h1 "Automatiseren" (`automation.html`), h1 "Laten we kennismaken" (`contact.html`), h2 "Van handmatig naar geautomatiseerd" (`testing.html`) en de URL-link op `privacy.html`. De fix staat in `docs/css/style.css` (op `body`) en is gecommit en gedeployed. Met de wide-font proxy gemeten: vóór de fix overloop op automation (533/533/432/355 px op 500/499/390/320), testing (342 px op 320), contact (393/323 px) en privacy (337 px); na de fix is `scrollWidth == innerWidth` op alle 10 pagina's in alle 7 viewports. Lokaal opnieuw groen: `npm run check` en `npm run test:local` 139/139 (27 november). Run **73** bevestigt de groene CI-stand op de runner: 139/139, `passRate` 100, 3 artifacts en alle 16 stappen success. |
 | **CI-bewijs van de 152-suite en schema v2 (runs 75 en 76)** | Run 75 (`workflow_dispatch` op commit `90f35e4`) is de eerste history-entry met `suiteTests`: 148/148 met `suiteTests` 148, getekend door de producer op de runner — de stand vóór CIH-08 (139 browser + 9 datasuite). Run 76 (`workflow_dispatch` op commit `8425631`) is de eerste CI-run van de 152-suite: vier poorten en `check:site` success, Chromium-install, `Running 152 tests using 1 worker`, 152 geslaagd, 0 faalden, `suiteTests` 152, `passRate` 100, jobduur 2 m 31 s, drie artifacts, bot-commit en Pages-deploy. Laag C (de keten) is damit bewezen voor schema v2 en voor de vier CIH-08-tests; de kaart "Suite omvang" op `automation.html` leest de producer-waarde. |
 | **F8 — submit-guard en BVA-limieten van het contactformulier (28 november 2026)** | `docs/contact.html` kreeg `id="contact-form"` en `maxlength` (60 op naam, 100 op onderwerp, 500 op bericht); `src/ts/main.ts` kreeg de submit-guard — de eerste geldige submit markeert het formulier via `dataset.submitted` en deaktiveert de knop, en de tweede submit wordt met `preventDefault()` geblokkeerd, damit maximaal één POST naar Formward gaat (TESTPLAN §7 F8 en §7.1 regel R8). Vijf tests in `contact-functional.spec.ts`: F8c het `maxlength`-contract, F8d de veldwaarden tot op de limiet met de lengtes in de POST-payload, F8e één teken boven de limiet met afkapping, F8a geen guard bij een ongeldige submit (native validatie blijft de poort vóór de guard), F8b de dubbele submit-actie met één POST en idempotent redirect. Methodiek: `fill()` omzeilt `maxlength`, dus de afkapping is via typen gemeten; Playwright's `click()` wacht de submit-navigatie af, dus de dubbele submit is in één synchronisch page-script uitgevoerd. Negatieve controle: met de guard offline in het gebouwde JS faalt F8b op "De submit-guard heeft het formulier niet gemarkeerd", dus de test meet de guard en niet het toeval. Gemeten: `npm run check` groen, `npm run test:ci-summary` 9/9, contact-suite 21/21, suite 157/157 lokaal, `--list` 157 in 12 files. Plan: `PLAN-CONTACT-SUBMIT-GUARD.md`. |
+| **Testmanagement-artefacten (stap 5, november 2026)** | `Project-documentation/DEFECT-LOG.md`: 8 defectregistraties D-01…D-08, elk met de ernst uit `TESTPLAN.md` §12.1, de status, gevonden-in, verwacht vs. werkelijk, viewport/browser, testcase-ID en het bewijs in de repo; de trace testcase ↔ defect staat in §3, de vier documentvindingen die expliciet géén defect zijn in §4, en de stand van de open defecten in §5. `Project-documentation/EXPLORATORY-LOG.md`: 8 charters EX-01…EX-08 uit `TESTPLAN.md` §5.3 en §5.4 met de automatische dekking ernaast, het sessieregister met SES-01…SES-03 en de follow-up naar een defect-ID of een testcase, plus de conventies. De dekking per acceptatiecriterium AC-01…AC-06 staat in `TESTPLAN.md` §15.2, de verwijzingen in §3.3, §5.3, §12.1, §12.4 en §16, en de closure-log in §8 van dit document. Documentatie-only: geen test, geen config, geen site-wijziging; telling blijft 157 tests in 12 files. |
 
 ## 3. Wat nog open is
 
 | # | Open punt | Bewijs / locatie | Actie |
 | --- | --- | --- | --- |
 | 1 | **F8** — **gesloten** | De submit-guard staat in `src/ts/main.ts`, de `maxlength`-limieten in `contact.html`, en vijf tests F8a…F8e in `contact-functional.spec.ts` (21 contact-tests, lokaal 157/157 op 28 november 2026). Het CI-bewijs van de guard staat open tot de eerste run na de deploy. | — |
-| 2 | **SM-03 live fallback** | Lokaal is `404.html` direct getest; unknown-path-fallback is een live/GitHub-Pages-check. | Live fallback handmatig of via live-only test afdekken. |
+| 2 | **SM-03 live fallback** | Lokaal is `404.html` direct getest; unknown-path-fallback is een live/GitHub-Pages-check. | Handmatig afdekken; de charter staat als EX-07 in `EXPLORATORY-LOG.md` §1 en de open sessie als SES-04 in §2. |
 | 3 | **Non-functioneel** | A11Y (21, inclusief CIH-08 op de CI-sectie), RESP-01 (8), SEO-01…04 (32) en LINK-01/02 + IMG-01 (11) zijn gebouwd en lokaal groen. VIS-01 en PERF-01 ontbreken nog; screenreader-gedrag blijft een handmatige check. | VIS-01 en PERF-01: besluit over visual baselines en Lighthouse (stap 8 in §6). |
 | 4 | **CI-history data/keten** | CIH-06 is gebouwd en in runs 72 en 73 via de CI-poort gemeten. CIH-07 is gebouwd: 9 datasuite-tests inclusief schema v2 en `suiteTests`, plus 7 UI-tests met `suiteTests` en `max(total)`-fallback. CIH-08 is gebouwd: 4 a11y-tests op de CI-sectie in `accessibility.spec.ts`. **Gesloten:** de CI-bewijsrun is binnen — run 75 schreef de eerste entry met `suiteTests` (148/148) en run 76 is de eerste run van de 152-suite (152/152, `suiteTests` 152), met de vier CIH-08-tests mee. | — |
 | 5 | **Showcase-media op de portfolio** | De kijkmodus is gereed en gemeten; de video's op de site staan gepland in TESTPLAN §10.4, en `docs/automation.html` belooft ze "in een volgende stap". | Uitvoeren zodra de portfolio-inrichting vastligt: keus van de suite-onderdelen, `test.use` met `video: 'on'`, de clip naar een site-asset en de site-copy bijwerken. |
-| 6 | **Dekking van de theorie** | 2 van de 11 productdoelen (G9, G10) hebben geen test; G5, G7 en G8 zijn sinds stap 2 gedekt. De pyramide-basis is sinds de CIH-06/07-bouw gevuld (9 datasuite-tests) en de **pyramide-kern is sinds stap 4 gevuld** (6 E2E-flows, G14); §4.2 noemt de gedeclareerde theorieonderdelen die geen test hebben. | De acties staan in §6, stap 5, 7 en 8. |
+| 6 | **Dekking van de theorie** | 2 van de 11 productdoelen (G9, G10) hebben geen test; G5, G7 en G8 zijn sinds stap 2 gedekt. De pyramide-basis is sinds de CIH-06/07-bouw gevuld (9 datasuite-tests) en de **pyramide-kern is sinds stap 4 gevuld** (6 E2E-flows, G14); §4.2 noemt de gedeclareerde theorieonderdelen die geen test hebben. | De acties staan in §6, stap 7 en 8. **Stap 5 is uitgevoerd**: de dekking per acceptatiecriterium staat in `TESTPLAN.md` §15.2 (AC-01…AC-06) met zes expliciet niet-gedekte delen, en de handmatige dekking heeft charters in `EXPLORATORY-LOG.md`. |
 
 ## 4. Theorie–praktijkaudit (november 2026)
 
@@ -146,10 +157,10 @@ reconstructie uit het geheugen. De bijbehorende acties staan in §6.
 | `TESTPLAN.md` §5.2 en §5.4 Performance (⭐⭐⭐) | Lighthouse ≥ 90/95/90/90, LCP < 2,5 s, CLS < 0,1, TBT < 200 ms | Lighthouse staat niet in `package.json`; PERF-01 is gepland. | De drempels bestaan, de meting bestaat niet. |
 | `TESTPLAN.md` §5.4 Visual | VIS-01, `maxDiffPixelRatio` 0,01 | Geen baseline en geen dependency (fase 5). | Analoog. |
 | `TESTPLAN.md` §5.4 Smoke: "kleine subset bij elke build/deploy" | Smoke draait bij elke build | De push-trigger in `playwright.yml` is uitgeschakeld en er is geen pre-deploy gate. Smoke draait één keer per nacht: 10 van de 139 tests. | De smoke-rol is niet als rol geconfigureerd; G12 is een open beslispunt. |
-| `TESTPLAN.md` §5.3 en §12.4: exploratoire sessies en closure | Handmatige sessies op iOS/Android, lessons learned, open defecten met severity | Geen sessieregister, geen findingsregister, geen closure-log in de repo. | Gedeclareerde practice zonder artefact. |
-| `TESTPLAN.md` §12.1, §12.4 en §14 DoD: defectbeheer | Issue met severity; een defect is geen testcase | De echte defects (raw `&` in `curriculum.html`, skip-link `tabindex`, de P2-a11y-fixes) staan als prose in de documentatie, zonder defect-ID en zonder link naar een testcase. | Geen defectregister en geen trace testcase ↔ defect. |
+| `TESTPLAN.md` §5.3 en §12.4: exploratoire sessies en closure | Handmatige sessies op iOS/Android, lessons learned, open defecten met severity | **Omgezet november 2026:** de charterlijst (EX-01…EX-08) uit §5.3 en §5.4 en het sessieregister (SES-01…SES-04, met SES-04 als open sessie) staan in `EXPLORATORY-LOG.md`; het findingsregister is `DEFECT-LOG.md` en de closure-log is §8 van dit document. | **Gesloten.** De gedeclareerde practice heeft nu een artefact. De prioriteiten uit §5.4 zelf (Compatibility, Performance, Visual) hebben nog steeds geen testcase — dat blijft stap 7 en 8 in §6. |
+| `TESTPLAN.md` §12.1, §12.4 en §14 DoD: defectbeheer | Issue met severity; een defect is geen testcase | **Omgezet november 2026:** de prose-defects (raw `&` in `curriculum.html`, skip-link `tabindex`, de P2-a11y-fixen, de CI-layout-overloop en de F8-golf) staan als D-01…D-08 in `DEFECT-LOG.md`, elk met ernst uit §12.1, status, viewport/browser, testcase-ID en bewijs in de repo, met de trace testcase ↔ defect in §3. | **Gesloten.** 0 open defecten in de gedekte gebieden; het CI-bewijs van D-08 staat open tot de eerste run na de deploy van de 157-suite. |
 | `TESTPLAN.md` §13: reviewer "PR-review op testkwaliteit" | Reviews via PR's op de DoD | Er is geen PR-workflow: pushes gaan direct naar `main`, de history-commit komt van de bot, de CI is nightly + dispatch. | Een rol zonder proces. |
-| `Obselete/REVIEW-TESTPLAN.md` regels 103–105, in `TESTPLAN.md` §3.3 en §15 opgenomen | Dekking per acceptatiecriterium, "not covered" expliciet | §15 mapt doel → testcase, niet criterium → testcase. "Non-functioneel binnen drempels" (§3.3) is nu onmeetbaar. | De dekkingsmetriek staat op doelen, niet op criteria. |
+| `Obselete/REVIEW-TESTPLAN.md` regels 103–105, in `TESTPLAN.md` §3.3 en §15 opgenomen | Dekking per acceptatiecriterium, "not covered" expliciet | **Omgezet november 2026:** `TESTPLAN.md` §15.2 mapt criterium → testcase (AC-01…AC-06) met zes expliciet niet-gedekte delen, en §3.3 verwijst naar §15.2. | **Gesloten.** De dekkingsmetriek staat op criteria én op doelen; G9 en G10 blijven zonder testcase — dat is stap 8 in §6. |
 | `TESTPLAN.md` §7 scenarios S1–S6 en §5.5 "decision table / scenario testing" | Zes gebruikersflows en een condities-acties-tabel op het formulier | **Omgezet november 2026**: de condities × acties-tabel staat als §7.1 (regels R1–R8 met de F-cases), en de zes flows zijn gebouwd als E2E-01…E2E-06 in §8.6 met een traceability-rij in §15. De S1–S6-labels zijn nu testcase-definities, niet narratief. | **Gesloten.** De partitie "honeypot gevuld" (R5, F5) én "leeg bij een geldige submit" (R1, F1) is beide geassert. |
 | `TESTPLAN.md` §5.5 equivalence partitioning | Partities op het formulier | "Honeypot gevuld" is geassert in F5; "leeg bij een geldige submit" is niet geassert (F1 assert één request). | De partitiepair is half gedekt. |
 | `BESTPRACTICES.md` §25 en `TESTPLAN.md` §8: "elke testcase klein en gefocust, één logisch gedrag" | Kleine tests, één gedrag per test | De 10 per-pagina a11y-tests bundelen 7 asserts; "alle formuliervelden zijn zichtbaar" op contact bundelt 4; de footer-tests bundelen per test meerdere links en attributen. | Keus voor test-efficiëntie boven de eigen norm; als projectkeus in §14 van het plan zetten. |
@@ -179,6 +190,13 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
 - **Kijkmodus** — een bewuste afwijking van BESTPRACTICES §20/§21 met rationale, eigen
   npm-scripts en een meting (12/12 en 3/3 groen met 12 resp. 3 video's, traces en
   screenshots).
+- **Testmanagement-artefacten** — het defectregister met ID's en testcase-link, het
+  charter- en sessieregister, de dekking per acceptatiecriterium en de closure-log
+  staan in de repo (§2 en §8): de practice uit `TESTPLAN.md` §5.3, §12.1, §12.4 en
+  §14 heeft nu een artefact, met de niet-gedekte delen expliciet in §15.2 van het
+  plan. De registerconventies (`DEFECT-LOG.md` §6, `EXPLORATORY-LOG.md` §3) zijn
+  expliciet: één record per defect, bewijs in bestanden en metingen, en een defect
+  is géén testcase.
 
 ## 5. Wat niet meer op de backlog staat
 
@@ -265,6 +283,14 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
   met `documentElement.scrollWidth` als maat. Zo zijn de vier CI-faalden lokaal
   reproduceerbaar op dezelfde pagina's en viewports, en de fix is daarmee hertest. Het
   script stond buiten de suite en is na de meting verwijderd — het is niet in de repo.
+- **Testmanagement-artefacten (stap 5, november 2026):** het defectregister met
+  8 registraties D-01…D-08 en de trace testcase ↔ defect, het charter- en
+  sessieregister (EX-01…EX-08, SES-01…SES-03, SES-04 open), de dekking per
+  acceptatiecriterium AC-01…AC-06 in `TESTPLAN.md` §15.2 met zes expliciet
+  niet-gedekte delen, de verwijzingen in §3.3, §5.3, §12.1, §12.4 en §16 van het
+  plan, en de closure-log als §8 van dit document. De audit-ries 149, 150 en 152
+  van §4.2 zijn gesloten, en de registerconventies staan in `DEFECT-LOG.md` §6 en
+  `EXPLORATORY-LOG.md` §3.
 
 ## 6. Voorgestelde volgorde
 
@@ -309,9 +335,25 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
    en de volledige 152-suite in run 76 (152/152, `suiteTests` 152, inclusief de vier
    CIH-08-tests). De flows raken `functional/` niet: de bestaande functionele specs zijn
    onveranderd.
-5. **Testmanagement-artefacten:** defectregister met ID's en testcase-link, register voor de
-   handmatige en exploratoire checks uit TESTPLAN §5.3, en dekking per acceptatiecriterium
-   (§3.3) in §15.
+5. **Testmanagement-artefacten:** defectregister met ID's en testcase-link, register
+   voor de handmatige en exploratoire checks uit TESTPLAN §5.3, en dekking per
+   acceptatiecriterium (§3.3) in §15 — **uitgevoerd, november 2026**: het register
+   met D-01…D-08 staat in `Project-documentation/DEFECT-LOG.md` (ernst uit
+   `TESTPLAN.md` §12.1, status, gevonden-in, verwacht vs. werkelijk, viewport/browser,
+   testcase-ID en bewijs in de repo; de trace testcase ↔ defect in §3; vier
+   documentvindingen die expliciet géén defect zijn in §4; de stand van de open
+   defecten in §5). Het charter- en sessieregister staat in
+   `Project-documentation/EXPLORATORY-LOG.md` (EX-01…EX-08 uit §5.3 en §5.4 met de
+   automatische dekking ernaast, SES-01…SES-03 met de follow-up naar een defect-ID
+   of een testcase, SES-04 als open sessie). De dekking per criterium staat als
+   AC-01…AC-06 in `TESTPLAN.md` §15.2, met zes expliciet niet-gedekte delen
+   (VIS-01, PERF-01, screenreader, devices/engines, Formward-e-mail en headers,
+   live 404-fallback), en de closure-log is §8 van dit document. Documentatie-only:
+   geen test, geen config, geen site-wijziging; `npm run check` groen,
+   `npm run test:ci-summary` 9/9, `npm run test:local` 157/157 en `--list`
+   **157 tests in 12 files** (gemeten na deze stap op 28 november 2026). De
+   audit-ries 149, 150 en 152 van §4.2 zijn damit gesloten; ries 148 (de smoke-rol
+   en G12) en ries 151 (de reviewrol zonder PR-workflow) blijven open bij stap 7.
 6. **F8 — uitgevoerd (28 november 2026)**: submit-guard in `src/ts/main.ts`,
    `maxlength` in `docs/contact.html`, vijf tests F8a…F8e, contact-suite 21/21 en de
    suite 157/157 lokaal. Het CI-bewijs van de guard volgt op de eerste run na de deploy.
@@ -339,6 +381,8 @@ Actief:
 - `PLAN-DEPENDENCY-UPGRADES.md`
 - `PLAN-HERO-SOFT-3D.md`
 - `PLAN-CONTACT-SUBMIT-GUARD.md`
+- `DEFECT-LOG.md`
+- `EXPLORATORY-LOG.md`
 
 Historisch/obsolete:
 
@@ -346,4 +390,57 @@ Historisch/obsolete:
 - `Obselete/REVIEW-TESTPLAN.md`
 - `Obselete/PLAN-TEST-IMPROVEMENTS.md`
 - `Obselete/PLAN-FUNCTIONAL-COVERAGE.md`
+
+## 8. Test closure (`TESTPLAN.md` §12.4)
+
+De closure-log is de vastlegging na de laatste run van een release — in dit
+portfolio: een merge naar `main` plus de Pages-deploy (de "release"-aanname in
+`TESTPLAN.md` §3.3). De bewijskolom is het artefact dat in de repo staat, niet een
+samenvatting uit het geheugen.
+
+| Wat §12.4 vraagt | Wat er vastligt | Waar het staat |
+| --- | --- | --- |
+| Het definitieve JSON/HTML-report en de CI-history als bewijs | de records per run met `total`, `passed`, `failed`, `skipped`, `suiteTests` en `passRate` | `docs/data/playwright-history.json` (nieuwste vooraan, `--max`-kap 30), het Playwright JSON-report, en de drie artifacts van de CI-run |
+| De flaky-analyse — tests die alleen via een retry slaagden | 0 flaky in de bewijzen: run 73 (139/139), run 76 (152/152) en de lokale baseline 157/157 met `retries: 0`. De vier RESP-01-cases van run 72 zijn géén flaky: ze kwamen in élke poging met dezelfde maat terug | §1 en §2 van dit document, D-07 in `DEFECT-LOG.md`, SES-03 in `EXPLORATORY-LOG.md` |
+| De open defecten met severity en workaround | 0 open defecten in de gedekte gebieden; 8 registraties D-01…D-08, alle 8 opgeheven met een testcase die het gedrag ná de fix bewijst | `DEFECT-LOG.md` §2, §3 en §5 |
+| De actuele traceability-tabel, inclusief welke cases **Bestaand** zijn | de doel-tabel met de status per case, de exacte testnamen, en de criteria-tabel met de niet-gedekte delen | `TESTPLAN.md` §15, §15.1 en §15.2 |
+| Lessons learned en de reden van een planwijziging | de vijf lessen hieronder, met de vier documentvindingen als expliciete niet-defecten | de bullets hieronder, `DEFECT-LOG.md` §4 |
+| De sessies en charters van de handmatige practice | 8 charters EX-01…EX-08, 3 geregistreerde sessies SES-01…SES-03, 1 open sessie SES-04 | `EXPLORATORY-LOG.md` §1 en §2 |
+
+### Closure per bewijsrun
+
+- **Run 73 (27 november 2026)** — de 139-suite: 139 geslaagd, 0 faalden, `passRate`
+  100, alle 16 CI-stappen success, drie artifacts en de bot-commit. De vier RESP-01-cases
+  van run 72 zijn opgeheven door de site-CSS-fix; de bevestiging ná de fix is de
+  confirmation-testing in run 73 (`TESTPLAN.md` §5.4). Open defecten: geen.
+- **Run 75 en 76 (28 november 2026)** — schema v2 en de volledige suite: run 75 is de
+  eerste entry met `suiteTests` (148/148), run 76 de eerste 152-suite-run (152/152,
+  `suiteTests` 152, `passRate` 100, vier poorten, `check:site`, Chromium-install, drie
+  artifacts, bot-commit en Pages-deploy), met de vier CIH-08-tests en de zes E2E-flows
+  mee. Flaky-analyse: geen. Open defecten: geen.
+- **Baseline van de 157-suite (28 november 2026)** — lokaal 157/157 met `retries: 0`
+  tegen de lokale `docs/` op poort 8080, `npm run check` groen,
+  `npm run test:ci-summary` 9/9 en `--list` 157 tests in 12 files. De F8-guard en de
+  `maxlength`-limieten (D-08) zijn lokaal bewezen. **De closure van deze release is niet
+  compleet tot de eerste CI-run na de deploy:** de 157-suite heeft nog geen run op de
+  runner gehad, dus `README.md` en dit document houden de laatste CI-record op run 76
+  (152) tot de history-claim is bijgewerkt door de CI zelf.
+
+### Lessons learned (november 2026)
+
+- **Een failure met dezelfde maat in élke poging is géén testflake** — het is een
+  environment-defect, en de bron ligt dan in de site-CSS, niet in de assert
+  (`BESTPRACTICES.md` §13 en §18, D-07).
+- **Een BVA-grens heeft een specificatie nodig.** De 500-tekens-grens werd een echte
+  grens toen `maxlength` in `docs/contact.html` kwam; zonder specificatiegrens is er
+  niets te bounderen (`PLAN-CONTACT-SUBMIT-GUARD.md`, F8c…F8e).
+- **De producerende kant heeft eigen tests nodig.** De UI-asserts bewijzen de weergave;
+  de formules, de normalisatie en de dedup van `scripts/ci-summary.mjs` zijn pas gedekt
+  sinds de datasuite CIH-06/07 zonder browser (`PLAN-CI-HISTORY-TESTS.md` §7).
+- **Documentatieclaims staan op de gemeten stand, niet uit het geheugen** — de
+  waarheidsvulling in stap 1 en de audit in §4.1 zijn de werkwijze.
+- **Een gedeclareerde practice zonder artefact is een claim zonder bewijs.** De
+  afgeronde ries 149, 150 en 152 in §4.2 zijn het bewijs dat een defectregister, een
+  sessieregister en een criteria-tabel een claim waar maken. De overige open punten
+  (stap 7 en 8) zijn besluiten, geen practice-zonder-artefacten.
 
