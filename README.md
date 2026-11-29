@@ -20,7 +20,7 @@ met pass-rate, groene streaks en de status van de laatste runs.
 | ---------------------- | --------------------------------------------------- |
 | Testsuite              | **157 tests** in 12 spec-bestanden (148 browser + 9 datasuite) |
 | Browser                | Chromium (Desktop Chrome)                           |
-| Laatste gelogde CI-run | **152/152 geslaagd** (run 76, 100%, handmatig gestart op de 152-suite — 143 browser + 9 datasuite; de vier CIH-08-tests draaiden voor het eerst mee in de CI; het history-record bevat `suiteTests` 152, en run 75 was de eerste entry met `suiteTests` — 148/148, de stand vóór CIH-08). De 157-suite met de submit-guard en de BVA-limieten is lokaal 157/157 groen; het CI-bewijs van die site-JS volgt op de eerste run na de deploy |
+| Laatste gelogde CI-run | **157/157 geslaagd** (run 77, 100%, handmatig gestart via `workflow_dispatch` op commit `2bcd50a` — de eerste CI-run van de 157-suite: 148 browser + 9 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **157**, `flaky` 0 en `passRate` 100, jobduur 1 m 16 s). Daarmee is ook het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier binnen. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08) |
 | CI                     | GitHub Actions — dagelijks om 18:17 UTC + handmatig |
 | Kwaliteitspoorten      | `tsc --noEmit`, ESLint 10, html-validate, `test:ci-summary` (CIH-06) |
 | Stack                  | HTML/CSS, TypeScript, Playwright 1.65, GitHub Pages |
@@ -188,19 +188,20 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   met ID, ernst en testcase-link in [DEFECT-LOG.md](Project-documentation/DEFECT-LOG.md),
   en de dekking per acceptatiecriterium in `TESTPLAN.md` §15.2. De E2E-laag is gebouwd (zes flows S1–S6, `playwright/tests/e2e/e2e.spec.ts`);
   `compatibility/` en `regression/` zijn nog gereserveerd. De accessibility-suite inclusief
-  de vier CIH-08-tests en de E2E-laag draaiden groen in de CI: run 76 met 152/152 op de
-  runner. De submit-guard van het contactformulier en de `maxlength`-limieten van de
-  velden (F8) zijn op 28 november 2026 gebouwd en lokaal gemeten; het CI-bewijs van die
-  site-JS volgt op de eerste run na de deploy.
+  de vier CIH-08-tests en de E2E-laag draaiden groen in de CI: run 76 met 152/152 en run 77
+  met 157/157 op de runner. De submit-guard van het contactformulier en de
+  `maxlength`-limieten van de velden (F8) zijn op 28 november 2026 gebouwd, lokaal gemeten
+  en in run 77 op de runner bewezen — de guard staat in de bron van de site-JS, dus die
+  bewijsrun kon pas na de deploy van `main` draaien.
 - **De producerende kant heeft nu eigen tests.** `scripts/ci-summary.mjs` draait in
   de datasuite CIH-06/07: 9 tests in `playwright/tests/unit/ci-summary.spec.ts`, in de
   Playwright-runner zonder browser, via `npm run test:ci-summary` als CI-poort vóór de
   browserinstall. De weergavelaag is gedekt door zeven UI-tests met gemockte data. De
   kaart "Suite omvang" gebruikt `suiteTests` uit schema v2 van de JSON-report, met
   `max(total)` als valback voor schema v1-entries zonder `suiteTests` (CIH-07). Schema v2 is
-  in de CI bewezen: run 75 schreef de eerste entry met `suiteTests` (148) en run 76 de eerste
-  entry van de 152-suite (`suiteTests` 152), dus de kaart leest de producer-waarde en niet de
-  valback.
+  in de CI bewezen: run 75 schreef de eerste entry met `suiteTests` (148), run 76 de eerste
+  entry van de 152-suite (`suiteTests` 152) en run 77 de eerste entry van de 157-suite
+  (`suiteTests` 157), dus de kaart leest de producer-waarde en niet de valback.
 
 ## Contact & licentie
 
