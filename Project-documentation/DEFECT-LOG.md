@@ -71,8 +71,10 @@ eerste CI-run na de deploy van de 157-suite met de submit-guard — is binnen in
 (28 november 2026, `workflow_dispatch` op commit `2bcd50a`, 157/157, `suiteTests` 157,
 `flaky` 0, `passRate` 100). De laatste CI-record in `docs/data/playwright-history.json`
 is die run; run 76 (152/152, `suiteTests` 152) is de vorganger.
-De open punten uit `TEST-SUITE-STATUS.md` §6 stap 7 en stap 8 (de pre-deploy gate,
-cross-browser, Lighthouse en visual baselines) zijn besluiten, geen defecten.
+De open punten uit `TEST-SUITE-STATUS.md` §6 stap 8 (cross-browser, Lighthouse en
+visual baselines) zijn besluiten, geen defecten. De pre-deploy gate (stap 7) is op
+29 november 2026 gebouwd op de kwaliteitspoorten; het CI-bewijs van die gate is een
+open bewijspunt, geen defect.
 
 ## 6. Conventies voor nieuwe records
 

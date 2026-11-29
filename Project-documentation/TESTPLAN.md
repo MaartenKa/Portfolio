@@ -49,9 +49,11 @@ performance ontbreken nog als geautomatiseerde tests.
 
 Een CI-keten bestaat wél: `.github/workflows/playwright.yml` draait nightly
 en via `workflow_dispatch`, met kwaliteitspoorten vóór de suite en een
-geautomatiseerde CI-history. Een **pre-deploy gate** (push/PR-trigger) is nog
-niet geconfigureerd; dat is een open beslispunt (zie §10 en §11), geen
-ontbrekende pipeline.
+geautomatiseerde CI-history. De **pre-deploy gate** is op 29 november 2026
+gebouwd: een `push`-trigger op `main` met een `paths`-filter die de vier
+kwaliteitspoorten draait in een eigen `gate`-job, zonder browserinstall en zonder
+suite (zie §10.2 en §11). Het CI-bewijs van die gate volgt op de eerste push na
+de commit.
 
 Deze strategie sluit die gaten op met een gestructureerde, gefaseerde aanpak
 (zie §10 Roadmap) zodat het portfolio een professioneel, compleet testprofiel
@@ -75,7 +77,7 @@ kader gebruikt om de scope te bepalen en prioriteiten te onderbouwen.
 | G9  | Visueel stabiel (geen onbedoelde design-regressies)                                                                                      | Non-functieel (visual)              |
 | G10 | Prestaties blijven binnen acceptabele marges (static site)                                                                               | Non-functieel (performance)         |
 | G11 | Tests draaien deterministisch en reproduceerbaar in CI (parallel-draaibaar ontwerp; CI zelf draait met 1 worker)                         | Proces                              |
-| G12 | Kwaliteitspoorten (typecheck, lint, html-validate) en de suite draaien geautomatiseerd in CI; een pre-deploy gate is **open beslispunt** | Proces (CI/CD)                      |
+| G12 | Kwaliteitspoorten (typecheck, lint, html-validate, CIH-06) draaien geautomatiseerd in CI; de pre-deploy gate op de poorten staat in `playwright.yml` (push op `main` met `paths`-filter), de suite blijft op nightly + dispatch | Proces (CI/CD)                      |
 | G13 | De CI-history-sectie op `automation.html` toont de nieuwste run en gepoolde cijfers correct uit de history-JSON                          | Functioneel (dashboard)             |
 | G14 | De volledige gebruikersflows — navigatietour, contactjourney, mobiel menu, dashboard, footer en 404-herstel — zijn geautomatiseerd als E2E-flow   | Functioneel (E2E / acceptance)      |
 
@@ -670,7 +672,7 @@ impact: eerst de grootste functionele gap, dan non-functioneel, tenslotte polish
 |  4   | Non-functioneel: responsive, a11y, SEO, links/img checks — **af** (a11y 21 inclusief CIH-08, SEO 32, content-integrity 11, responsive 8) | A11Y-01…04, SEO-01…04, LINK-01/02, IMG-01 en RESP-01 groen op alle 10 pagina's; VIS-01 en PERF-01 zijn fase 5                                                                                             |
 |  5   | Visual regression + Lighthouse-drempels                                                                                         | Baselines + PERF-01 in CI (niet-blokkerend waar zinvol)                                                                                                            |
 |  6   | CI-keten (GitHub Actions, bestaand: `playwright.yml`): npm ci → typecheck → lint → html-validate → datasuite CIH-06 → test → artifacts → history   | Playwright HTML-report, JSON-report en CI-history als artifact; history op `main` gecommit; Chromium-only browserinstall; de history-**data** is gedekt door de datasuite CIH-06 (`npm run test:ci-summary`, 9 tests) vóór de browserinstall — in run 72 met die poort gedraaid (record `total = 139`, 135 geslaagd), en in run 73 groen met 139 geslaagd en `passRate` 100; de 152-suite draaide in run 76 (152/152) en de 157-suite in run 77 (157/157), en `suiteTests` is in runs 75, 76 en 77 door de echte producer geschreven                                |
-|  7   | Optioneel: pre-deploy/PR-gate (push-trigger op de poorten), cross-browser (Firefox/WebKit) + exploratoire device-sessies        | Gate-besluit (§10.2), browser-coverage & handmatige findings geformaliseerd                                                                                        |
+|  7   | **Pre-deploy gate — gebouwd** (29 nov 2026: `gate`-job op de vier poorten, `push`-trigger op `main` met `paths`-filter, suite blijft nightly + dispatch). Cross-browser (Firefox/WebKit) en de exploratoire device-sessies staan nog open | Het gate-besluit is gesloten in §10.2; het CI-bewijs van de gate volgt op de eerste push. De browser-coverage is fase 7, de handmatige sessies staan als SES-04…SES-09 in `EXPLORATORY-LOG.md` §2 |
 | 8  | Showcase-media: video's van de suite op de portfolio-site, wanneer de portfolio-inrichting vastligt | Kijkmodus-artifacten uit §10.4 gekozen, als site-asset opgeslagen en ingebet op automation.html; de site-copy is bijgewerkt |
 | 9  | **E2E-laag: de zes gebruikersflows S1–S6 — af** (november 2026, E2E-01…E2E-06 in `playwright/tests/e2e/e2e.spec.ts`, page object `pages/flows.page.ts`) | Doel G14 in §2, zes cases in §8.6 met een plaats in de §15-traceability, de F-matrix als conditie-actietabel (§7.1), lokaal 6/6 en de suite 148/148 groen. De pyramide-kern (§4) is damit gevuld; het productiebewijs is binnen: run 76 draaide de 152-suite 152/152 in de CI en run 77 de 157-suite 157/157 (28 november 2026) |
 
@@ -681,16 +683,15 @@ bewust géén tweede workflow). De poorten staan vóór de browserinstall. De su
 draait met **1 worker** en **2 retries** in CI (zie §6.2 en §11):
 
 ```yaml
-# .github/workflows/playwright.yml — de realiteit (trigger: nightly 18:17 UTC + dispatch)
-steps:
-  - run: npm ci
-  - run: npm run typecheck # tsc --noEmit
-  - run: npm run lint # ESLint 10, eslint-plugin-playwright
-  - run: npm run validate:html # HTML-01: structuur van de site-pagina's
-  - run: npx playwright install --with-deps chromium # alleen het ene chromium-project
-  - run: npm run test # suite (1 worker in CI, 2 retries)
-  - run: node scripts/ci-summary.mjs # Playwright JSON-report → CI-history
-  - uses: actions/upload-artifact # HTML report + JSON report + CI-history
+# .github/workflows/playwright.yml — de realiteit (triggers: nightly 18:17 UTC,
+# dispatch, en de push-gate op de poorten met een paths-filter)
+jobs:
+  gate:   # draait op élke push naar main; geen browserinstall, geen suite
+    steps: npm ci → typecheck → lint → validate:html → test:ci-summary
+  test:   # needs gate; de if op event_name houdt de suite weg van een push
+    steps: npm ci → check:site → playwright install --with-deps chromium
+           → npm run test → 3 artifact-uploads → ci-summary.mjs
+           → commit van de history-JSON (met [skip ci])
 ```
 
 > **Uitgevoerd:** de workflow installeert alleen Chromium
@@ -705,14 +706,29 @@ steps:
 > (PLAN-CI-HISTORY-TESTS §7 fase B). De snippet hieronder toont de drie poorten die
 > vóór de datasuite draaien.
 
-### 10.2 Gate-besluit (open beslispunt)
+### 10.2 Gate-besluit (gesloten: gate op de poorten, 29 november 2026)
 
-Het vroegere _concept_ van een aparte `ci.yml` als push/PR-gate is een **open
-beslispunt**: de push-trigger staat nu uit in `playwright.yml` (handmatig draaien
-bij een push). Een push-gate vraagt om een push-trigger op de poorten (geen tests),
-met een eigen concurrency-groep, zodat de nightly-history-keten (één writer op
-`main`) onaangeraakt blijft. Zolang dit besluit open is, formuleert G12 (§2) dit
-als **doel/aspiratie**, niet als huidige werkelijkheid.
+Het vroegere concept van een aparte `ci.yml` als push/PR-gate is **besloten**: de
+gate komt in de bestaande workflow als `gate`-job op de vier kwaliteitspoorten,
+triggered door `push` naar `main` met een `paths`-filter op de bronnen die door
+de poorten worden gevalideerd (`playwright/**`, `src/**`, `scripts/**`,
+`docs/**/*.html`, `docs/css/**`, `docs/js/ts/**`, de configs en de workflow zelf).
+De suite draait in het `test`-job met `needs: gate` en
+`if: ${{ github.event_name != 'push' }}`, want de suite test de **live** site en
+die site staat pas na de Pages-deploy van de commit. Er komt dus géén tweede
+workflow; de single-source-of-truth-keus uit §10.1 blijft.
+
+Anti-recursie is de voorwaarde van deze push-trigger: de history-commit van de
+workflow eindigt op `[skip ci]`, dus de push van de bot triggert geen tweede run,
+en de `paths`-filter laat de history-JSON en de documentatie buiten de gate
+vallen. De `concurrency`-groep op `github.ref` blijft één writer op `main`.
+
+**Wat de gate wel en niet dekt:** de gate valideert de poorten, niet de suite. De
+smoke-rol uit §5.4 ("bij elke build/deploy") blijft dus gedeeld, en de
+PR-reviewrol uit §13 blijft zonder PR-workflow: pushes gaan direct naar `main` en
+de history-commit komt van de bot. De G12-claim "vóór deploy gevalideerd" is
+damit waargemaakt voor de poorten, niet voor de suite. **Het CI-bewijs van de gate
+is open tot de eerste push na deze commit.**
 
 ### 10.3 Bekende CI-beperkingen
 
@@ -722,7 +738,7 @@ als **doel/aspiratie**, niet als huidige werkelijkheid.
 | 2   | `retries: 2` in CI; de smoke-set heeft `retries: 0`                                   | Een retry kan flakiness maskeren; smoke-hostfouten moeten juist failen                        | Bewust vangnet; een test die alleen via een retry slaagt telt als flaky (§12.1) |
 | 3   | `npx playwright install --with-deps chromium` — alleen het `chromium`-project | Was: onnodige downloadtijd bij alle engines                                      | **Opgelost** in de werkbom (BESTPRACTICES §18, §10.1)                          |
 | 4   | trace/screenshot/video-bestanden in `playwright/test-results/` worden niet als artifact geüpload; alleen `report.json` wordt geüpload | Failure-debugging via trace ontbreekt in CI                                                                   | Verbeterpunt: `test-results/` uploaden bij failure                              |
-| 5   | Geen pre-deploy gate                                                                 | Een push naar `main` wordt niet automatisch op de suite gevalideerd                                           | Open beslispunt (§10.2)                                                         |
+| 5   | Pre-deploy gate op de poorten, niet op de suite                                     | Een push naar `main` wordt op de vier poorten gevalideerd; de suite blijft nightly + dispatch, want die test de live site | **Besloten en gebouwd** (§10.2, 29 nov 2026); het CI-bewijs van de gate volgt op de eerste push |
 | 6   | Live host kan tijdelijk 5xx/timeout geven                                            | Smoke-tests kunnen als flaky worden geregistreerd als de host niet beschikbaar is                             | Mitigatie: `check:site`-preflight; `BasePage.gotoWithRetry()` voor smoke; hostfout telt als infra, niet als testflake |
 
 ### 10.4 Open taak: showcase-media (video's) op de portfolio
@@ -948,7 +964,7 @@ werk, niet als bewijs.
 | G9   | VIS-01                              | nog te maken (fase 5)                                           | Gepland                                                           | —                                      |
 | G10  | PERF-01                             | nog te maken (fase 5)                                           | Gepland                                                           | —                                      |
 | G11  | procesdoel — geen producttestcase   | `playwright.config.ts`, CI-run                                  | Bewezen door CI-config, niet door een testcase                    | `fullyParallel: true`; CI `workers: 1` |
-| G12  | procesdoel — geen producttestcase   | `.github/workflows/playwright.yml`                              | Vier poorten + suite bestaand; pre-deploy gate open beslispunt (§10.2) | workflow-run + artifacts + de datasuite-poort vóór de browserinstall |
+| G12  | procesdoel — geen producttestcase   | `.github/workflows/playwright.yml`                              | Vier poorten + suite bestaand; de pre-deploy gate op de poorten is gebouwd (§10.2) | `gate`-job op de push, `test`-job met `needs` op nightly + dispatch; artifacts + de datasuite-poort vóór de browserinstall |
 | G13  | CIH-01…CIH-05 bestaand, CIH-06/07 en CIH-08 gebouwd | `ci-history-functional.spec.ts`; CIH-06/07: `playwright/tests/unit/ci-summary.spec.ts`       | Bestaand: CIH-01…05 + CIH-07 UI-tests (7 UI-tests) + CIH-06/07 datasuite (9 tests)                                               | 20 CI-history-tests (7 UI + 9 datasuite + 4 a11y); CIH-06/07 draait als `npm run test:ci-summary`-poort; schema v2 met `suiteTests` is in de CI bewezen (runs 75 en 76) |
 | G14  | E2E-01…E2E-06 (flows S1–S6)   | `playwright/tests/e2e/e2e.spec.ts`                             | Bestaand                                                       | 6 E2E-flows, lokaal 6/6 en 148/148 (27 nov 2026); in de CI: run 74 (145/145), run 76 (152/152) en run 77 (157/157) |
 
@@ -1035,8 +1051,8 @@ De open defecten en de open charters staan in `DEFECT-LOG.md` en
 | AC-02 | Functioneel: NAV-01…NAV-05, F1…F10, MENU-01…MENU-10, CIH-01…CIH-05 en E2E-01…E2E-06 (§11 release-target 2) | de vijf functionele spec-bestanden plus `playwright/tests/e2e/e2e.spec.ts`; de datasuite CIH-06/07 (9 tests) als poort | Gedekt: de F-matrix is 10/10 bestaand (F8 gebouwd 28 november 2026, §7.1 regel R8), de E2E-laag is bestaand (6 flows) | — |
 | AC-03 | Non-functioneel: RESP-01, A11Y-01…A11Y-04, SEO-01…SEO-04, LINK-01, LINK-02, IMG-01, VIS-01, PERF-01 en HTML-01 op alle 10 pagina's (§11 release-target 3, §5.2) | `responsive.spec.ts` (8), `accessibility.spec.ts` (21, inclusief CIH-08), `seo.spec.ts` (32), `content-integrity.spec.ts` (11) en `npm run validate:html` als poort voor HTML-01 | Gedeeld: **8 van de 10 cases van dit criterium bestaan**; VIS-01 en PERF-01 staan als Gepland in §15 (G9 en G10, fase 5) | screenreader-uitvoering en echte devices blijven handmatig (EX-04, EX-01); de drempels van §5.2 bestaan op papier, de meting bestaat niet (EX-05, EX-06) |
 | AC-04 | Geen blokkerende defects; geen open defect met ernst Hoog zonder workaround; Middel/Laag gedocumenteerd (§11 release-target 4, §12.1, §14) | het defectregister met ID's, ernst en testcase-link: `DEFECT-LOG.md` | Gedekt voor de baseline: 8 registraties, alle 8 opgeheven met een testcase die het gedrag ná de fix bewijst, 0 open defecten in de gedekte gebieden, en het CI-bewijs van D-08 is binnen in run 77 | — |
-| AC-05 | Stabiliteit: 5 opeenvolgende groene runs op dezelfde commit, 0 flaky (§11 release-target 5, §12.1) | de CI-record in `docs/data/playwright-history.json`, het Playwright JSON-report, `retries: 0` lokaal in `playwright.local.config.ts` | Gedeeld: lokaal 157/157 met `retries: 0`; in de CI draaiden run 73 (139/139), run 76 (152/152, `suiteTests` 152) en run 77 (157/157, `suiteTests` 157, `flaky` 0) groen op dezelfde runner | de 157-suite draait in de CI, maar 5 opeenvolgende runs op één commit zijn niet geleverd — de runs staan op verschillende commits; de pre-deploy-gate (G12, §10.2) is een open beslispunt |
-| AC-06 | Definition of Done per test, met review op testkwaliteit (§14, §13 reviewrol) | `npm run check` (typecheck + lint met `--max-warnings=0` + html-validate), `npm run test:ci-summary`, de DoD-checks per test | Gedeeld: de poorten groen zijn het meetbare deel van de DoD, en de DoD-checks per test staan in §14 | de reviewrol uit §13 heeft geen PR-workflow: pushes gaan direct naar `main` en de history-commit komt van de bot (`TEST-SUITE-STATUS.md` §4.2; stap 7 in §6) |
+| AC-05 | Stabiliteit: 5 opeenvolgende groene runs op dezelfde commit, 0 flaky (§11 release-target 5, §12.1) | de CI-record in `docs/data/playwright-history.json`, het Playwright JSON-report, `retries: 0` lokaal in `playwright.local.config.ts` | Gedeeld: lokaal 157/157 met `retries: 0`; in de CI draaiden run 73 (139/139), run 76 (152/152, `suiteTests` 152) en run 77 (157/157, `suiteTests` 157, `flaky` 0) groen op dezelfde runner; de pre-deploy gate op de poorten staat gebouwd in `playwright.yml` (§10.2) | 5 opeenvolgende runs op één commit zijn niet geleverd — de runs staan op verschillende commits; het CI-bewijs van de gate staat open tot de eerste push na de commit |
+| AC-06 | Definition of Done per test, met review op testkwaliteit (§14, §13 reviewrol) | `npm run check` (typecheck + lint met `--max-warnings=0` + html-validate), `npm run test:ci-summary`, de DoD-checks per test | Gedeeld: de poorten groen zijn het meetbare deel van de DoD, en de DoD-checks per test staan in §14; de gate draait de poorten op élke push naar `main` (§10.2) | de reviewrol uit §13 heeft geen PR-workflow: pushes gaan direct naar `main` en de history-commit komt van de bot (`TEST-SUITE-STATUS.md` §4.2) |
 
 **Expliciet niet gedekt** — de delen van de criteria die nu geen testcase hebben:
 

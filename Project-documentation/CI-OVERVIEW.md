@@ -49,6 +49,7 @@ bijhouden" én "site publiceren".
 | --- | --- | --- |
 | Wekker | `schedule` in `playwright.yml` | Start de job dagelijks om 18:17 UTC |
 | Handmatige knop | `workflow_dispatch` | Jij start een run vanaf GitHub |
+| Push-gate | `push` in `playwright.yml` met een `paths`-filter | Draait de vier poorten bij een push naar `main`, in een eigen `gate`-job zonder browser en zonder suite |
 | Werkplaats | `runs-on: ubuntu-latest` | Een tijdelijke Linux-computer, per run leeg en daarna weg |
 | Uitvoerder | Playwright via `npm run test` | Opent Chromium en draait de suite op de live site |
 | Verslaggever | HTML- en JSON-reporter | HTML-rapport voor mensen, JSON voor machines |
@@ -57,7 +58,8 @@ bijhouden" én "site publiceren".
 
 ## 4. De reis van én run, stap voor stap
 
-1. **Trigger** — de wekker (cron) of jij via `workflow_dispatch`.
+1. **Trigger** — de wekker (cron), jij via `workflow_dispatch`, of een push naar
+   `main` die de `gate`-job op de poorten start.
 2. **Repo pakken** — `actions/checkout@v7`: een verse kopie op een lege machine.
 3. **Node.js neerzetten** — `actions/setup-node@v7` met
    `node-version-file: package.json`: de range uit `engines.node` (>=24.8, <25).
@@ -127,18 +129,28 @@ Paden zijn relatief aan de repo-root (`Portfolio/`).
 De enige workflow in deze repo. Dit bestand bepaalt **wanneer**, **op welke machine**
 en **met welke rechten**.
 
-- `on:` → `schedule` met cron `"17 18 * * *"` (dagelijks 18:17 UTC) plus
-  `workflow_dispatch` voor handmatig starten. De `push`-trigger staat bewust uit
-  (volledig gecommentarieerd).
+- `on:` → `schedule` met cron `"17 18 * * *"` (dagelijks 18:17 UTC),
+  `workflow_dispatch` voor handmatig starten, en `push` op `main` met een
+  `paths`-filter voor de pre-deploy gate. De filter beperkt de gate tot de
+  bronnen die door de poorten worden gevalideerd: `playwright/**`, `src/**`,
+  `scripts/**`, `docs/**/*.html`, `docs/css/**`, `docs/js/ts/**`, de configs
+  (`tsconfig*.json`, `eslint.config.mjs`, `.htmlvalidate.json`,
+  `playwright*.config.ts`), `package*.json` en de workflow zelf. Documentatie en
+  `docs/data/playwright-history.json` zitten er niet in.
 - `permissions: contents: write` → mag terugpushen naar de repo.
 - `concurrency: playwright-${{ github.ref }}` met `cancel-in-progress: false` →
   twee runs pushen niet tegelijk naar dezelfde branch.
 - `env: CI: "1"` → Playwright ziet dat het CI is, dus `retries: 2`, `workers: 1` en
   `forbidOnly: true` uit `playwright.config.ts` gaan op.
-- Stappen: checkout → setup-node → `npm ci` → vier poorten (`typecheck`, `lint`,
-  `validate:html`, `test:ci-summary`) → `check:site` →
-  Chromium installeren (`--with-deps chromium`, want er is én `chromium`-project) →
-  `npm run test` → drie artifact-uploads → history-script → commit/push.
+- Job `gate` (steps): checkout → setup-node → `npm ci` → `typecheck` → `lint` →
+  `validate:html` → `test:ci-summary`. Geen browserinstall, geen suite,
+  `timeout-minutes: 10`.
+- Job `test` (`needs: gate`, `if: github.event_name != 'push'`): checkout →
+  setup-node → `npm ci` → `check:site` → Chromium installeren
+  (`--with-deps chromium`, want er is één `chromium`-project) → `npm run test` →
+  drie artifact-uploads → history-script → commit/push. De suite draait dus op
+  nightly en dispatch, niet op een push: die test de live site, en die site
+  staat pas na de Pages-deploy van de commit.
 - De commit-stap draait alleen op `refs/heads/main`, zet `github-actions[bot]` als
   auteur, doet `git pull --rebase --autostash`, voegt alleen de history-JSON toe,
   commit alleen bij echte wijziging, en pusht naar `HEAD:${{ github.ref }}`.
@@ -332,7 +344,7 @@ meetelden, bijvoorbeeld `2 van 3 CI-runs geteld`.
 Zonder CI-data tonen de kaarten `—` en de tabel én rij met
 `Geen CI-historie beschikbaar.`
 
-## 7. Waarom de push-trigger uit staat (anti-recursie)
+## 7. Hoe de push-gate zonder recursie werkt
 
 De workflow pusht zelf een commit naar `main`. Met een aanstaande `push`-trigger:
 
@@ -340,18 +352,27 @@ De workflow pusht zelf een commit naar `main`. Met een aanstaande `push`-trigger
 run → commit → push → trigger → run → commit → push → ...
 ```
 
-Daarom is `push:` in `playwright.yml` volledig gecommentarieerd en blijft de
-workflow op `schedule` plus `workflow_dispatch`. Als tweede vangnet eindigt de
-commit-tekst op `[skip ci]`.
+De gate is op 29 november 2026 aan gezet, dus de lus moet afgesneden zijn. De
+hoofdafsnijding is de commit-tekst van de bot, die op `[skip ci]` eindigt: die push
+triggert geen workflow. De `paths`-filter is de tweede afsnijding — de
+history-JSON en de documentatie staan niet in de filter, dus de history-commit
+raakt de gate niet.
 
 | Mechanisme | Werking |
 | --- | --- |
-| `push`-trigger uit | De voornaamste afsnijding van de lus |
-| `[skip ci]` in de commit-tekst | Extra sein, voor GitHub én voor mensen die de log lezen |
+| `[skip ci]` in de commit-tekst | De voornaamste afsnijding van de lus: GitHub start geen run bij die push |
+| `paths`-filter op de `push`-trigger | De gate draait alleen op bronnen die de poorten gevalideerd; de history-JSON en de documentatie vallen buiten de filter |
+| `gate`-job zonder browser en suite | De gate is kort (10 min) en goedkoop, en schrijft niets terug |
 | `concurrency` | Geen twee pushes tegelijk op dezelfde branch |
 | Commit alleen op `main` | Geschiedenis komt niet uit feature-branches |
 | `git pull --rebase --autostash` | De bot werkt op een actuele basis, dus geen afwijzing |
-| `git diff --cached --quiet` en dan pas `git commit`` | Alleen committen als er echt iets veranderde |
+| `git diff --cached --quiet` en dan pas `git commit` | Alleen committen als er echt iets veranderde |
+
+**De gate valideert de poorten, niet de suite.** De suite blijft op `schedule` en
+`workflow_dispatch` (`if: github.event_name != 'push'` op het `test`-job), want de
+suite test de live site en die staat pas na de Pages-deploy. Zie `TESTPLAN.md` §10.2
+met het besluit en `TEST-SUITE-STATUS.md` §6 stap 7. Het CI-bewijs van de gate is
+open tot de eerste push na de commit.
 
 ## 8. Wat er mis kan gaan, en hoe het afgevangen wordt
 
@@ -486,12 +507,14 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    de cache-periode uit §11. Voor lokaal werk aan `docs/` staat er een vaste
    hulpm-config in de repo: `playwright.local.config.ts` (`npm run test:local`,
    poort 8080).
-8. **Vier kwaliteitspoorten draaien vóór de tests in de workflow.** `npm run typecheck`
+8. **Vier kwaliteitspoorten draaien in de `gate`-job van de workflow, op élke
+   push naar `main`.** `npm run typecheck`
    (`tsc --noEmit`), `npm run lint` (ESLint 10 met `eslint.config.mjs`),
    `npm run validate:html` (alle 10 pagina's slagen) en
    `npm run test:ci-summary` (de datasuite CIH-06/07: 9 tests zonder browser via
-   `playwright.unit.config.ts`). Ze staan vóór de browserinstall, zodat een rode poort
-   de run direct en goedkoop stop. Zie `TESTPLAN.md` §11 (entry-criteria) en §10 fase 6.
+   `playwright.unit.config.ts`). Ze staan in een eigen job vóór het `test`-job,
+   zonder browserinstall, zodat een rode poort de run direct en goedkoop stop. Zie
+   `TESTPLAN.md` §11 (entry-criteria) en §10.2 (het gate-besluit).
    De browserinstall is teruggebracht naar **Chromium alleen**
    (`--with-deps chromium`), omdat de configs én `chromium`-project definiëren.
 9. **De runner heeft bredere system-fonts dan de lokale machine.** De
