@@ -20,7 +20,7 @@ met pass-rate, groene streaks en de status van de laatste runs.
 | ---------------------- | --------------------------------------------------- |
 | Testsuite              | **165 tests** in 13 spec-bestanden (148 browser + 17 datasuite) |
 | Browser                | Chromium (Desktop Chrome)                           |
-| Laatste gelogde CI-run | **157/157 geslaagd** (run 78, 100% — de nightly van 28 november 2026, `event: schedule`, op commit `2df3710`: 148 browser + 9 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **157**, `flaky` 0 en `passRate` 100, jobduur 1 m 12 s). Run 77 was de eerste CI-run van de 157-suite (handmatig via `workflow_dispatch` op commit `2bcd50a`, `suiteTests` 157, jobduur 1 m 16 s) en daarmee het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08). De suite is op 30 november 2026 gegroeid naar **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite) met datasuite CIH-09 op de preflight; het CI-bewijs van die telling staat open tot de eerste suite-run na de commit, want de CI-record is de JSON op `main` en die schrijft de CI zelf. De push-gate op de poorten is wél in de CI bewezen: in runs 79 en 80, de eerste twee pushes naar `main` na de gate-commit van 29 november 2026, draaide het `gate`-job op `success` met alle acht stappen groen en stond het `test`-job op `skipped` — in run 80 met de datasuite-stap CIH-06/07/09 |
+| Laatste gelogde CI-run | **165/165 geslaagd** (run 81, 100% — de handmatige `workflow_dispatch` van 29 november 2026 om 20:49 UTC, op de commit met de gate-bewijsdocumentatie: 148 browser + 17 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **165**, `flaky` 0 en `passRate` 100, jobduur 1 m 18 s). Run 77 was de eerste CI-run van de 157-suite (handmatig via `workflow_dispatch` op commit `2bcd50a`, `suiteTests` 157, jobduur 1 m 16 s) en daarmee het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08). De suite is op 30 november 2026 gegroeid naar **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite) met datasuite CIH-09 op de preflight; het CI-bewijs van die telling is binnen in run 81: de producer schreef de entry met `total` 165, `passed` 165, `suiteTests` 165, `flaky` 0 en `passRate` 100, en de bot-commit en de Pages-deploy volgden direct. De push-gate op de poorten is wél in de CI bewezen: in runs 79 en 80, de eerste twee pushes naar `main` na de gate-commit van 29 november 2026, draaide het `gate`-job op `success` met alle acht stappen groen en stond het `test`-job op `skipped` — in run 80 met de datasuite-stap CIH-06/07/09 |
 | CI                     | GitHub Actions — dagelijks om 18:17 UTC, handmatig, en een push-gate op de vier poorten (`gate`-job in `playwright.yml`) |
 | Kwaliteitspoorten      | `tsc --noEmit`, ESLint 10, html-validate, `test:ci-summary` (CIH-06/07/09) |
 | Stack                  | HTML/CSS, TypeScript, Playwright 1.65, GitHub Pages |
@@ -192,7 +192,9 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   en de dekking per acceptatiecriterium in `TESTPLAN.md` §15.2. De E2E-laag is gebouwd (zes flows S1–S6, `playwright/tests/e2e/e2e.spec.ts`);
   `compatibility/` en `regression/` zijn nog gereserveerd. De accessibility-suite inclusief
   de vier CIH-08-tests en de E2E-laag draaiden groen in de CI: run 76 met 152/152 en run 77
-  met 157/157 op de runner, en de nightly in run 78 bevestigde die 157/157 op de runner. De submit-guard van het contactformulier en de
+  met 157/157 op de runner, de nightly in run 78 bevestigde die stand, en run 81
+  (`workflow_dispatch`, 29 november 2026) draaide de 165-suite voor het eerst groen: 165/165 met
+  de 17 datasuite-tests mee. De submit-guard van het contactformulier en de
   `maxlength`-limieten van de velden (F8) zijn op 28 november 2026 gebouwd, lokaal gemeten
   en in run 77 op de runner bewezen — de guard staat in de bron van de site-JS, dus die
   bewijsrun kon pas na de deploy van `main` draaien.
@@ -211,7 +213,10 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   ontworpen: de documentatie-commits tussen de gate-commit en run 79 triggerden geen
   gate-run. De nightly van 29 november (cron 18:17 UTC) werd niet uitgevoerd — de
   best-effort-scheduler uit de comment in `playwright.yml`, en `workflow_dispatch` is de
-  opvang. Bij een rode run wordt de map
+  opvang — die leverde run 81, de eerste CI-run van de 165-suite: 165/165, `suiteTests` 165,
+  `flaky` 0 en `passRate` 100. De gate draaide in die run mee als job en concludeerde `success`,
+  en de upload-stap voor de failure-artefacten stond op `skipped` omdat de run groen was.
+  Bij een rode run wordt de map
   `playwright/test-results/` als vierde artifact opgeslagen (30 dagen), dus de trace, de
   screenshots en de video van een mislukking zijn in de CI te debuggen; bij een groene run
   draait die stap niet.
@@ -226,9 +231,10 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   kaart "Suite omvang" gebruikt `suiteTests` uit schema v2 van de JSON-report, met
   `max(total)` als valback voor schema v1-entries zonder `suiteTests` (CIH-07). Schema v2 is
   in de CI bewezen: run 75 schreef de eerste entry met `suiteTests` (148), run 76 de eerste
-  entry van de 152-suite (`suiteTests` 152) en run 77 de eerste entry van de 157-suite
-  (`suiteTests` 157); de nightly in run 78 schreef de vierde `suiteTests`-entry (157), dus de
-  kaart leest de producer-waarde en niet de valback.
+  entry van de 152-suite (`suiteTests` 152), run 77 de eerste entry van de 157-suite
+  (`suiteTests` 157), de nightly in run 78 de vierde (157) en run 81 de vijfde, met
+  `suiteTests` **165** — de eerste producerwaarde die de 165-suite op de kaart zet. De kaart
+  leest de producer-waarde en niet de valback.
 
 ## Contact & licentie
 
