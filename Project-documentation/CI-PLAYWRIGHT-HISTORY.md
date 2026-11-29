@@ -233,7 +233,8 @@ Bestand: `.github/workflows/playwright.yml`.
 - `schedule`: één dagelijkse run om `18:17` UTC.
 - `workflow_dispatch`: handmatig starten.
 - `push`: op `main` met een `paths`-filter, sinds 29 november 2026 — de
-  pre-deploy gate op de vier kwaliteitspoorten (`TESTPLAN.md` §10.2).
+  pre-deploy gate op de vier kwaliteitspoorten (`TESTPLAN.md` §10.2), in de CI bewezen in
+   runs 79 en 80: `gate` op `success`, `test`-job op `skipped` (§15.8).
 
 De push-trigger draait de poorten in het `gate`-job, niet de suite: de suite
 test de live site en die staat pas na de Pages-deploy. De anti-recursie is de
@@ -811,15 +812,44 @@ en de run werd om 23:41 UTC uitgevoerd — de best-effort-scheduler uit de comme
 | Tests | history-record | `total` **157**, `passed` **157**, `failed` 0, `skipped` 0 — 148 browser-tests + 9 datasuite-tests |
 | History-record | JSON op `main` | `runNumber 78`, `suiteTests` **157**, `passRate` 100, `flaky` 0, `durationMs` 72285, `event` `schedule`, `commit` `2df3710` |
 
-Twee kanttekeningen bij dit record:
+Drie kanttekeningen bij dit record:
 
 1. **De gate is niet in deze run gedraaid.** De gate-commits van 29 november 2026 vallen
-   ná deze run, dus het `gate`-job kan in run 78 niet hebben gedraaid. Het CI-bewijs van de
-   pre-deploy gate (`TESTPLAN.md` §10.2) staat open tot de eerste `push` naar `main` die de
-   `paths`-filter raakt — en die filter sluit de documentatie uit.
+   ná deze run, dus het `gate`-job kan in run 78 niet hebben gedraaid. **Het CI-bewijs van de
+   pre-deploy gate is binnen in runs 79 en 80 — de eerste `push`-runs op `main` na de
+   gate-commit, met het `gate`-job op `success` en het `test`-job op `skipped` (§15.8). De
+   `paths`-filter sluit de documentatie uit, en de documentatie-commits tussen de
+   gate-commit en run 79 triggerden géén gate-run.
 2. **Run 78 staat op een ander commit dan run 77** (`2df3710` tegen `2bcd50a`). De
    vijf opeenvolgende groene runs op één commit uit `TESTPLAN.md` §11 release-target 5 zijn
    damit niet geleverd: runs 73 t/m 78 zijn zes groene runs op zes commits.
+3. **De nightly van 29 november is niet uitgevoerd.** De cron staat op 18:17 UTC, en tussen
+   run 78 en de eerste push van 29 november is geen `schedule`-run — de best-effort-scheduler
+   uit de comment in `playwright.yml`, hier meetbaar als een gemiste dag. `workflow_dispatch`
+   is de opvang, en de eerste suite-run van de 165-suite is damit een handmatige start.
+
+### 15.8 De eerste gate-runs (runs 79 en 80, `push`)
+
+De gate is op 29 november 2026 gebouwd in `.github/workflows/playwright.yml`; de eerste twee
+pushes naar `main` na de gate-commit leverden het CI-bewijs van de pre-deploy gate
+(`TESTPLAN.md` §10.2 en §10.3 punt 5). Per schakel, uit de joblijst van GitHub Actions:
+
+| Schakel | Bewijsbron | Run 79 (11:33 UTC) | Run 80 (19:35 UTC) |
+| ------- | ---------- | ------------------ | ------------------ |
+| Trigger | `event` | `push` op `main`, in de reeks van de gate-commit | `push` op `main`, op de commit met CIH-09 |
+| `gate`-job | `conclusion` | `success`, jobduur 40 s | `success`, jobduur 1 m 2 s |
+| Stappen | checkout, setup-node, `npm ci`, typecheck, lint, html-validate, datasuite-poort | alle acht `success` | alle acht `success` |
+| Datasuite-stap | naam van de stap | `CI-history data gate (CIH-06)` — 9 tests | `CI-history data gate (CIH-06/07/09)` — 17 tests |
+| `test`-job | `conclusion` | `skipped` — `if` op `github.event_name` | `skipped` |
+| History-record | JSON op `main` | geen nieuwe entry: de suite draaide niet | geen nieuwe entry: de suite draaide niet |
+
+Daarmee is de G12-claim "vóór deploy gevalideerd op de poorten" in de CI bewezen, en de
+`paths`-filter is gemeten zoals ontworpen: de documentatie-commits tussen de gate-commit en
+run 79 triggerden géén gate-run. De laatste CI-record op `main` blijft run 78 (157/157,
+`suiteTests` 157), want de suite draait niet op een push: het CI-bewijs van de 165-suite en
+van de failure-artefacten staat open. De nightly van 29 november (cron 18:17 UTC) werd niet
+uitgevoerd — de best-effort-scheduler, voor het eerst gemeten als gemiste dag — dus de eerste
+suite-run van de 165-suite is een handmatige `workflow_dispatch`.
 
 ## 16. Testsoort en vervolgplan
 

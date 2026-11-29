@@ -42,8 +42,10 @@
   Het sessieplan knipt de open sessie SES-04 op in SES-04…SES-09 met charter,
   device, time-box en protocol (`EXPLORATORY-LOG.md` §2.1). De gate en het plan
   zijn workflow-config plus documentatie: geen test en geen site-wijziging, de
-  telling blijft **157 tests in 12 files**. **Het CI-bewijs van de gate staat open
-  tot de eerste push na de commit.**
+  telling blijft **157 tests in 12 files**. **Het CI-bewijs van de gate is binnen in runs 79 en 80 (29 november 2026,
+   `event: push`): de eerste twee pushes naar `main` na de gate-commit
+   draaiden het `gate`-job op `success` met alle acht stappen groen en het `test`-job op
+   `skipped`.**
 - **Stap 10 (30 november 2026):** twee punten uit de backlog zijn omgezet naar code.
   De datasuite **CIH-09** op de preflight `scripts/site-check.mjs`: 8 tests in
   `playwright/tests/unit/site-check.spec.ts`, browserloos, in dezelfde poort
@@ -59,8 +61,11 @@
   site-wijziging. De telling gaat van **157 tests in 12 files** naar **165 tests in 13 files**
   (148 browser + 17 datasuite), gemeten met `--list`; `npm run check` groen,
   `npm run test:ci-summary` 17/17 en `npm run test:local` 165/165. **Het CI-bewijs van de
-  165-suite, van de gate en van de failure-artefacten staat open tot de eerste CI-run na de
-  commit** — de push op een workflow-bestand valt binnen de `paths`-filter van de gate.
+  165-suite en van de failure-artefacten staat open — de suite draait niet op een push, en
+  de nightly van 29 november (cron 18:17 UTC) werd niet uitgevoerd. **Het CI-bewijs van de
+   gate is binnen in runs 79 en 80:** `gate` op `success` met alle acht stappen groen en
+   `test` op `skipped`; de push op een workflow-bestand en op de test-specs valt binnen de
+   `paths`-filter van de gate.
 - Sequencering: lokaal **157/157** (gemeten 28 november, na de F8-bouw). De 139-suite
   draaide voor het
   eerst in de CI in run **72**:
@@ -76,7 +81,10 @@
   cron staat op 18:17 UTC en de run werd om 23:41 UTC uitgevoerd op commit `2df3710`, wat de
   best-effort-scheduler uit de comment in `playwright.yml` meetbaar bevestigt. Jobduur
   1 m 12 s, 1 worker op de runner. De gate-commits van 29 november vallen ná deze run, dus
-  het `gate`-job heeft in deze run niet gedraaid.
+  het `gate`-job heeft in deze run niet gedraaid. De eerste gate-runs op `main` zijn runs
+   **79** en **80** (29 november 2026, `event: push`), met het `gate`-job op `success` en
+   het `test`-job op `skipped`; de documentatie-commits tussen de gate-commit en run 79
+   triggerden geen gate-run, precies zoals de `paths`-filter voorschrijft.
 - **Eerste CI-run van de 157-suite:** run **77** met **157/157**, `suiteTests` **157**,
   `flaky` 0 en `passRate` 100, handmatig gestart (`event: workflow_dispatch`) op commit
   `2bcd50a`, door de bot committed op `main`; jobduur 1 m 16 s, 1 worker op de runner.
@@ -168,7 +176,7 @@
 | 4 | **CI-history data/keten** | CIH-06 is gebouwd en in runs 72 en 73 via de CI-poort gemeten. CIH-07 is gebouwd: 9 datasuite-tests inclusief schema v2 en `suiteTests`, plus 7 UI-tests met `suiteTests` en `max(total)`-fallback. CIH-08 is gebouwd: 4 a11y-tests op de CI-sectie in `accessibility.spec.ts`. CIH-09 is gebouwd (30 november 2026): 8 datasuite-tests op de preflight `scripts/site-check.mjs` in `playwright/tests/unit/site-check.spec.ts`, in dezelfde poort — de telling is **165 tests in 13 files** en het CI-bewijs van die telling staat open. **Gesloten:** de CI-bewijsrun is binnen — run 75 schreef de eerste entry met `suiteTests` (148/148), run 76 is de eerste run van de 152-suite (152/152, `suiteTests` 152), met de vier CIH-08-tests mee, en run 77 is de eerste run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0), met run 78 (nightly, 157/157, `suiteTests` 157) als nieuwste record erbovenop. | — |
 | 5 | **Showcase-media op de portfolio** | De kijkmodus is gereed en gemeten; de video's op de site staan gepland in TESTPLAN §10.4, en `docs/automation.html` belooft ze "in een volgende stap". | Uitvoeren zodra de portfolio-inrichting vastligt: keus van de suite-onderdelen, `test.use` met `video: 'on'`, de clip naar een site-asset en de site-copy bijwerken. |
 | 6 | **Dekking van de theorie** | 2 van de 11 productdoelen (G9, G10) hebben geen test; G5, G7 en G8 zijn sinds stap 2 gedekt. De pyramide-basis is sinds de CIH-06/07-bouw gevuld (9 datasuite-tests) en de **pyramide-kern is sinds stap 4 gevuld** (6 E2E-flows, G14); §4.2 noemt de gedeclareerde theorieonderdelen die geen test hebben. | De acties staan in §6, stap 8; stap 7 (de gate) is op 29 november 2026 gebouwd. **Stap 5 is uitgevoerd**: de dekking per acceptatiecriterium staat in `TESTPLAN.md` §15.2 (AC-01…AC-06) met zes expliciet niet-gedekte delen, en de handmatige dekking heeft charters en zes geplande sessies in `EXPLORATORY-LOG.md`. |
-| 7 | **Pre-deploy gate (G12)** — **gebouwd** | `.github/workflows/playwright.yml`: `push` op `main` met een `paths`-filter, een `gate`-job op de vier poorten (`timeout-minutes: 10`), het `test`-job met `needs: gate` en `if: github.event_name != 'push'`. Besluit in `TESTPLAN.md` §10.2, rol en anti-recursie in `CI-OVERVIEW.md` §3 en §7. | **Het CI-bewijs staat open:** de eerste push naar `main` na de commit moet de gate-run opleveren. `npm run check` bewijst de poorten lokaal, niet de trigger. De nightly in run 78 (commit `2df3710`) draaide de workflow van vóór de gate-commit, dus het `gate`-job heeft op `main` nog geen run gedraaid. |
+| 7 | **Pre-deploy gate (G12)** — **gesloten (29 november 2026)** | `.github/workflows/playwright.yml`: `push` op `main` met een `paths`-filter, een `gate`-job op de vier poorten (`timeout-minutes: 10`), het `test`-job met `needs: gate` en `if: github.event_name != 'push'`. Besluit in `TESTPLAN.md` §10.2, rol en anti-recursie in `CI-OVERVIEW.md` §3 en §7. | **Het CI-bewijs is binnen:** in de eerste twee pushes naar `main` na de gate-commit — run 79 (11:33 UTC, `gate` success in 40 s, datasuite-stap CIH-06) en run 80 (19:35 UTC, `gate` success in 1 m 2 s, datasuite-stap CIH-06/07/09) — draaiden alle acht stappen van het `gate`-job op `success` en stond het `test`-job op `skipped`. De `paths`-filter is damit ook gemeten: de documentatie-commits tussen de gate-commit en run 79 triggerden géén gate-run. |
 | 8 | **Failure-artefacten in CI** — **gesloten (30 november 2026)** | De upload-stap in het `test`-job draait `if: failure() && hashFiles('playwright/test-results/**') != ''` op `playwright/test-results/` (30 dagen), dus trace, screenshots en video van een mislukking staan in de artifacts (`TESTPLAN.md` §10.3 punt 4). | Het bewijs is de eerste rode CI-run na de commit; bij een groene run draait de stap niet. De commit raakt de workflow, dus deze push triggert óók de gate. |
 
 ## 4. Theorie–praktijkaudit (november 2026)
@@ -208,7 +216,7 @@ reconstructie uit het geheugen. De bijbehorende acties staan in §6.
 | `TESTPLAN.md` §5.4 Security (⭐⭐) | HTTPS, honeypot-check, ongewenste navigatie | Geen security-ID in de matrix en geen security-deliverable in §16. De honeypot-structuur is wél gedekt (F5, A11Y-01). | Type met een prioriteit en zonder testcase. |
 | `TESTPLAN.md` §5.2 en §5.4 Performance (⭐⭐⭐) | Lighthouse ≥ 90/95/90/90, LCP < 2,5 s, CLS < 0,1, TBT < 200 ms | Lighthouse staat niet in `package.json`; PERF-01 is gepland. | De drempels bestaan, de meting bestaat niet. |
 | `TESTPLAN.md` §5.4 Visual | VIS-01, `maxDiffPixelRatio` 0,01 | Geen baseline en geen dependency (fase 5). | Analoog. |
-| `TESTPLAN.md` §5.4 Smoke: "kleine subset bij elke build/deploy" | Smoke draait bij elke build | Op 29 november 2026 staat de `push`-trigger aan met een `paths`-filter en een `gate`-job op de vier poorten; de suite en dus de smoke-set blijven op nightly + dispatch, want de suite test de live site. Smoke draait één keer per nacht: 10 van de 157 tests. | **Besluit gesloten, dekking gedeeld** (`TESTPLAN.md` §10.2): de gate draait de poorten op élke push, de smoke-set draait niet op de push. De smoke-rol is niet als rol geconfigureerd, en het CI-bewijs van de gate staat open. |
+| `TESTPLAN.md` §5.4 Smoke: "kleine subset bij elke build/deploy" | Smoke draait bij elke build | Op 29 november 2026 staat de `push`-trigger aan met een `paths`-filter en een `gate`-job op de vier poorten; de suite en dus de smoke-set blijven op nightly + dispatch, want de suite test de live site. Smoke draait één keer per nacht: 10 van de 157 tests. | **Besluit gesloten, dekking gedeeld** (`TESTPLAN.md` §10.2): de gate draait de poorten op élke push, de smoke-set draait niet op de push. De smoke-rol is niet als rol geconfigureerd, en het CI-bewijs van de gate is binnen in runs 79 en 80 (`push`: `gate` success, `test` overgeslagen). |
 | `TESTPLAN.md` §5.3 en §12.4: exploratoire sessies en closure | Handmatige sessies op iOS/Android, lessons learned, open defecten met severity | **Omgezet november 2026:** de charterlijst (EX-01…EX-08) uit §5.3 en §5.4 en het sessieregister (SES-01…SES-03 geregistreerd, SES-04…SES-09 gepland met charter, device, time-box en protocol in §2.1) staan in `EXPLORATORY-LOG.md`; het findingsregister is `DEFECT-LOG.md` en de closure-log is §8 van dit document. | **Gesloten.** De gedeclareerde practice heeft nu een artefact en een sessieplan. De prioriteiten uit §5.4 zelf (Compatibility, Performance, Visual) hebben nog steeds geen testcase — dat blijft stap 8 in §6. |
 | `TESTPLAN.md` §12.1, §12.4 en §14 DoD: defectbeheer | Issue met severity; een defect is geen testcase | **Omgezet november 2026:** de prose-defects (raw `&` in `curriculum.html`, skip-link `tabindex`, de P2-a11y-fixen, de CI-layout-overloop en de F8-golf) staan als D-01…D-08 in `DEFECT-LOG.md`, elk met ernst uit §12.1, status, viewport/browser, testcase-ID en bewijs in de repo, met de trace testcase ↔ defect in §3. | **Gesloten.** 0 open defecten in de gedekte gebieden; het CI-bewijs van D-08 is binnen in run 77 (157/157, `suiteTests` 157 op de runner). |
 | `TESTPLAN.md` §13: reviewer "PR-review op testkwaliteit" | Reviews via PR's op de DoD | Er is geen PR-workflow: pushes gaan direct naar `main`, de history-commit komt van de bot, de CI is nightly + dispatch. | Een rol zonder proces. **Besluit 30 november 2026:** de review op de DoD uit `TESTPLAN.md` §14 is een handmatige checklist van de QA-eigenaar bij élke commit, met de poorten als meetbaar deel; een PR-workflow voor een repo met één schrijver is een proces zonder reviews (`TESTPLAN.md` §13). De rol blijft een rol, de practice is nu handwerk met een artefact. |
@@ -277,6 +285,14 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
 - **Failure-artefacten in CI (stap 10, 30 november 2026):** de upload-stap in het `test`-job
   met `if: failure()` op `playwright/test-results/` (30 dagen) — trace, screenshots en video
   van een mislukking staan in de artifacts (`TESTPLAN.md` §10.3 punt 4).
+- **Pre-deploy gate (G12) — CI-bewijs binnen (29 november 2026):** runs 79 en 80, de eerste
+  twee pushes naar `main` na de gate-commit, draaiden het `gate`-job op `success` met alle
+  acht stappen groen (checkout, setup-node, `npm ci`, typecheck, lint, html-validate en de
+  datasuite-poort) en het `test`-job op `skipped`. Run 80 is de gate-run met de
+  datasuite-stap CIH-06/07/09 (17 tests), op de commit die CIH-09 en de hernoemde
+  workflow-stap toevoegde. De `paths`-filter is damit ook gemeten: de documentatie-commits
+  tussen de gate-commit en run 79 triggerden géén gate-run.
+
 - **Besluiten van 30 november 2026:** de stabiliteitscriterium in `TESTPLAN.md` §11 is
   herformuleerd op "5 opeenvolgende groene runs met dezelfde suite-opbouw", omdat de
   history-commit na élke run HEAD verplaatst; de reviewrol uit §13 is vastgelegd als een
@@ -440,13 +456,16 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
    kwaliteitspoorten; het `test`-job heeft `needs: gate` en een `if` op
    `github.event_name`, dus de suite blijft op nightly en dispatch. Besluit in
    `TESTPLAN.md` §10.2, rolbeschrijving en anti-recursie in `CI-OVERVIEW.md` §3 en
-   §7. **Het CI-bewijs staat open tot de eerste push naar `main` na de commit:** de nightly
-   in run 78 (commit `2df3710`) draaide de workflow van vóór de gate, dus het `gate`-job
-   heeft op `main` nog geen run gedraaid. De `paths`-filter sluit de documentatie uit, dus
-   een docs-only commit triggers de gate niet — het bewijs valt af van de eerstvolgende
-   code-wijziging die een gefilterde bron raakt. De upload-stap voor de failure-artefacten
-   (30 november 2026, stap 10) raakt `.github/workflows/playwright.yml`, dat wél in de filter
-    staat, dus die commit is de eerste geschikte trigger van de gate-run.
+   §7. **Het CI-bewijs is binnen in runs 79 en 80** (29 november 2026, `event: push`): de
+   eerste twee pushes naar `main` na de gate-commit triggerden het `gate`-job, met alle acht
+   stappen op `success` — checkout, setup-node, `npm ci`, typecheck, lint, html-validate en
+   de datasuite-poort — en het `test`-job op `skipped`, precies zoals de `if` op
+   `github.event_name` voorschrijft. Run 79 draaide de datasuite-stap CIH-06 (9 tests) in
+   40 s; run 80 draaide de stap CIH-06/07/09 (17 tests) in 1 m 2 s, op de commit die CIH-09
+   en de hernoemde workflow-stap toevoegde. De `paths`-filter sluit de documentatie uit, en
+   dat is nu gemeten: de documentatie-commits tussen de gate-commit en run 79 triggerden
+   géén gate-run. De upload-stap voor de failure-artefacten (30 november 2026, stap 10)
+   staat in de workflow; het bewijs daarvan blijft de eerste rode CI-run na de commit.
    De smoke-rol uit §5.4 blijft daardoor gedeeld: de gate dekt de poorten, niet de
    suite; de PR-reviewrol uit §13 heeft nog geen PR-workflow.
 8. **Expliciete besluiten over de gedeclareerde types:** cross-browser (Firefox/WebKit),
@@ -460,7 +479,10 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
    (`if: failure()`, `playwright/test-results/`, 30 dagen). De telling is **165 tests in 13
    files** (148 browser + 17 datasuite), gemeten met `--list`; `npm run check` groen,
    `npm run test:ci-summary` 17/17 en `npm run test:local` 165/165. **Het CI-bewijs van de
-   telling, van de gate en van de artefacten staat open tot de eerste CI-run na de commit.**
+   gate is binnen in runs 79 en 80 (29 november 2026, `push`; `gate` op `success` met alle
+   acht stappen groen, `test` op `skipped`); het CI-bewijs van de 165-suite — de suite
+   draait niet op een push, en de nightly van 29 november werd niet uitgevoerd — en van de
+   artefacten staat open tot de eerste CI-run na de commit.
    Twee documentbesluiten van deze datum: de stabiliteitscriterium in `TESTPLAN.md` §11 is
    op "dezelfde suite-opbouw" gezet, en de reviewrol uit §13 is als handmatige
    DoD-checklist vastgelegd; het reviewpunt uit §13 is damit afgehandeld.
@@ -542,22 +564,25 @@ samenvatting uit het geheugen.
   laatste run staan op run 78 — de nightly van 28 november 2026 om 23:41 UTC op commit
   `2df3710` (157/157, `suiteTests` 157, `flaky` 0, jobduur 1 m 12 s), de tweede groene run
   van de 157-suite, die de workflow van vóór de gate-commit van 29 november draaide.
-  Open blijft de 5-opeenvolgende-groene-runs-op-één-commit
-  uit het release-target (runs 73 t/m 78 staan op zes verschillende commits), het
-  CI-bewijs van de pre-deploy gate (stap 7 is gebouwd, de eerste push naar `main`
-  na de commit moet de gate-run opleveren — de `paths`-filter sluit de documentatie uit),
-  VIS-01 en PERF-01 (stap 8), de zes
-  geplande sessies SES-04…SES-09 uit `EXPLORATORY-LOG.md` §2.1 en de showcase-media
-  (stap 9).
+  Open blijft de 5-opeenvolgende-groene-runs-met-dezelfde-suite-opbouw
+  uit het release-target (runs 73 t/m 78 staan op zes verschillende suite-opbouwen), het
+  CI-bewijs van de 165-suite en van de failure-artefacten (de suite draait niet op een
+  push, en de nightly van 29 november werd niet uitgevoerd), VIS-01 en PERF-01 (stap 8),
+  de zes geplande sessies SES-04…SES-09 uit `EXPLORATORY-LOG.md` §2.1 en de showcase-media
+  (stap 9). De pre-deploy gate (stap 7) is damit gesloten: het CI-bewijs is binnen in runs
+  79 en 80 (29 november 2026, `push`) — `gate` op `success`, `test` op `skipped`.
 
 - **Run 79 en verder (30 november 2026, in de werkbom)** — de suite is op deze datum
   gegroeid naar **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite), met datasuite
   CIH-09 op de preflight `scripts/site-check.mjs`. De poorten zijn op deze datum opnieuw
   gemeten: `npm run check` groen, `npm run test:ci-summary` **17/17** en `npm run test:local`
   **165/165** (1 worker, `retries: 0`, 1,4 m). De upload-stap voor de failure-artefacten staat
-  in `playwright.yml`. **Het CI-bewijs van de 165-suite, van de pre-deploy gate en van de
-  failure-artefacten is nog niet geleverd**: de laatste CI-record op `main` is run 78 (157/157,
-  `suiteTests` 157), en de eerste CI-run na deze commit moet dat bewijs brengen.
+  in `playwright.yml`. **Het CI-bewijs van de 165-suite en van de failure-artefacten is nog
+  niet geleverd**: de laatste CI-record op `main` is run 78 (157/157, `suiteTests` 157), de
+  eerste suite-run na deze commit moet dat bewijs brengen, en runs 79 en 80 zijn gate-runs
+  zonder suite. Het CI-bewijs van de pre-deploy gate is wél geleverd: in beide runs draaide
+  het `gate`-job op `success` met alle acht stappen groen, en stond het `test`-job op
+  `skipped` zoals de `if` op `github.event_name` voorschrijft.
 - **Twee besluiten bij de closure (30 november 2026):** de stabiliteitscriterium is
   herformuleerd op "5 opeenvolgende groene runs met dezelfde suite-opbouw", omdat de
   history-commit na élke run HEAD verplaatst en "op dezelfde commit" daarmee niet te leveren

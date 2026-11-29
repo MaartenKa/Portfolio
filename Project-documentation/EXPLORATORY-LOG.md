@@ -98,6 +98,8 @@ niet. De besluiten over die drie testtypes staan als stap 8 in
 `TEST-SUITE-STATUS.md` §6: uitvoeren, of de prioriteiten in §5.4 verlagen naar
 wat de repo dekt; SES-08 en SES-09 zijn daar geblokkeerd achter die besluiten.
 De pre-deploy gate (G12) is op 29 november 2026 besloten en gebouwd op de
-kwaliteitspoorten (`TESTPLAN.md` §10.2); de PR-reviewrol uit §13 heeft nog steeds
-geen PR-workflow, en cross-browser (stap 8) is open.
+kwaliteitspoorten (`TESTPLAN.md` §10.2) en in de CI bewezen in runs 79 en 80 — `gate` op
+`success`, `test` op `skipped`; de PR-reviewrol uit §13 heeft nog steeds geen PR-workflow,
+cross-browser (stap 8) is open, en SES-08 en SES-09 blijven geblokkeerd achter de besluiten
+van stap 8.
 
