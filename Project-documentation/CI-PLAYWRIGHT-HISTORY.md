@@ -636,7 +636,10 @@ echte CI-cijfers tonen.
   (135 geslaagd, 4 faalden). Run 73 draaide dezelfde keten groen: 139/139 en een record
   met `passRate` 100. Runs 75, 76, 77 en 78 bewezen de CIH-07-stand in de CI: run 75 met de eerste
   entry met `suiteTests` (148), run 76 met `suiteTests` 152 in de eerste 152-suite-run en
-  run 77 met `suiteTests` 157 in de eerste 157-suite-run en run 78 met `suiteTests` 157 in de
+  run 77 met `suiteTests` 157 in de eerste 157-suite-run, run 78 met `suiteTests` 157 in de
+   nightly daarna en run 81 met `suiteTests` 165 in de eerste CI-run van de 165-suite
+   (`workflow_dispatch`, 29 november 2026, 165/165, `flaky` 0, `passRate` 100) — de CI-bewijsrun
+   van de site-JS
   nightly daarna — de CI-bewijsrun van de site-JS
   (de submit-guard, als D-08 in `DEFECT-LOG.md`) is damit binnen.
   Zie `PLAN-CI-HISTORY-TESTS.md` §7 en `TEST-SUITE-STATUS.md` §2.
@@ -711,7 +714,8 @@ runner. De geschiedenis op `main` is de bron van waarheid voor de dashboard-kaar
 voor de README-claim over de laatste run. De 152-suite met CIH-07, CIH-08, schema v2 en
 `suiteTests` is in de CI bewezen: zie §15.4 (run 75, de eerste `suiteTests`-entry) en
 §15.5 (run 76, de eerste 152-suite-run); de 157-suite is bewezen in §15.6 (run 77) en in de
-nightly daarna (§15.7, run 78).
+nightly daarna (§15.7, run 78); het gate-bewijs staat in §15.8 en de eerste CI-run van de
+165-suite in §15.9.
 
 ### 15.3 De 145-suite-run (run 74, `schedule`)
 
@@ -739,7 +743,9 @@ Twee kanttekeningen bij dit record:
    volgende `workflow_dispatch`-runs op de current HEAD zijn de bewijsruns: run 75 (148/148,
    de eerste entry met `suiteTests`), run 76 (152/152, `suiteTests` 152) en run 77 (157/157,
    `suiteTests` 157 — de eerste CI-run van de 157-suite). De nightly in run 78
-   (`suiteTests` 157) bevestigde de 157-suite daarna. Zie §15.4, §15.5, §15.6 en §15.7, en
+   (`suiteTests` 157) bevestigde de 157-suite daarna, en de `workflow_dispatch` in run 81
+   (`suiteTests` 165) schreef de eerste producerwaarde van de 165-suite. Zie §15.4 t/m §15.7 en
+   §15.9, en
    `PLAN-CI-HISTORY-TESTS.md` §9 met de conclusie 2 van dit hoofdstuk over de
    `schedule`-trigger.
 
@@ -778,8 +784,10 @@ Run 76 is de eerste CI-run van de volledige 152-suite, handmatig gestart op comm
 
 Daarmee is laag C — de keten — bewezen voor schema v2 én voor de a11y van de CI-sectie: de
 JSON die `main` en de Pages-site dragen, is door de producer zelf geschreven. De history-JSON
-is de bron van waarheid: 30 entries met `runNumber 78` als nieuwste (de `--max`-kap 30, dus
-de oudste entry is run 48), en `suiteTests` in de entries van runs 75, 76, 77 en 78.
+is de bron van waarheid: 30 entries met `runNumber 81` als nieuwste; de `--max`-kap 30 laat
+   run 49 als oudste (runs 46 t/m 48 zijn uit de kap gevallen).
+En `suiteTests` staat in de entries van runs 75, 76, 77, 78 en 81, met de waarden 148, 152,
+   157, 157 en 165.
 
 ### 15.6 De 157-suite-run (run 77, `workflow_dispatch`)
 
@@ -822,11 +830,13 @@ Drie kanttekeningen bij dit record:
    gate-commit en run 79 triggerden géén gate-run.
 2. **Run 78 staat op een ander commit dan run 77** (`2df3710` tegen `2bcd50a`). De
    vijf opeenvolgende groene runs op één commit uit `TESTPLAN.md` §11 release-target 5 zijn
-   damit niet geleverd: runs 73 t/m 78 zijn zes groene runs op zes commits.
+   damit niet geleverd: runs 73 t/m 78 zijn zes groene runs op zes commits, en run 81 is de
+   zevende groene run op een zevende commit.
 3. **De nightly van 29 november is niet uitgevoerd.** De cron staat op 18:17 UTC, en tussen
    run 78 en de eerste push van 29 november is geen `schedule`-run — de best-effort-scheduler
    uit de comment in `playwright.yml`, hier meetbaar als een gemiste dag. `workflow_dispatch`
-   is de opvang, en de eerste suite-run van de 165-suite is damit een handmatige start.
+   is de opvang, en die leverde run 81 — de eerste suite-run van de 165-suite, met
+   `suiteTests` 165 (§15.9).
 
 ### 15.8 De eerste gate-runs (runs 79 en 80, `push`)
 
@@ -845,11 +855,38 @@ pushes naar `main` na de gate-commit leverden het CI-bewijs van de pre-deploy ga
 
 Daarmee is de G12-claim "vóór deploy gevalideerd op de poorten" in de CI bewezen, en de
 `paths`-filter is gemeten zoals ontworpen: de documentatie-commits tussen de gate-commit en
-run 79 triggerden géén gate-run. De laatste CI-record op `main` blijft run 78 (157/157,
-`suiteTests` 157), want de suite draait niet op een push: het CI-bewijs van de 165-suite en
+run 79 triggerden géén gate-run. De laatste CI-record op `main` is run 81 (165/165,
+   `suiteTests` 165), en run 78 (157/157,
+`suiteTests` 157) blijft de nieuwste 157-suite-record. Het CI-bewijs van de 165-suite is binnen
+   in run 81 (§15.9); het CI-bewijs
 van de failure-artefacten staat open. De nightly van 29 november (cron 18:17 UTC) werd niet
 uitgevoerd — de best-effort-scheduler, voor het eerst gemeten als gemiste dag — dus de eerste
-suite-run van de 165-suite is een handmatige `workflow_dispatch`.
+suite-run van de 165-suite was een handmatige `workflow_dispatch` — en die leverde
+   run 81 (29 november 2026 om 20:49 UTC, 165/165, `suiteTests` 165, `flaky` 0, `passRate` 100,
+   jobduur 1 m 18 s), waarin het `gate`-job mee draaide op `success`: zie §15.9.
+
+### 15.9 De eerste 165-suite-run (run 81, `workflow_dispatch`)
+
+Run 81 is de handmatige start van 29 november 2026 om 20:49 UTC op `main`, als opvang van de
+gemiste nightly van die dag. De suite was die dag gegroeid naar **165 tests in 13
+spec-bestanden** (148 browser + 17 datasuite) met datasuite CIH-09 op de preflight. Per schakel,
+uit de joblijst van GitHub Actions en het record in `docs/data/playwright-history.json`:
+
+| Schakel | Bewijsbron | Waarde |
+| ------- | ---------- | ------ |
+| Trigger | `event` | `workflow_dispatch` op `main` — de opvang van de gemiste nightly |
+| `gate`-job | `conclusion` | `success`, van 20:49:54 tot 20:51:07 UTC, met de datasuite-stap `CI-history data gate (CIH-06/07/09)` — 17 tests |
+| `test`-job | `conclusion` | `success`, van 20:51 tot 20:53 UTC — de `if` op `github.event_name` staat de dispatch toe, het `needs`-contract met het gate-job is damit in de CI gemeten |
+| Preflight | stap `Check live site availability` | `success` vóór de Chromium-install |
+| Tests | history-record | `total` **165**, `passed` **165**, `failed` 0, `flaky` 0, `skipped` 0 — 148 browser-tests + 17 datasuite-tests, inclusief de zes E2E-flows, de vier CIH-08-tests, de vijf F8-tests en de acht CIH-09-tests |
+| History-record | JSON op `main` | `runNumber 81`, `suiteTests` **165**, `passRate` 100, `flaky` 0, `durationMs` 78305, `event` `workflow_dispatch`, `commit` `f61c0b0` |
+| Artefacten | artifactlijst van de run | 3 artifacts: `playwright-report`, `playwright-json-report` en `playwright-history`; de upload-stap voor de failure-artefacten stond op `skipped` omdat de run groen was |
+| Bot-commit en Pages | git-log en de Pages-build | `chore(ci): update Playwright history [skip ci]` op commit `8621eb3`, Pages-build 148 op `success` — de kaart "Suite omvang" op `automation.html` toont 165 uit `suiteTests` |
+
+Daarmee is het CI-bewijs van de 165-suite binnen, en run 81 is de eerste groene run van de
+165-suite-opbouw in AC-05 van `TESTPLAN.md` §15.2 — vier groene runs van dezelfde opbouw volgen,
+per nightly of `workflow_dispatch`. Het CI-bewijs van de failure-artefacten staat open tot de
+eerste rode run.
 
 ## 16. Testsoort en vervolgplan
 
@@ -878,4 +915,6 @@ suite groen: 139 geslaagd, 0 faalden en `passRate` 100. De 152-suite met schema 
 `suiteTests` is in de CI bewezen: run 75 (eerste entry met `suiteTests`, 148/148), run 76
 (152/152, `suiteTests` 152, de vier CIH-08-tests mee) en run 77 (157/157, `suiteTests` 157 —
 de eerste 157-suite-run, met de vijf F8-tests mee) en de nightly in run 78 (157/157,
-`suiteTests` 157, `flaky` 0). Zie §15.4, §15.5, §15.6 en §15.7.
+`suiteTests` 157, `flaky` 0), en run 81 (`workflow_dispatch`, 29 november 2026) met 165/165,
+   `suiteTests` 165, `flaky` 0 en `passRate` 100 — de eerste CI-run van de 165-suite, met de
+   17 datasuite-tests en het `gate`-job mee op `success`. Zie §15.4 t/m §15.7 en §15.9.

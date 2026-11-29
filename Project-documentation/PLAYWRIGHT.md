@@ -352,7 +352,9 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
    base-URL-normalisatie op de afsluitende slash.
    **Gebouwd november 2026, in de CI bewezen in runs 76, 77 en 78 — run 77 is de eerste
    CI-run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0) en de nightly in run 78
-   bevestigde die stand (157/157, `suiteTests` 157):** de suite telt 165 tests in 13
+   bevestigde die stand (157/157, `suiteTests` 157), en run 81 (`workflow_dispatch`,
+   29 november 2026) bevestigde de 165-suite (165/165, `suiteTests` 165, `flaky` 0):** de suite
+   telt 165 tests in 13
    spec-bestanden (148 browser + 17 datasuite). Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
 8. **E2E-gebruikersflows** — `tests/e2e/e2e.spec.ts` (6 tests, E2E-01…E2E-06 =
    scenarios S1–S6, TESTPLAN §8.6): de navigatietour langs de zeven nav-links, de
@@ -364,7 +366,9 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
    de functionele suites. Page object: `pages/flows.page.ts`.
    **Gebouwd november 2026, in de CI bewezen in runs 76, 77 en 78 — run 77 is de eerste
    CI-run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0) en de nightly in run 78
-   bevestigde die stand:** de suite telt 165 tests in 13
+   bevestigde die stand, en run 81 (`workflow_dispatch`, 29 november 2026) draaide de
+   165-suite voor het eerst groen (165/165, `suiteTests` 165, `flaky` 0):** de suite telt 165
+   tests in 13
    spec-bestanden (148 browser + 17 datasuite); de vier CIH-08-tests van de CI-sectie draaiden
    in al drie runs mee. Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
 

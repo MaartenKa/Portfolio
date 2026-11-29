@@ -136,7 +136,7 @@ bot-commit in de git-log en `CI-PLAYWRIGHT-HISTORY.md` §15.
 | **B — gebouwd** | **CIH-06**: datasuite op `scripts/ci-summary.mjs` — 9 tests in `playwright/tests/unit/ci-summary.spec.ts` inclusief CIH-07, niet-browser project `unit`, poort `npm run test:ci-summary` vóór de browserinstall, gate-config `playwright.unit.config.ts` | De UI is gedekt, de producerende kant was niet gedekt. Een rekenfout geeft een groene suite én onjuiste kaarten | Laag — geen browser; de CI-poort is toegevoegd en met CIH-06 in runs 72 en 73 gedraaid; CIH-07 is in de CI bewezen in runs 75, 76 en 77 |
 | **C — gebouwd** | **CIH-07 schema v2**: `suiteTests` in de entry, geteld uit de JSON-report; UI kiest de laatste niet-lege `suiteTests` en valt terug op `max(total)` voor entries zonder veld | `ci-suite-size` is geen proxy meer voor schema v2; legacy schema v1-entries blijven renderen | Middel — schema-wijziging; CI-bewijs binnen in runs 75 (eerste `suiteTests`-entry, 148) en 76 (152) |
 | **D — gebouwd** | **CIH-08** a11y van de CI-sectie, samen met de A11Y-fase uit `TESTPLAN.md` | De CI-sectie is de meest dynamische plek van de site en dus de meest a11y-gevoelige | Laag — de vier tests draaiden mee in de CI-runs 76 (152/152), 77 (157/157) en de nightly in run 78 (157/157) |
-| **E — uitgevoerd** | Productiebewijs herhalen na fase B en C | De keten is bewezen in run #42, in run 72 (de 139-suite met de poort), in run 73 (139/139 groen), in run 74 (de 145-suite met de E2E-laag) en, na de schema-wijziging, in runs 75 (148, eerste `suiteTests`), 76 (152, `suiteTests` 152) en 77 (157, `suiteTests` 157 — de eerste 157-suite-run), met de nightly in run 78 (157, `suiteTests` 157) als nieuwste bewijsrun | — |
+| **E — uitgevoerd** | Productiebewijs herhalen na fase B en C | De keten is bewezen in run #42, in run 72 (de 139-suite met de poort), in run 73 (139/139 groen), in run 74 (de 145-suite met de E2E-laag) en, na de schema-wijziging, in runs 75 (148, eerste `suiteTests`), 76 (152, `suiteTests` 152) en 77 (157, `suiteTests` 157 — de eerste 157-suite-run), met de nightly in run 78 (157, `suiteTests` 157) en run 81 (29 nov 2026, `workflow_dispatch`, 165/165, `suiteTests` 165, `flaky` 0) als nieuwste bewijsrun | — |
 
 ### Opzet voor CIH-06 (fase B)
 
@@ -208,8 +208,10 @@ Volgorde die werkt, met de cache in gedachten (`CI-PLAYWRIGHT-HISTORY.md` §14):
 `runNumber 76` als nieuwste en `suiteTests` in de entries van runs 75 (148) en 76 (152). De
 bot-commit en de Pages-deploy volgden direct, en `automation.html` toont "Suite omvang" 152
 tests uit de producer-waarde. Het protocol is damit gesloten voor schema v2. De nightly in
-run 78 (28 november 2026 om 23:41 UTC, commit `2df3710`, 157/157, `suiteTests` 157) is nu de
-nieuwste entry; het protocol was damit ook op de 157-suite bevestigd.
+run 78 (28 november 2026 om 23:41 UTC, commit `2df3710`, 157/157, `suiteTests` 157) en run 81
+   (29 november 2026 om 20:53 UTC, 165/165, `suiteTests` 165, `flaky` 0, `passRate` 100) zijn nu
+   de
+nieuwste entries; het protocol was damit ook op de 157- en op de 165-suite bevestigd.
 
 Voor werk vóór deploy: `playwright.local.config.ts` (zie `PLAYWRIGHT.md` §7).
 
