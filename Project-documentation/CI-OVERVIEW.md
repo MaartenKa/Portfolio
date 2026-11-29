@@ -384,7 +384,9 @@ raakt de gate niet.
 suite test de live site en die staat pas na de Pages-deploy. Zie `TESTPLAN.md` §10.2
 met het besluit en `TEST-SUITE-STATUS.md` §6 stap 7. Het CI-bewijs van de gate is
 binnen: in runs 79 en 80, de eerste twee pushes naar `main` na de gate-commit, draaide
-het gate-job op success met alle acht stappen en stond het test-job op skipped — precies
+het gate-job op success met alle acht stappen en stond het test-job op skipped, en in run 81
+   (`workflow_dispatch`, 29 november 2026) draaide het gate-job mee op success vóór de eerste
+   groene 165-suite-run — precies
 wat de `if` op `github.event_name` voorschrijft.
 
 ## 8. Wat er mis kan gaan, en hoe het afgevangen wordt
@@ -490,7 +492,9 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    139 geslaagd en 0 faalden. Run 75 is de eerste CI-run met een `suiteTests`-entry (148/148)
    en run 76 is de eerste CI-run van de 152-suite: 152/152, `suiteTests` 152, en run 77 is
    de eerste CI-run van de 157-suite: 157/157, `suiteTests` 157; de nightly in run 78
-   bevestigde die stand (157/157, `suiteTests` 157, `flaky` 0).
+   bevestigde die stand (157/157, `suiteTests` 157, `flaky` 0), en run 81
+    (`workflow_dispatch` op 29 november 2026 om 20:49 UTC) is de eerste CI-run van de 165-suite:
+    165/165, `suiteTests` 165, `flaky` 0, `passRate` 100, jobduur 1 m 18 s.
    `accessibility/` is gevuld (21 tests) en
     `unit/` met de datasuites CIH-06/07 (9) en CIH-09 (8), 17 tests zonder browser. De
     datasuite-poort draaide
@@ -508,7 +512,9 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    De CIH-07-producer en UI-bouw zijn gebouwd en getest, en in de CI bewezen: run 75
    schreef de eerste entry met `suiteTests` (148), run 76 de eerste entry van de
    152-suite (`suiteTests` 152) en run 77 de eerste entry van de 157-suite
-   (`suiteTests` 157); de nightly in run 78 schreef de vierde entry met `suiteTests` (157).
+   (`suiteTests` 157); de nightly in run 78 schreef de vierde entry met `suiteTests` (157) en
+    run 81 de vijfde, met `suiteTests` **165** — de eerste producerwaarde van de 165-suite op de
+    kaart.
    De kaart op `automation.html` leest dus de
    producer-waarde, niet de valback.
 6. **De producerende kant heeft eigen tests.** `scripts/ci-summary.mjs` draait in de
@@ -522,7 +528,9 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    `Running 139 tests` in run 72 en 152 tests in run 76, en de history-records op
    `main` bevatten die runs — run 72 met 135 geslaagd en 4 faalden, run 73 met 139
    geslaagd, 0 faalden en `passRate` 100, run 75 met `suiteTests` 148, run 76 met
-   `suiteTests` 152, run 77 met `suiteTests` 157 en run 78 met `suiteTests` 157.
+   `suiteTests` 152, run 77 met `suiteTests` 157, run 78 met `suiteTests` 157 en run 81 met `suiteTests` 165 —
+    de eerste CI-run van de 165-suite (165/165, `flaky` 0, `passRate` 100, `workflow_dispatch` op
+    29 november 2026).
 7. **De suite draait tegen de live site.** Nieuwe UI-tests slagen pas ná deploy plus
    de cache-periode uit §11. Voor lokaal werk aan `docs/` staat er een vaste
    hulpm-config in de repo: `playwright.local.config.ts` (`npm run test:local`,
@@ -538,7 +546,10 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    : de nightly in run 78 draaide de workflow van vóór de gate-commit van 29 november,
    de eerste twee pushes erna — run 79 (`Kwaliteitspoorten … CIH-06`, `success` in 40 s,
    test-job overgeslagen) en run 80 (`… CIH-06/07/09`, `success` in 1 m 2 s, test-job
-   overgeslagen) — draaiden het `gate`-job op `main`.
+   overgeslagen) — draaiden het `gate`-job op `main`. In run 81 (`workflow_dispatch`,
+    29 november 2026) draaide de gate mee op `success` vóór de eerste groene 165-suite-run
+    (165/165), en de upload-stap voor de failure-artefacten stond op `skipped` omdat die run groen
+    was.
    De browserinstall is teruggebracht naar **Chromium alleen**
    (`--with-deps chromium`), omdat de configs én `chromium`-project definiëren.
 9. **De runner heeft bredere system-fonts dan de lokale machine.** De

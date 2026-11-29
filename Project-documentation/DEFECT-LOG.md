@@ -69,17 +69,22 @@ zijn dekingspunten, geen defecten.
 Er is **geen open bewijs meer** voor de opgeheven defecten: het CI-bewijs van D-08 — de
 eerste CI-run na de deploy van de 157-suite met de submit-guard — is binnen in **run 77**
 (28 november 2026, `workflow_dispatch` op commit `2bcd50a`, 157/157, `suiteTests` 157,
-`flaky` 0, `passRate` 100). De laatste CI-record in `docs/data/playwright-history.json` is
+`flaky` 0, `passRate` 100). De laatste CI-record in `docs/data/playwright-history.json` is **run 81**
+   (29 november 2026 om 20:53 UTC, `event: workflow_dispatch`, 165/165, `suiteTests` 165,
+   `flaky` 0, `passRate` 100, jobduur 1 m 18 s) — de eerste CI-run van de 165-suite, gestart als
+   opvang van de gemiste nightly. De vorige record is
 **run 78** (28 november 2026 om 23:41 UTC, `event: schedule`, commit `2df3710`, 157/157,
 `suiteTests` 157, `flaky` 0, `passRate` 100) — de nightly na die eerste bewijsrun. Runs 77
 (157/157) en 76 (152/152, `suiteTests` 152) zijn de voorgangers. De JSON telt 30 entries
-met vier `suiteTests`-waarden: 148, 152, 157 en 157.
+met vijf `suiteTests`-waarden: 148, 152, 157, 157 en 165.
 De open punten uit `TEST-SUITE-STATUS.md` §6 stap 8 (cross-browser, Lighthouse en
 visual baselines) zijn besluiten, geen defecten. De pre-deploy gate (stap 7) is op
 29 november 2026 gebouwd op de kwaliteitspoorten en in de CI bewezen in runs 79 en 80 — de
 eerste twee pushes naar `main` na de gate-commit, met het `gate`-job op `success` en het
-`test`-job op `skipped`. Open bewijspunten blijven het CI-bewijs van de 165-suite en van de
-failure-artefacten; dat zijn geen defecten.
+`test`-job op `skipped`. Open bewijspunten blijven het CI-bewijs van de
+failure-artefacten tot de eerste rode CI-run; het CI-bewijs van de 165-suite is binnen in run 81
+   (29 november 2026, `workflow_dispatch`, 165/165, `suiteTests` 165, `flaky` 0), en het
+   `gate`-job draaide in die run mee op `success` vóór de suite; dat zijn geen defecten.
 
 ## 6. Conventies voor nieuwe records
 
