@@ -167,7 +167,11 @@ gate-config `playwright.unit.config.ts` (eigen `outputDir`, alleen de `list`-rep
 rapporten blijven daardoor schoon voor `ci-summary.mjs`. Een kaal Node-script met eigen
 asserts is
 het alternatief; het is niet gekozen, omdat die cases dan buiten de suite-telling en
-de traceability vallen.
+de traceability vallen. CIH-09 is op 30 november 2026 op dezelfde wijze gebouwd: 8 tests in
+`playwright/tests/unit/site-check.spec.ts` op de preflight `scripts/site-check.mjs`, in
+dezelfde poort `npm run test:ci-summary` en hetzelfde browserloze `unit`-project, met een
+localhost-stub in de test zelf als bron van de statussen - de telling is damit 165 tests in
+13 files.
 
 ## 8. Openstaande kleine punten
 
@@ -176,11 +180,12 @@ de traceability vallen.
 | 1 | Cron-comment zei "om 06:17 UTC", cron is `17 18 * * *` | `.github/workflows/playwright.yml` regel 4 | **Opgelost** (comment zegt 18:17 UTC); zie `CI-OVERVIEW.md` §12.1 |
 | 2 | `ci-suite-size` is `suiteTests` uit schema v2, met `max(total)` als valback voor legacy entries | `src/ts/main.ts` + `scripts/ci-summary.mjs` | **Afgebouwd (nov 2026)**: producer en UI geïmplementeerd, en in de CI bewezen door runs 75 (eerste `suiteTests`-entry, 148) en 76 (`suiteTests` 152) |
 | 3 | Geen test op `ci-summary.mjs` | `scripts/` | **Afgebouwd (nov 2026)**: fase B gebouwd — 9 tests in `playwright/tests/unit/ci-summary.spec.ts` inclusief CIH-07, project `unit`, poort `npm run test:ci-summary`, gate-config `playwright.unit.config.ts`; lokaal 9/9 groen |
-| 4 | Lege mappen `compatibility/`, `regression/`; `accessibility/` is gevuld met de suite (21 tests); `unit/` is gevuld met de datasuite CIH-06/07 (9 tests) | `playwright/tests/` | `TESTPLAN.md` fase 4 (RESP/SEO/LINK/IMG) en fase 5–7 |
+| 4 | Lege mappen `compatibility/`, `regression/`; `accessibility/` is gevuld met de suite (21 tests); `unit/` is gevuld met de datasuites CIH-06/07 (9) en CIH-09 (8) | `playwright/tests/` | `TESTPLAN.md` fase 4 (RESP/SEO/LINK/IMG) en fase 5–7 |
 | 5 | Typo in de config-comment ("ont geeneret") | `playwright.config.ts` regel 9 | **Opgelost** (leesbare zin) |
 | 6 | Raw `&` in `curriculum.html` | `docs/curriculum.html` | **Opgelost** (`&amp;`); html-validate draait als CI-poort en is groen op alle 10 pagina's |
 | 7 | `docs/js/ts/main.js` moet handmatig gebouwd en gecommit worden | `npm run build` | Gedocumenteerd in `CI-OVERVIEW.md` §12.4 |
-| 8 | Vier kwaliteitspoorten (typecheck/lint/html-validate/datasuite CIH-06/07) draaien nu vóór de tests | `playwright.yml`, `package.json`, `eslint.config.mjs`, `playwright.unit.config.ts` | **Uitgevoerd**; lokaal draait `npm run check` de drie checks en `npm run test:ci-summary` de datasuite |
+| 8 | Vier kwaliteitspoorten (typecheck/lint/html-validate/datasuite CIH-06/07/09) draaien nu vóór de tests | `playwright.yml`, `package.json`, `eslint.config.mjs`, `playwright.unit.config.ts` | **Uitgevoerd**; lokaal draait `npm run check` de drie checks en `npm run test:ci-summary` de datasuite |
+| 9 | Geen test op `site-check.mjs` (de preflight) | `scripts/` | **Afgebouwd (30 november 2026)**: CIH-09 gebouwd - 8 tests in `playwright/tests/unit/site-check.spec.ts`, in dezelfde poort `npm run test:ci-summary` en het browserloze `unit`-project; lokaal 8/8 en de datasuite 17/17 |
 
 ## 9. Verificatieprotocol na een deploy
 
@@ -191,7 +196,9 @@ Volgorde die werkt, met de cache in gedachten (`CI-PLAYWRIGHT-HISTORY.md` §14):
 3. Start `workflow_dispatch` — verwacht niet de cron: GitHub's scheduler is
    best-effort, en een scheduled run kan het oude workflow-bestand draaien
    (`CI-PLAYWRIGHT-HISTORY.md` §15, conclusie 2).
-4. Tel de artifacts: drie = de nieuwe workflow, één = het oude bestand.
+4. Tel de artifacts: drie op een groene run (rapport, JSON en history); bij een rode
+   run komt er een vierde bij, `playwright-failure-artifacts` uit
+   `playwright/test-results/`. Eén artifact = het oude workflow-bestand.
 5. Zoek de bot-commit `chore(ci): update Playwright history [skip ci]`.
 6. Wacht op de volgende Pages-deploy en houd rekening met `max-age=600`: tot tien
    minuten, daarna een harde reload.
