@@ -38,7 +38,34 @@ werd, de bevinding, en de bestemming van die bevinding (defect-ID in
 | SES-01 | vóór de registratie van dit register; datum niet vastgelegd | EX-02 | Chromium op desktop, live site | niet vastgelegd | één geldige submit naar het echte Formward-endpoint | de redirect naar `bedankt.html` en de bevestigingspagina waren correct | — | F1 in `contact-functional.spec.ts` mockt het endpoint voor determinisme; deze sessie is het bewijs van de echte integratie (`TESTPLAN.md` §5.3, BESTPRACTICES §10) |
 | SES-02 | vóór de registratie van dit register; datum niet vastgelegd | EX-04 (a11y-handwerk op de site) | Chromium + screenreader op desktop | niet vastgelegd | skip-link, decoratieve iconen, section-labels, placeholder-contrast en hero-tekst in high-contrastmodus | vijf defects: skip-link zonder focusbaar doel, decoratieve iconen met accessible name, Engelse section-labels, contrast beneden AA, hero-tekst weg in high-contrastmodus | D-02, D-03, D-04, D-05, D-06 | de accessibility-suite (21 tests) in `playwright/tests/accessibility/accessibility.spec.ts`, plus de site-fixen in `docs/` en `docs/css/style.css` |
 | SES-03 | 27 november 2026, als hertest van de CI-faalden | EX-01 (font-metric-deel) | lokale `docs/`-build met forced Verdana als proxy voor de runner-uitvalfont, Chromium | — | de min-content van lange onbreekbare woorden en de URL-link per element, één voor één verborgen, met `documentElement.scrollWidth` als maat | de kolom overschreden op `automation.html` (533/533/432/355 px op 500/499/390/320), `testing.html` (342 px op 320), `contact.html` (393/323 px) en `privacy.html` (337 px) — dus een echt mobiel defect, geen testflake | D-07 | RESP-01 (8 tests) op 7 viewports × alle 10 pagina's; de fix staat in de site-CSS, niet in de assert (`BESTPRACTICES.md` §18) |
-| SES-04 | open — nog geen sessie gepland | EX-01, EX-03, EX-04, EX-05, EX-06, EX-07, EX-08 | iOS/Android, NVDA/VoiceOver, live site | 1 h per sessie, time-box per charter | — | — | — | — |
+| SES-04 | open — gepland als eerste uit te voeren (29 november 2026) | EX-07 + EX-03 | live site in Chromium op desktop, plus `curl -I` op de live-host | 30 min | 404 op een onbekend pad, de HTTPS- en response-headers (CSP, HSTS) en de navigatie bij een oud pad; de suite dekt de lokale `404.html` (SM-03) en de herstelroute (E2E-06), niet de live-fallback van het pad | — | — | — |
+| SES-05 | open — gepland | EX-08 | desktop Chromium, lokale `docs/`-build en live site | 1 h | leesbaarheid van de placeholders en de iconen, focusvolgorde, taalfallback van de iconen en de leesbaarheid van de CI-kaarten; subjecteel — "geen bevinding" is een geldbare uitkomst | — | — | — |
+| SES-06 | open — gepland | EX-04 | NVDA op Windows, VoiceOver op iOS | 1 h | skip-link-focus, mobiel menu op 390×844, formuliervalidatie en de CI-tabel met de stem; de suite dekt de DOM- en interfacecontracten, niet de stemuitvoering | — | — | — |
+| SES-07 | open — gepland | EX-01 | iOS Safari en Android Chrome, live site | 1 h | menu-toggle, tap-opmaak, `overflow-wrap` op een lang woord en de responsive claims op real devices — de wide-font proxy van SES-03 is een proxy, niet een device | — | — | — |
+| SES-08 | open — geblokkeerd achter het VIS-01-besluit (stap 8 in `TEST-SUITE-STATUS.md` §6) | EX-06 | Chromium met vaste fonts en `maxDiffPixelRatio` 0,01 | 1 h | visuele baselines per pagina × breakpoint; de sessie is de eyeball-check van de baselines, de baseline-config zelf is stap 8 | — | — | — |
+| SES-09 | open — geblokkeerd achter het PERF-01-besluit (stap 8) | EX-05 | Lighthouse in Chromium op de live site | 1 h | de drempels uit `TESTPLAN.md` §5.2 (Perf ≥ 90, A11Y ≥ 95, Best Practices ≥ 90, SEO ≥ 90, LCP < 2,5 s, CLS < 0,1, TBT < 200 ms); in CI vergt dit `@lhci/cli` als nieuwe dependency | — | — | — |
+
+### 2.1 Het sessieplan (29 november 2026)
+
+De open sessie SES-04 was één breed blok met zeven charters; dat is opgeknipt in
+zes sessies met eigen charter, device, time-box en protocol, in de konventie van
+§3 ("één sessie per time-box rond één charter").
+
+- **Volgorde op kostprijs:** SES-04 en SES-05 kosten geen dependency en geen
+  device; SES-06 en SES-07 vragen NVDA/VoiceOver en real devices; SES-08 en
+  SES-09 staan achter de besluiten van stap 8 in `TEST-SUITE-STATUS.md` §6, want
+  ze vergen een baseline-config en een Lighthouse-dependency.
+- **Protocol per sessie:** de time-box is de envelope en de tabelrij is de
+  notatie — wat onderzocht werd, de bevinding, de defect-ID en de follow-up. Een
+  sessie zonder bevinding wordt geregistreerd met "geen bevinding": dat is het
+  bewijs van dekking van dat charter.
+- **Bestemming van de bevinding:** defect-ID in `DEFECT-LOG.md` §2 als het gedrag
+  van de site defect is, of een expliciete keus in `DEFECT-LOG.md` §4 als het géén
+  defect is. Een reproduceerbaar defect wordt geautomatiseerd, met confirmation
+  testing ná de fix (`TESTPLAN.md` §5.4).
+- **De rijen zijn voorbereid, niet uitgevoerd:** de kolommen Bevinding, Defect-ID
+  en Follow-up blijven leeg tot de sessie draait. De sessies zelf zijn handwerk
+  op devices en met een screenreader; de suite levert die niet.
 
 ## 3. Conventies
 
@@ -69,6 +96,8 @@ cross-browser is fase 7, Lighthouse en visual baselines zijn fase 5 (PERF-01 en
 VIS-01). Dit register legt de charters en de sessies vast; het bouwt de tests
 niet. De besluiten over die drie testtypes staan als stap 8 in
 `TEST-SUITE-STATUS.md` §6: uitvoeren, of de prioriteiten in §5.4 verlagen naar
-wat de repo dekt. De pre-deploy-gate (G12) en de PR-reviewrol (§13) staan als
-stap 7 open.
+wat de repo dekt; SES-08 en SES-09 zijn daar geblokkeerd achter die besluiten.
+De pre-deploy gate (G12) is op 29 november 2026 besloten en gebouwd op de
+kwaliteitspoorten (`TESTPLAN.md` §10.2); de PR-reviewrol uit §13 heeft nog steeds
+geen PR-workflow, en cross-browser (stap 8) is open.
 
