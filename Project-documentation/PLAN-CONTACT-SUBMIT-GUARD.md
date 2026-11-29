@@ -1,7 +1,8 @@
 # Plan — submit-guard en BVA-limieten van het contactformulier (F8)
 
-**Status:** gebouwd en lokaal gemeten op 28 november 2026. Het CI-bewijs van de
-submit-guard staat open tot de eerste run op de live site na de deploy van `main`.
+**Status:** gebouwd en lokaal gemeten op 28 november 2026, en in de CI bewezen in **run 77**
+(157/157, `suiteTests` 157, `flaky` 0, `passRate` 100) — de eerste run op de live site na de
+deploy van `main`.
 
 ## 1. Aanleiding
 
@@ -143,6 +144,11 @@ Acceptatiecriteria:
 - `TESTPLAN.md` fase 3 ("F8 blijft gepland") is damit af.
 - `TEST-SUITE-STATUS.md` §3 rij 1 en §6 stap 6: gesloten.
 - `README.md`, `PLAYWRIGHT.md` en `CI-OVERVIEW.md`: telling 157 tests in 12 files.
-- Open blijft de CI-bewijsrun van de guard op de live site na de deploy, en de overige
-  punten uit `TEST-SUITE-STATUS.md` §3: VIS-01, PERF-01, het G12-gatebesluit,
-  cross-browser, de testmanagement-artefacten en de showcase-media.
+- De CI-bewijsrun van de guard op de live site is binnen: **run 77** (28 november 2026,
+  `workflow_dispatch` op commit `2bcd50a`, 157/157, `suiteTests` 157, `flaky` 0,
+  `passRate` 100) — de eerste CI-run na de deploy van `main`, met F8a…F8e mee.
+- De testmanagement-artefacten zijn gebouwd (november 2026, stap 5 in
+  `TEST-SUITE-STATUS.md` §6): `DEFECT-LOG.md` met D-08 als deze registratie,
+  `EXPLORATORY-LOG.md`, `TESTPLAN.md` §15.2 en de closure-log in §8 van de status.
+- Open blijft uit `TEST-SUITE-STATUS.md` §3: VIS-01, PERF-01, het G12-gatebesluit,
+  cross-browser en de showcase-media.
