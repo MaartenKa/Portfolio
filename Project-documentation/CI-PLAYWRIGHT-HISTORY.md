@@ -631,9 +631,10 @@ echte CI-cijfers tonen.
   (9 tests, browserloos) en de Chromium-install concludeerden success vóór de
   browserinstall, en de teststap gaf `Running 139 tests` met een record van `total = 139`
   (135 geslaagd, 4 faalden). Run 73 draaide dezelfde keten groen: 139/139 en een record
-  met `passRate` 100. Runs 75, 76 en 77 bewezen de CIH-07-stand in de CI: run 75 met de eerste
+  met `passRate` 100. Runs 75, 76, 77 en 78 bewezen de CIH-07-stand in de CI: run 75 met de eerste
   entry met `suiteTests` (148), run 76 met `suiteTests` 152 in de eerste 152-suite-run en
-  run 77 met `suiteTests` 157 in de eerste 157-suite-run — de CI-bewijsrun van de site-JS
+  run 77 met `suiteTests` 157 in de eerste 157-suite-run en run 78 met `suiteTests` 157 in de
+  nightly daarna — de CI-bewijsrun van de site-JS
   (de submit-guard, als D-08 in `DEFECT-LOG.md`) is damit binnen.
   Zie `PLAN-CI-HISTORY-TESTS.md` §7 en `TEST-SUITE-STATUS.md` §2.
 - De gepubliceerde HTML bevat altijd de placeholders; de cijfers ontstaan pas in
@@ -706,7 +707,8 @@ Daarmee is de 139-suite voor het eerst groen in de CI, de vier RESP-01-cases mee
 runner. De geschiedenis op `main` is de bron van waarheid voor de dashboard-kaarten en
 voor de README-claim over de laatste run. De 152-suite met CIH-07, CIH-08, schema v2 en
 `suiteTests` is in de CI bewezen: zie §15.4 (run 75, de eerste `suiteTests`-entry) en
-§15.5 (run 76, de eerste 152-suite-run); de 157-suite is bewezen in §15.6 (run 77).
+§15.5 (run 76, de eerste 152-suite-run); de 157-suite is bewezen in §15.6 (run 77) en in de
+nightly daarna (§15.7, run 78).
 
 ### 15.3 De 145-suite-run (run 74, `schedule`)
 
@@ -733,7 +735,8 @@ Twee kanttekeningen bij dit record:
    `suiteTests`, want de producer op commit `78dfc2e` kende dat veld nog niet. De drie
    volgende `workflow_dispatch`-runs op de current HEAD zijn de bewijsruns: run 75 (148/148,
    de eerste entry met `suiteTests`), run 76 (152/152, `suiteTests` 152) en run 77 (157/157,
-   `suiteTests` 157 — de eerste CI-run van de 157-suite). Zie §15.4, §15.5 en §15.6, en
+   `suiteTests` 157 — de eerste CI-run van de 157-suite). De nightly in run 78
+   (`suiteTests` 157) bevestigde de 157-suite daarna. Zie §15.4, §15.5, §15.6 en §15.7, en
    `PLAN-CI-HISTORY-TESTS.md` §9 met de conclusie 2 van dit hoofdstuk over de
    `schedule`-trigger.
 
@@ -772,8 +775,8 @@ Run 76 is de eerste CI-run van de volledige 152-suite, handmatig gestart op comm
 
 Daarmee is laag C — de keten — bewezen voor schema v2 én voor de a11y van de CI-sectie: de
 JSON die `main` en de Pages-site dragen, is door de producer zelf geschreven. De history-JSON
-is de bron van waarheid: 30 entries met `runNumber 77` als nieuwste (de `--max`-kap 30, dus
-de oudste entry is run 47), en `suiteTests` in de entries van runs 75, 76 en 77.
+is de bron van waarheid: 30 entries met `runNumber 78` als nieuwste (de `--max`-kap 30, dus
+de oudste entry is run 48), en `suiteTests` in de entries van runs 75, 76, 77 en 78.
 
 ### 15.6 De 157-suite-run (run 77, `workflow_dispatch`)
 
@@ -792,6 +795,29 @@ Daarmee is de 157-suite bewezen op de runner, en het CI-bewijs van de site-JS ge
 submit-guard van het contactformulier (F8, als D-08 in `DEFECT-LOG.md`) staat in
 `src/ts/main.ts` en wordt door `npm run build` naar `docs/js/ts/main.js` gebouwd; de CI
 test de guard op de live site, dus dat bewijs kon pas na de deploy van `main` draaien.
+
+### 15.7 De tweede 157-suite-run (run 78, `schedule`)
+
+Run 78 is de nightly van 28 november 2026 op commit `2df3710`. De cron staat op 18:17 UTC
+en de run werd om 23:41 UTC uitgevoerd — de best-effort-scheduler uit de comment in
+`playwright.yml`, hier meetbaar in de history. Per schakel, uit het record in
+`docs/data/playwright-history.json`:
+
+| Schakel | Bewijsbron | Waarde |
+| ------- | ---------- | ------ |
+| De hele keten (poorten, `check:site`, browserinstall, teststap, artifacts, history-stap) | `conclusion` van de job op GitHub Actions | `success` — een rode stap zou de job op `failure` of `cancelled` zetten |
+| Tests | history-record | `total` **157**, `passed` **157**, `failed` 0, `skipped` 0 — 148 browser-tests + 9 datasuite-tests |
+| History-record | JSON op `main` | `runNumber 78`, `suiteTests` **157**, `passRate` 100, `flaky` 0, `durationMs` 72285, `event` `schedule`, `commit` `2df3710` |
+
+Twee kanttekeningen bij dit record:
+
+1. **De gate is niet in deze run gedraaid.** De gate-commits van 29 november 2026 vallen
+   ná deze run, dus het `gate`-job kan in run 78 niet hebben gedraaid. Het CI-bewijs van de
+   pre-deploy gate (`TESTPLAN.md` §10.2) staat open tot de eerste `push` naar `main` die de
+   `paths`-filter raakt — en die filter sluit de documentatie uit.
+2. **Run 78 staat op een ander commit dan run 77** (`2df3710` tegen `2bcd50a`). De
+   vijf opeenvolgende groene runs op één commit uit `TESTPLAN.md` §11 release-target 5 zijn
+   damit niet geleverd: runs 73 t/m 78 zijn zes groene runs op zes commits.
 
 ## 16. Testsoort en vervolgplan
 
@@ -818,4 +844,5 @@ history-record met `total = 139` (135 geslaagd, 4 faalden); run 73 draaide de vo
 suite groen: 139 geslaagd, 0 faalden en `passRate` 100. De 152-suite met schema v2 en
 `suiteTests` is in de CI bewezen: run 75 (eerste entry met `suiteTests`, 148/148), run 76
 (152/152, `suiteTests` 152, de vier CIH-08-tests mee) en run 77 (157/157, `suiteTests` 157 —
-de eerste 157-suite-run, met de vijf F8-tests mee). Zie §15.4, §15.5 en §15.6.
+de eerste 157-suite-run, met de vijf F8-tests mee) en de nightly in run 78 (157/157,
+`suiteTests` 157, `flaky` 0). Zie §15.4, §15.5, §15.6 en §15.7.
