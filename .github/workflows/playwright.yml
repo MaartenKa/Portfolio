@@ -12,18 +12,35 @@ on:
   schedule:
     - cron: "17 18 * * *"
 
-  # De push-trigger staat bewust uit; de tests worden handmatig bij een push
-  # gedraaid. Onderstaand blok is een voorbeeld om de trigger weer aan te zetten.
+  # Push-gate op de kwaliteitspoorten (`TESTPLAN.md` §10.2): een push naar `main`
+  # valideert typecheck, lint, html-validate en de datasuite CIH-06 — zonder
+  # browserinstall en zonder suite. De suite zelf blijft op `schedule` en
+  # `workflow_dispatch`; zie de `if` op het `test`-job hieronder.
   #
-  # push:
-  #   branches: [main]
-  #   paths:
-  #     - 'playwright/**'
-  #     - 'src/**'
-  #     - 'package.json'
-  #     - 'package-lock.json'
-  #     - 'playwright.config.ts'
-  #     - '.github/workflows/playwright.yml'
+  # Anti-recursie: de history-commit van deze workflow eindigt op `[skip ci]`,
+  # dus de push van de bot triggert geen tweede run. De `paths`-filter is de
+  # tweede afsnijding: hij beperkt de gate tot de bronnen die door de poorten
+  # worden gevalideerd (documentatie en `docs/data/playwright-history.json`
+  # zitten er niet in, dus de history-commit raakt de gate niet).
+  push:
+    branches: [main]
+    paths:
+      - 'playwright/**'
+      - 'src/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - 'tsconfig.site.json'
+      - 'eslint.config.mjs'
+      - '.htmlvalidate.json'
+      - 'playwright.config.ts'
+      - 'playwright.unit.config.ts'
+      - 'playwright.local.config.ts'
+      - 'docs/**/*.html'
+      - 'docs/css/**'
+      - 'docs/js/ts/**'
+      - '.github/workflows/playwright.yml'
 
   # Handmatig starten via GitHub Actions.
   workflow_dispatch:
@@ -40,8 +57,65 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # De pre-deploy gate (`TESTPLAN.md` §10.2): de vier kwaliteitspoorten draaien op
+  # élke push naar `main`, zonder browserinstall en zonder suite. De suite heeft
+  # de live site nodig en blijft daarom op `schedule` en `workflow_dispatch`.
+  gate:
+    name: Kwaliteitspoorten (typecheck, lint, html-validate, CIH-06)
+    runs-on: ubuntu-latest
+
+    # De gate is kort: vier poorten, geen browserdownload en geen suite. Een rode
+    # poort blokkeert het `test`-job via `needs`.
+    timeout-minutes: 10
+
+    env:
+      CI: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          # De Node-versie komt uit package.json (engines.node): één veld, twee
+          # consumenten. npm toetst het en setup-node lost het op. `lts/*` schuift
+          # mee met de runner-images en wijkt daardoor lokaal af van de CI.
+          # Zie PLAN-DEPENDENCY-UPGRADES.md §6.
+          node-version-file: package.json
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Kwaliteitspoorten vóór de tests: een rode typecheck, lint of
+      # HTML-structuur mag de suite niet halen (TESTPLAN.md §11, entry-criteria).
+      - name: Type-check (tsc --noEmit)
+        run: npm run typecheck
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: HTML-validate (docs/**/*.html)
+        run: npm run validate:html
+
+      # Poort op de producer van de CI-history (CIH-06, TESTPLAN.md §8.5): de
+      # rekenregels van scripts/ci-summary.mjs. Het unit-project draait zonder
+      # browser, dus deze poort faalt zonder downloadkosten. Een rode poort
+      # betekent dat de kaarten op automation.html een onjuiste geschiedenis
+      # kunnen krijgen (R13).
+      - name: CI-history data gate (CIH-06)
+        run: npm run test:ci-summary
+
   test:
     name: Run Playwright tests
+    needs: gate
+
+    # De suite draait niet op een push: de gate valideert de push, en de suite
+    # test de live site — die staat pas na de Pages-deploy van de commit
+    # (`TESTPLAN.md` §10.2 en §6.2).
+    if: ${{ github.event_name != 'push' }}
     runs-on: ubuntu-latest
 
     # Beschermt tegen een run die door een haperende browserdownload of een
@@ -69,26 +143,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # Kwaliteitspoorten vóór de tests: een rode typecheck, lint of
-      # HTML-structuur mag de suite niet halen (TESTPLAN.md §11, entry-criteria).
-      # Ze draaien vóór de browserinstallatie, zodat een defect direct faalt
-      # zonder downloadkosten.
-      - name: Type-check (tsc --noEmit)
-        run: npm run typecheck
-
-      - name: Lint (ESLint)
-        run: npm run lint
-
-      - name: HTML-validate (docs/**/*.html)
-        run: npm run validate:html
-
-      # Poort op de producer van de CI-history (CIH-06, TESTPLAN.md §8.5): de
-      # rekenregels van scripts/ci-summary.mjs. Het unit-project draait zonder
-      # browser, dus deze poort staat vóór de browserinstallatie — een defect
-      # faalt dan zonder downloadkosten. Een rode poort betekent dat de kaarten
-      # op automation.html een onjuiste geschiedenis kunnen krijgen (R13).
-      - name: CI-history data gate (CIH-06)
-        run: npm run test:ci-summary
+      # De kwaliteitspoorten en de CIH-06-poort draaien in het `gate`-job
+      # hierboven; dit job begint met de preflight op de live site.
 
       # Preflight: een 503/timeout van GitHub Pages is een omgevingsfout,
       # geen testflake. De tests starten pas als alle live pagina's 200 geven.
