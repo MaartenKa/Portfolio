@@ -150,5 +150,6 @@ Acceptatiecriteria:
 - De testmanagement-artefacten zijn gebouwd (november 2026, stap 5 in
   `TEST-SUITE-STATUS.md` §6): `DEFECT-LOG.md` met D-08 als deze registratie,
   `EXPLORATORY-LOG.md`, `TESTPLAN.md` §15.2 en de closure-log in §8 van de status.
-- Open blijft uit `TEST-SUITE-STATUS.md` §3: VIS-01, PERF-01, het G12-gatebesluit,
-  cross-browser en de showcase-media.
+- Open blijft uit `TEST-SUITE-STATUS.md` §3: VIS-01, PERF-01, cross-browser en de
+  showcase-media. Het G12-gatebesluit is op 29 november 2026 gesloten (gate op de
+  vier poorten in `playwright.yml`, `TESTPLAN.md` §10.2).

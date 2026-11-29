@@ -232,10 +232,13 @@ Bestand: `.github/workflows/playwright.yml`.
 
 - `schedule`: één dagelijkse run om `18:17` UTC.
 - `workflow_dispatch`: handmatig starten.
-- `push`: staat bewust uit.
+- `push`: op `main` met een `paths`-filter, sinds 29 november 2026 — de
+  pre-deploy gate op de vier kwaliteitspoorten (`TESTPLAN.md` §10.2).
 
-De push-trigger staat uit om CI-recursie en ongewenste automatische runs te
-voorkomen. De history-commit gebruikt daarom commit-tekst met `[skip ci]`.
+De push-trigger draait de poorten in het `gate`-job, niet de suite: de suite
+test de live site en die staat pas na de Pages-deploy. De anti-recursie is de
+commit-tekst van de history-commit, die op `[skip ci]` eindigt, plus de
+`paths`-filter die de history-JSON en de documentatie buiten de gate laat.
 
 ### 5.2 Permissies en concurrency
 
@@ -600,7 +603,9 @@ echte CI-cijfers tonen.
 - De UI mag niet crashen op ontbrekende, ongeldige of oude data.
 - De UI mag geen console errors veroorzaken bij een ontbrekende fetch.
 - De history-limit is bewust 30 runs; de tabel toont de laatste 10.
-- De push-trigger blijft uit; alleen de workflow zelf committer history op `main`.
+- De push-trigger op de poorten draait de `gate`-job; de suite blijft op
+  `schedule` en `dispatch`, en de history-commit van de workflow is de enige
+  writer op `main` (commit-tekst met `[skip ci]`).
 
 ## 14. Bekende beperkingen
 

@@ -24,10 +24,21 @@
   in de gedekte gebieden), het charter- en sessieregister voor de handmatige en
   exploratoire checks uit §5.3 staat in
   `Project-documentation/EXPLORATORY-LOG.md` (8 charters EX-01…EX-08, 3
-  geregistreerde sessies SES-01…SES-03, 1 open sessie), de dekking per
+  geregistreerde sessies SES-01…SES-03 en 6 geplande sessies SES-04…SES-09 met
+  charter, device, time-box en protocol), de dekking per
   acceptatiecriterium (AC-01…AC-06) staat in `TESTPLAN.md` §15.2, en de closure-log
   is §8 van dit document. Documentatie-only: de suite en de configs zijn
   onveranderd, de telling blijft **157 tests in 12 files**.
+- **G12-besluit en sessieplan (29 november 2026):** de pre-deploy gate is gebouwd
+  in `.github/workflows/playwright.yml` — een `push`-trigger op `main` met een
+  `paths`-filter die de vier kwaliteitspoorten in een eigen `gate`-job draait, met
+  `needs: gate` op het `test`-job en een `if` op `github.event_name`, dus de suite
+  blijft op nightly en dispatch (`TESTPLAN.md` §10.2, `CI-OVERVIEW.md` §3 en §7).
+  Het sessieplan knipt de open sessie SES-04 op in SES-04…SES-09 met charter,
+  device, time-box en protocol (`EXPLORATORY-LOG.md` §2.1). De gate en het plan
+  zijn workflow-config plus documentatie: geen test en geen site-wijziging, de
+  telling blijft **157 tests in 12 files**. **Het CI-bewijs van de gate staat open
+  tot de eerste push na de commit.**
 - Sequencering: lokaal **157/157** (gemeten 28 november, na de F8-bouw). De 139-suite
   draaide voor het
   eerst in de CI in run **72**:
@@ -122,11 +133,12 @@
 | # | Open punt | Bewijs / locatie | Actie |
 | --- | --- | --- | --- |
 | 1 | **F8** — **gesloten** | De submit-guard staat in `src/ts/main.ts`, de `maxlength`-limieten in `contact.html`, en vijf tests F8a…F8e in `contact-functional.spec.ts` (21 contact-tests, lokaal 157/157 op 28 november 2026). **Het CI-bewijs is binnen: run 77** (157/157, `suiteTests` 157, `flaky` 0, `passRate` 100 op de runner, commit `2bcd50a`). Als D-08 in `DEFECT-LOG.md`. | — |
-| 2 | **SM-03 live fallback** | Lokaal is `404.html` direct getest; unknown-path-fallback is een live/GitHub-Pages-check. | Handmatig afdekken; de charter staat als EX-07 in `EXPLORATORY-LOG.md` §1 en de open sessie als SES-04 in §2. |
-| 3 | **Non-functioneel** | A11Y (21, inclusief CIH-08 op de CI-sectie), RESP-01 (8), SEO-01…04 (32) en LINK-01/02 + IMG-01 (11) zijn gebouwd en lokaal groen. VIS-01 en PERF-01 ontbreken nog; screenreader-gedrag blijft een handmatige check. | VIS-01 en PERF-01: besluit over visual baselines en Lighthouse (stap 8 in §6). |
+| 2 | **SM-03 live fallback** | Lokaal is `404.html` direct getest; unknown-path-fallback is een live/GitHub-Pages-check. | Handmatig afdekken; de charter staat als EX-07 in `EXPLORATORY-LOG.md` §1 en de sessie als SES-04 in §2 (gepland, 30 min, protocol in §2.1). |
+| 3 | **Non-functioneel** | A11Y (21, inclusief CIH-08 op de CI-sectie), RESP-01 (8), SEO-01…04 (32) en LINK-01/02 + IMG-01 (11) zijn gebouwd en lokaal groen. VIS-01 en PERF-01 ontbreken nog; screenreader-gedrag blijft een handmatige check. | VIS-01 en PERF-01: besluit over visual baselines en Lighthouse (stap 8 in §6). De handmatige dekking staat als SES-06 (screenreader), SES-08 (visual) en SES-09 (Lighthouse) in `EXPLORATORY-LOG.md` §2. |
 | 4 | **CI-history data/keten** | CIH-06 is gebouwd en in runs 72 en 73 via de CI-poort gemeten. CIH-07 is gebouwd: 9 datasuite-tests inclusief schema v2 en `suiteTests`, plus 7 UI-tests met `suiteTests` en `max(total)`-fallback. CIH-08 is gebouwd: 4 a11y-tests op de CI-sectie in `accessibility.spec.ts`. **Gesloten:** de CI-bewijsrun is binnen — run 75 schreef de eerste entry met `suiteTests` (148/148), run 76 is de eerste run van de 152-suite (152/152, `suiteTests` 152), met de vier CIH-08-tests mee, en run 77 is de eerste run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0). | — |
 | 5 | **Showcase-media op de portfolio** | De kijkmodus is gereed en gemeten; de video's op de site staan gepland in TESTPLAN §10.4, en `docs/automation.html` belooft ze "in een volgende stap". | Uitvoeren zodra de portfolio-inrichting vastligt: keus van de suite-onderdelen, `test.use` met `video: 'on'`, de clip naar een site-asset en de site-copy bijwerken. |
-| 6 | **Dekking van de theorie** | 2 van de 11 productdoelen (G9, G10) hebben geen test; G5, G7 en G8 zijn sinds stap 2 gedekt. De pyramide-basis is sinds de CIH-06/07-bouw gevuld (9 datasuite-tests) en de **pyramide-kern is sinds stap 4 gevuld** (6 E2E-flows, G14); §4.2 noemt de gedeclareerde theorieonderdelen die geen test hebben. | De acties staan in §6, stap 7 en 8. **Stap 5 is uitgevoerd**: de dekking per acceptatiecriterium staat in `TESTPLAN.md` §15.2 (AC-01…AC-06) met zes expliciet niet-gedekte delen, en de handmatige dekking heeft charters in `EXPLORATORY-LOG.md`. |
+| 6 | **Dekking van de theorie** | 2 van de 11 productdoelen (G9, G10) hebben geen test; G5, G7 en G8 zijn sinds stap 2 gedekt. De pyramide-basis is sinds de CIH-06/07-bouw gevuld (9 datasuite-tests) en de **pyramide-kern is sinds stap 4 gevuld** (6 E2E-flows, G14); §4.2 noemt de gedeclareerde theorieonderdelen die geen test hebben. | De acties staan in §6, stap 8; stap 7 (de gate) is op 29 november 2026 gebouwd. **Stap 5 is uitgevoerd**: de dekking per acceptatiecriterium staat in `TESTPLAN.md` §15.2 (AC-01…AC-06) met zes expliciet niet-gedekte delen, en de handmatige dekking heeft charters en zes geplande sessies in `EXPLORATORY-LOG.md`. |
+| 7 | **Pre-deploy gate (G12)** — **gebouwd** | `.github/workflows/playwright.yml`: `push` op `main` met een `paths`-filter, een `gate`-job op de vier poorten (`timeout-minutes: 10`), het `test`-job met `needs: gate` en `if: github.event_name != 'push'`. Besluit in `TESTPLAN.md` §10.2, rol en anti-recursie in `CI-OVERVIEW.md` §3 en §7. | **Het CI-bewijs staat open:** de eerste push naar `main` na de commit moet de gate-run opleveren. `npm run check` bewijst de poorten lokaal, niet de trigger. |
 
 ## 4. Theorie–praktijkaudit (november 2026)
 
@@ -165,8 +177,8 @@ reconstructie uit het geheugen. De bijbehorende acties staan in §6.
 | `TESTPLAN.md` §5.4 Security (⭐⭐) | HTTPS, honeypot-check, ongewenste navigatie | Geen security-ID in de matrix en geen security-deliverable in §16. De honeypot-structuur is wél gedekt (F5, A11Y-01). | Type met een prioriteit en zonder testcase. |
 | `TESTPLAN.md` §5.2 en §5.4 Performance (⭐⭐⭐) | Lighthouse ≥ 90/95/90/90, LCP < 2,5 s, CLS < 0,1, TBT < 200 ms | Lighthouse staat niet in `package.json`; PERF-01 is gepland. | De drempels bestaan, de meting bestaat niet. |
 | `TESTPLAN.md` §5.4 Visual | VIS-01, `maxDiffPixelRatio` 0,01 | Geen baseline en geen dependency (fase 5). | Analoog. |
-| `TESTPLAN.md` §5.4 Smoke: "kleine subset bij elke build/deploy" | Smoke draait bij elke build | De push-trigger in `playwright.yml` is uitgeschakeld en er is geen pre-deploy gate. Smoke draait één keer per nacht: 10 van de 139 tests. | De smoke-rol is niet als rol geconfigureerd; G12 is een open beslispunt. |
-| `TESTPLAN.md` §5.3 en §12.4: exploratoire sessies en closure | Handmatige sessies op iOS/Android, lessons learned, open defecten met severity | **Omgezet november 2026:** de charterlijst (EX-01…EX-08) uit §5.3 en §5.4 en het sessieregister (SES-01…SES-04, met SES-04 als open sessie) staan in `EXPLORATORY-LOG.md`; het findingsregister is `DEFECT-LOG.md` en de closure-log is §8 van dit document. | **Gesloten.** De gedeclareerde practice heeft nu een artefact. De prioriteiten uit §5.4 zelf (Compatibility, Performance, Visual) hebben nog steeds geen testcase — dat blijft stap 7 en 8 in §6. |
+| `TESTPLAN.md` §5.4 Smoke: "kleine subset bij elke build/deploy" | Smoke draait bij elke build | Op 29 november 2026 staat de `push`-trigger aan met een `paths`-filter en een `gate`-job op de vier poorten; de suite en dus de smoke-set blijven op nightly + dispatch, want de suite test de live site. Smoke draait één keer per nacht: 10 van de 157 tests. | **Besluit gesloten, dekking gedeeld** (`TESTPLAN.md` §10.2): de gate draait de poorten op élke push, de smoke-set draait niet op de push. De smoke-rol is niet als rol geconfigureerd, en het CI-bewijs van de gate staat open. |
+| `TESTPLAN.md` §5.3 en §12.4: exploratoire sessies en closure | Handmatige sessies op iOS/Android, lessons learned, open defecten met severity | **Omgezet november 2026:** de charterlijst (EX-01…EX-08) uit §5.3 en §5.4 en het sessieregister (SES-01…SES-03 geregistreerd, SES-04…SES-09 gepland met charter, device, time-box en protocol in §2.1) staan in `EXPLORATORY-LOG.md`; het findingsregister is `DEFECT-LOG.md` en de closure-log is §8 van dit document. | **Gesloten.** De gedeclareerde practice heeft nu een artefact en een sessieplan. De prioriteiten uit §5.4 zelf (Compatibility, Performance, Visual) hebben nog steeds geen testcase — dat blijft stap 8 in §6. |
 | `TESTPLAN.md` §12.1, §12.4 en §14 DoD: defectbeheer | Issue met severity; een defect is geen testcase | **Omgezet november 2026:** de prose-defects (raw `&` in `curriculum.html`, skip-link `tabindex`, de P2-a11y-fixen, de CI-layout-overloop en de F8-golf) staan als D-01…D-08 in `DEFECT-LOG.md`, elk met ernst uit §12.1, status, viewport/browser, testcase-ID en bewijs in de repo, met de trace testcase ↔ defect in §3. | **Gesloten.** 0 open defecten in de gedekte gebieden; het CI-bewijs van D-08 is binnen in run 77 (157/157, `suiteTests` 157 op de runner). |
 | `TESTPLAN.md` §13: reviewer "PR-review op testkwaliteit" | Reviews via PR's op de DoD | Er is geen PR-workflow: pushes gaan direct naar `main`, de history-commit komt van de bot, de CI is nightly + dispatch. | Een rol zonder proces. |
 | `Obselete/REVIEW-TESTPLAN.md` regels 103–105, in `TESTPLAN.md` §3.3 en §15 opgenomen | Dekking per acceptatiecriterium, "not covered" expliciet | **Omgezet november 2026:** `TESTPLAN.md` §15.2 mapt criterium → testcase (AC-01…AC-06) met zes expliciet niet-gedekte delen, en §3.3 verwijst naar §15.2. | **Gesloten.** De dekkingsmetriek staat op criteria én op doelen; G9 en G10 blijven zonder testcase — dat is stap 8 in §6. |
@@ -358,7 +370,8 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
    defecten in §5). Het charter- en sessieregister staat in
    `Project-documentation/EXPLORATORY-LOG.md` (EX-01…EX-08 uit §5.3 en §5.4 met de
    automatische dekking ernaast, SES-01…SES-03 met de follow-up naar een defect-ID
-   of een testcase, SES-04 als open sessie). De dekking per criterium staat als
+   of een testcase, SES-04…SES-09 als geplande sessies met charter, device,
+   time-box en protocol in §2.1). De dekking per criterium staat als
    AC-01…AC-06 in `TESTPLAN.md` §15.2, met zes expliciet niet-gedekte delen
    (VIS-01, PERF-01, screenreader, devices/engines, Formward-e-mail en headers,
    live 404-fallback), en de closure-log is §8 van dit document. Documentatie-only:
@@ -366,14 +379,21 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
    `npm run test:ci-summary` 9/9, `npm run test:local` 157/157 en `--list`
    **157 tests in 12 files** (gemeten na deze stap op 28 november 2026). De
    audit-ries 149, 150 en 152 van §4.2 zijn damit gesloten; ries 148 (de smoke-rol
-   en G12) en ries 151 (de reviewrol zonder PR-workflow) blijven open bij stap 7.
+   en G12) is op 29 november 2026 gedeeld gesloten met het gate-besluit in stap 7,
+   en ries 151 (de reviewrol zonder PR-workflow) blijft open.
 6. **F8 — uitgevoerd (28 november 2026)**: submit-guard in `src/ts/main.ts`,
    `maxlength` in `docs/contact.html`, vijf tests F8a…F8e, contact-suite 21/21 en de
    suite 157/157 lokaal. **Het CI-bewijs van de site-JS is binnen in run 77** — de eerste
    CI-run na de deploy van `main` (157/157, `suiteTests` 157, `flaky` 0, commit `2bcd50a`).
    Als D-08 in `DEFECT-LOG.md`. Plan: `PLAN-CONTACT-SUBMIT-GUARD.md`.
-7. **Poort per build** (TESTPLAN fase 7, G12): pre-deploy/PR-gate — de voorwaarde waaronder
-   de smoke-rol in TESTPLAN §5.4 staat.
+7. **Poort per build — gebouwd (29 november 2026, TESTPLAN fase 7, G12):**
+   `push`-trigger op `main` met een `paths`-filter en een `gate`-job op de vier
+   kwaliteitspoorten; het `test`-job heeft `needs: gate` en een `if` op
+   `github.event_name`, dus de suite blijft op nightly en dispatch. Besluit in
+   `TESTPLAN.md` §10.2, rolbeschrijving en anti-recursie in `CI-OVERVIEW.md` §3 en
+   §7. **Het CI-bewijs staat open tot de eerste push naar `main` na de commit.**
+   De smoke-rol uit §5.4 blijft daardoor gedeeld: de gate dekt de poorten, niet de
+   suite; de PR-reviewrol uit §13 heeft nog geen PR-workflow.
 8. **Expliciete besluiten over de gedeclareerde types:** cross-browser (Firefox/WebKit),
    Lighthouse en visual baselines. Uitvoeren, of de prioriteiten in TESTPLAN §5.4 verlagen
    naar wat de repo dekt.
@@ -419,7 +439,7 @@ samenvatting uit het geheugen.
 | De open defecten met severity en workaround | 0 open defecten in de gedekte gebieden; 8 registraties D-01…D-08, alle 8 opgeheven met een testcase die het gedrag ná de fix bewijst | `DEFECT-LOG.md` §2, §3 en §5 |
 | De actuele traceability-tabel, inclusief welke cases **Bestaand** zijn | de doel-tabel met de status per case, de exacte testnamen, en de criteria-tabel met de niet-gedekte delen | `TESTPLAN.md` §15, §15.1 en §15.2 |
 | Lessons learned en de reden van een planwijziging | de vijf lessen hieronder, met de vier documentvindingen als expliciete niet-defecten | de bullets hieronder, `DEFECT-LOG.md` §4 |
-| De sessies en charters van de handmatige practice | 8 charters EX-01…EX-08, 3 geregistreerde sessies SES-01…SES-03, 1 open sessie SES-04 | `EXPLORATORY-LOG.md` §1 en §2 |
+| De sessies en charters van de handmatige practice | 8 charters EX-01…EX-08, 3 geregistreerde sessies SES-01…SES-03 met de follow-up, 6 geplande sessies SES-04…SES-09 met charter, device, time-box en protocol | `EXPLORATORY-LOG.md` §1, §2 en §2.1 |
 
 ### Closure per bewijsrun
 
@@ -446,8 +466,10 @@ samenvatting uit het geheugen.
   CI-bewijs van de site-JS (D-08) is geleverd, en de README- en statusclaims over de
   laatste run staan op run 77. Open blijft de 5-opeenvolgende-groene-runs-op-één-commit
   uit het release-target (runs 73 t/m 77 staan op vijf verschillende commits), het
-  G12-gatebesluit (stap 7), VIS-01 en PERF-01 (stap 8), de open charters uit
-  `EXPLORATORY-LOG.md` §2 en de showcase-media (stap 9).
+  CI-bewijs van de pre-deploy gate (stap 7 is gebouwd, de eerste push naar `main`
+  na de commit moet de gate-run opleveren), VIS-01 en PERF-01 (stap 8), de zes
+  geplande sessies SES-04…SES-09 uit `EXPLORATORY-LOG.md` §2.1 en de showcase-media
+  (stap 9).
 
 ### Lessons learned (november 2026)
 
@@ -464,6 +486,7 @@ samenvatting uit het geheugen.
   waarheidsvulling in stap 1 en de audit in §4.1 zijn de werkwijze.
 - **Een gedeclareerde practice zonder artefact is een claim zonder bewijs.** De
   afgeronde ries 149, 150 en 152 in §4.2 zijn het bewijs dat een defectregister, een
-  sessieregister en een criteria-tabel een claim waar maken. De overige open punten
-  (stap 7 en 8) zijn besluiten, geen practice-zonder-artefacten.
+  sessieregister en een criteria-tabel een claim waar maken. Stap 7 (de gate) is op
+  29 november 2026 gebouwd met een open CI-bewijsrun, en de overige open punten
+  (stap 8) zijn besluiten, geen practice-zonder-artefacten.
 
