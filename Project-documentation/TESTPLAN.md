@@ -7,7 +7,7 @@
 | **Eigenaar**   | QA Engineer (zie §13)                                                                       |
 | **Testobject** | Statische portfolio-site in `docs/` (10 HTML-bestanden) + Playwright-suite in `playwright/` |
 | **Testbasis**  | §3.3                                                                                        |
-| **Bewijs**     | `npm run check` groen; `npx playwright test --list` = 157 tests in 12 spec-bestanden; `npm run test:ci-summary` = 9/9 (datasuite CIH-06/07); `npm run test:local` = 157/157; in de CI draaiden run 76 de 152-suite (152/152, `suiteTests` 152) en **run 77 de 157-suite (157/157, `suiteTests` 157, `flaky` 0)**; de nightly in run 78 bevestigde die 157/157 met `suiteTests` 157 en `flaky` 0; het CI-bewijs van de submit-guard (F8) is binnen in run 77         |
+| **Bewijs**     | `npm run check` groen; `npx playwright test --list` = 165 tests in 13 spec-bestanden; `npm run test:ci-summary` = 17/17 (datasuite CIH-06/07/09); `npm run test:local` = 165/165 (gemeten 30 november 2026); in de CI draaiden run 76 de 152-suite (152/152, `suiteTests` 152) en **run 77 de 157-suite (157/157, `suiteTests` 157, `flaky` 0)**; de nightly in run 78 bevestigde die 157/157 met `suiteTests` 157 en `flaky` 0; het CI-bewijs van de submit-guard (F8) is binnen in run 77; het CI-bewijs van de 165-suite en van de pre-deploy gate staat open tot de eerste CI-run na de commit         |
 
 **Scope:** de statische portfolio-website in `docs/` — 9 contentpagina's plus de
 `404.html`-fallback (10 HTML-bestanden), het CSS-design-systeem, één klein
@@ -180,7 +180,7 @@ checks**. De "unit-laag" wordt gedeeltelijk vervangen door directe DOM/ARIA-asse
             ├─────────────────────────────┤
             │  Component / DOM-checks        │  ← ARIA-staat, structuur, honeypot
             ├┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┤
-            │  Node-laag (CIH-06, gebouwd)   │  ← scripts/ci-summary.mjs, zonder browser
+            │  Node-laag (CIH-06/07/09)      │  ← ci-summary.mjs + site-check.mjs, zonder browser
             └─────────────────────────────┘
 ```
 
@@ -194,12 +194,16 @@ checks**. De "unit-laag" wordt gedeeltelijk vervangen door directe DOM/ARIA-asse
   object `pages/flows.page.ts` (§8.6, G14). De flows bewijzen journey-continuity;
   de detail-asserts staan in de gefocuste functionele suites en worden niet
   duplicerd (BESTPRACTICES §25).
-- **Node-laag (gebouwd, CIH-06):** de producerende kant van de CI-history
-  (`scripts/ci-summary.mjs`) zonder browser, als `npm run test:ci-summary`-poort vóór
-  de browserinstall: 9 tests in `playwright/tests/unit/ci-summary.spec.ts` inclusief CIH-07 in het project
-  `unit` (geen `devices`-use, geen `page`-fixture), met de gate-config
-  `playwright.unit.config.ts`. De suite telt 157 tests in 12 spec-bestanden
-  (148 browser + 9 datasuite) — `PLAN-CI-HISTORY-TESTS.md` §7 fase B is damit gebouwd.
+- **Node-laag (gebouwd, CIH-06/07/09):** de producerende kant van de CI-history
+  (`scripts/ci-summary.mjs`) en de preflight van de live site (`scripts/site-check.mjs`),
+  zonder browser, als `npm run test:ci-summary`-poort vóór de browserinstall: 9 tests in
+  `playwright/tests/unit/ci-summary.spec.ts` inclusief CIH-07 in het project `unit` (geen
+  `devices`-use, geen `page`-fixture), plus 8 tests CIH-09 in
+  `playwright/tests/unit/site-check.spec.ts` — de statussen, de retry-reeks, de
+  paginediscovery uit `docs/` en de base-URL-normalisatie, met de gate-config
+  `playwright.unit.config.ts`. De suite telt **165 tests in 13 spec-bestanden**
+  (148 browser + 17 datasuite) — `PLAN-CI-HISTORY-TESTS.md` §7 fase B is damit gebouwd,
+  en de preflight heeft nu eigen bewijs.
 
 > **Conventie:** gebruik Page Objects voor UI-interactie; alleen de lightweight
 > smoke-laag mag rechtstreeks `page` gebruiken (netwerk/infrastructuurcheck).
@@ -215,7 +219,7 @@ formulier-submit naar de externe dienst Formward. De toewijzing is daarom:
 
 | ISTQB-niveau     | Toepassing in dit project                                                                                                                  |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Component / unit | de Node-script-logica (`scripts/ci-summary.mjs`) is gedekt door de datasuite CIH-06 in `playwright/tests/unit/` (9 tests, browserloos); de enige module-logic (`main.ts`) wordt via DOM/ARIA-asserts gedekt (PLAN-CI-HISTORY-TESTS §7) |
+| Component / unit | de Node-script-logica is gedekt door de datasuite in `playwright/tests/unit/`: CIH-06/07 op `scripts/ci-summary.mjs` (9 tests) en CIH-09 op de preflight `scripts/site-check.mjs` (8 tests), beide browserloos; de enige module-logic (`main.ts`) wordt via DOM/ARIA-asserts gedekt (PLAN-CI-HISTORY-TESTS §7) |
 | Integration      | interactie formulier ↔ Formward (**system integration** met een gemockte externe interface); geen component-integratie in de klassieke zin |
 | System           | de volledige site als geheel (Playwright E2E)                                                                                              |
 | Acceptance       | systeemtest tegen de acceptatiecriteria van §3.3/§11 — géén formele UAT met eindgebruikers                                                 |
@@ -494,9 +498,10 @@ logische, CI-vriendelijke conventie; elke testcase is klein en gefocust (BestPra
 
 De statuskolommen gebruiken de legenda uit §5. **Bestaand** betekent dat er een
 test in een spec-bestand staat; **Deels** betekent dat slechts een subset is
-geautomatiseerd. De huidige suite telt **157 tests in 12 spec-bestanden**: smoke 10,
+geautomatiseerd. De huidige suite telt **165 tests in 13 spec-bestanden**: smoke 10,
 homepage 12, contact 21, mobiel menu 17, CI-history 7, footer 3, accessibility 21,
-content-integrity 11, SEO 32, responsive 8, de E2E-flows 6 en de datasuite CIH-06/07 9.
+content-integrity 11, SEO 32, responsive 8, de E2E-flows 6 en de datasuites CIH-06/07 (9)
+en CIH-09 op de preflight (8), samen 17.
 Deze matrix beschrijft de target-set; F8 is gebouwd (28 november 2026), en VIS-01 en
 PERF-01 zijn fase 5.
 
@@ -570,7 +575,7 @@ producerende kant (`scripts/ci-summary.mjs`) en niet de CI/deploy-keten zelf
 | CIH-04 | Runs zonder noemer (`total = 0`) vallen buiten de totalen      | alleen 2 van 3 runs geteld: `ci-total-executed` = "80", `ci-pass-ratio` = "90%", `ci-streak` = "0", `ci-status` = "Geannuleerd"; notering bevat "2 van 3 CI-runs geteld"                                                             | Bestaand |
 | CIH-05 | Lege geschiedenis: placeholders en placeholder-rij             | alle kaarten tonen "—", `ci-history-body` bevat "Geen CI-historie beschikbaar."                                                                                                                                                      | Bestaand |
 
-> **Bewijs:** `npx playwright test --list` telt 7 tests in dit spec-bestand (157 in
+> **Bewijs:** `npx playwright test --list` telt 7 tests in dit spec-bestand (165 in
 > de hele suite). De tabel heeft in de markup 6 kolommen (Run, Datum, Status,
 > Tests, Geslaagd, Flaky) en géén `data-testid` per rij; rijen worden via
 > `getByRole("row")` geteld. Er is **géén** aparte JSON-schema- of 404-fallback-test **in dit spec-bestand**.
@@ -582,10 +587,21 @@ producerende kant (`scripts/ci-summary.mjs`) en niet de CI/deploy-keten zelf
 > na `validate:html`, en de gate-config `playwright.unit.config.ts`. De cases staan in
 > `PLAN-CI-HISTORY-TESTS.md` §7. CIH-07 (schema v2 met `suiteTests`) is gebouwd;
 > CIH-08 (a11y van de CI-sectie) is gebouwd: 4 tests in
-> `accessibility.spec.ts`. De suite telt 157 tests in 12
+> `accessibility.spec.ts`. De suite telt **165 tests in 13**
 > spec-bestanden; run 72 heeft de datasuite als poort in de CI gedraaid, vóór de
 > browserinstall, en de teststap gaf `Running 139 tests`. Run 73 draaide de volledige
 > suite groen: 139 geslaagd, 0 faalden en `passRate` 100. De CI-bewijsrun is binnen: run 75 schreef de eerste entry met `suiteTests` (148/148), run 76 draaide de 152-suite (152/152, `suiteTests` 152, met de vier CIH-08-tests mee) en run 77 draaide de 157-suite (157/157, `suiteTests` 157, `flaky` 0) — de eerste CI-run na de F8-bouw — en de nightly in run 78 bevestigde die 157/157 met `suiteTests` 157.
+>
+> **CIH-09 (gebouwd 30 november 2026):** de datasuite op de preflight `scripts/site-check.mjs`
+> staat in `playwright/tests/unit/site-check.spec.ts` — 8 tests op HTTP 200, de 5xx-retry met
+> `MAX_ATTEMPTS` 3, een 404 dat niet geretryd wordt, een 503 die op de tweede poging 200
+> geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/`
+> (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. De
+> localhost-stub is de bron van de statussen en het getelde aantal requests is het bewijs
+> van de retry; de echte `docs/` en de history-JSON blijven onaangeraakt. De suite telt
+> **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite); het CI-bewijs van die
+> telling staat open tot de eerste CI-run na de commit, want de suite in de CI draait tegen
+> de live site en de CI-record is de JSON op `main`.
 
 ### 8.6 Gebruikersflows (G14) — `playwright/tests/e2e/e2e.spec.ts` _(bestaand, 6 tests)_
 
@@ -738,7 +754,7 @@ is open tot de eerste push na deze commit.**
 | 1   | CI draait met `workers: 1`                                                           | De CI-run is niet parallel; `fullyParallel: true` betekent alleen dat tests parallel-draaibaar zijn ontworpen | Bewust; lokaal draait de suite met default workers                              |
 | 2   | `retries: 2` in CI; de smoke-set heeft `retries: 0`                                   | Een retry kan flakiness maskeren; smoke-hostfouten moeten juist failen                        | Bewust vangnet; een test die alleen via een retry slaagt telt als flaky (§12.1) |
 | 3   | `npx playwright install --with-deps chromium` — alleen het `chromium`-project | Was: onnodige downloadtijd bij alle engines                                      | **Opgelost** in de werkbom (BESTPRACTICES §18, §10.1)                          |
-| 4   | trace/screenshot/video-bestanden in `playwright/test-results/` worden niet als artifact geüpload; alleen `report.json` wordt geüpload | Failure-debugging via trace ontbreekt in CI                                                                   | Verbeterpunt: `test-results/` uploaden bij failure                              |
+| 4   | **Opgelost 30 november 2026:** de upload-stap in het `test`-job draait `if: failure()` op `playwright/test-results/` (30 dagen), dus de trace, de screenshots en de video van een mislukking staan in de artifacts | Failure-debugging via trace is daarmee in CI mogelijk                                                                   | Bewijs: de eerste rode CI-run na de commit; de stap is `if: failure() && hashFiles('playwright/test-results/**') != ''`, dus bij een groene run draait hij niet                              |
 | 5   | Pre-deploy gate op de poorten, niet op de suite                                     | Een push naar `main` wordt op de vier poorten gevalideerd; de suite blijft nightly + dispatch, want die test de live site | **Besloten en gebouwd** (§10.2, 29 nov 2026); het CI-bewijs van de gate volgt op de eerste push |
 | 6   | Live host kan tijdelijk 5xx/timeout geven                                            | Smoke-tests kunnen als flaky worden geregistreerd als de host niet beschikbaar is                             | Mitigatie: `check:site`-preflight; `BasePage.gotoWithRetry()` voor smoke; hostfout telt als infra, niet als testflake |
 
@@ -782,20 +798,22 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
 - HTML-validiteit schoon: `npm run validate:html` → 0 errors op alle 10 pagina's (HTML-01).
   De raw `&` in `docs/curriculum.html` is opgeruimd naar `&amp;` (het was een
   openstaand, gedocumenteerd defect). De validering draait vóór de tests in `playwright.yml`.
-- **Vierde poort (gebouwd):** `npm run test:ci-summary` (CIH-06, de datasuite op
-  `scripts/ci-summary.mjs`) draait als niet-browser-poort vóór de browserinstall, in
-  dezelfde keten als deze drie poorten: 9 tests in `playwright/tests/unit/ci-summary.spec.ts`
-  via `playwright.unit.config.ts`. Een rode datasuite stopt de run vóór de download.
+- **Vierde poort (gebouwd):** `npm run test:ci-summary` (de datasuite CIH-06/07/09) draait
+  als niet-browser-poort vóór de browserinstall, in dezelfde keten als deze drie poorten:
+  9 tests op `scripts/ci-summary.mjs` in `playwright/tests/unit/ci-summary.spec.ts` en 8
+  tests op de preflight `scripts/site-check.mjs` in
+  `playwright/tests/unit/site-check.spec.ts` — 17 tests, via `playwright.unit.config.ts`.
+  Een rode datasuite stopt de run vóór de download.
 - Geen openstaande blokkerende defects uit de vorige run.
 - De testdata en verwachtingen zijn deterministisch: gemockte endpoints, vaste
   fixtures en geen afhankelijkheid van live CI-cijfers.
 
-### Exit criteria — huidige baseline (suite zoals nu, 157 tests)
+### Exit criteria — huidige baseline (suite zoals nu, 165 tests)
 
 1. **Poorten groen** — `npm run check` (typecheck + lint + html-validate) en
-   `npm run test:ci-summary` (9 datasuite-tests) slagen.
-2. **Suite groen** — 157/157 tests slagen lokaal (`npm run test:local`, gemeten
-   28 november 2026: `157 passed`, 1 worker, `retries: 0`), 0 failures en
+   `npm run test:ci-summary` (17 datasuite-tests) slagen.
+2. **Suite groen** — 165/165 tests slagen lokaal (`npm run test:local`, gemeten
+   30 november 2026: `165 passed`, 1 worker, `retries: 0`, in 1,4 m), 0 failures en
    0 skipped in het JSON-report. In de CI draaide de suite groen in run 73: 139 geslaagd
    en 0 faalden, `passRate` 100, met alle CI-stappen success — dat is de 139-suite vóór
    de E2E-laag; het bewijs is binnen: run 76 draaide de 152-suite met 152 geslaagd en 0 faalden, `suiteTests` 152 en `passRate` 100 op dezelfde runner, en **run 77** draaide de volledige 157-suite met 157 geslaagd en 0 faalden, `suiteTests` 157, `flaky` 0 en `passRate` 100 — de eerste CI-run van de 157-suite, op commit `2bcd50a`, met de vijf F8-tests mee; de nightly in run 78 bevestigde dezelfde 157/157 op commit `2df3710` (`suiteTests` 157, `flaky` 0). De vier
@@ -815,10 +833,12 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
 5. **Beperkingen benoemd** — F8 is gebouwd (28 november 2026: submit-guard in
    `src/ts/main.ts`, `maxlength` in `contact.html` en 5 tests in
    `contact-functional.spec.ts`); het CI-bewijs van die site-JS volgt op de eerste run
-   na de deploy. VIS-01 en PERF-01 uit fase 5 ontbreken nog.
+   na de deploy. VIS-01 en PERF-01 uit fase 5 ontbreken nog. De failure-artefacten van een rode CI-run worden
+   sinds 30 november 2026 als vierde artifact opgeslagen (de upload-stap
+   met `if: failure()` op `playwright/test-results/`).
    De E2E-laag (S1–S6) is gebouwd: 6 flows in `playwright/tests/e2e/e2e.spec.ts`
-   (§8.6, G14), lokaal groen. De pyramide-basis is gebouwd: CIH-06 als
-   `npm run test:ci-summary`-poort (9 tests, `playwright/tests/unit/ci-summary.spec.ts`,
+   (§8.6, G14), lokaal groen. De pyramide-basis is gebouwd: de datasuite CIH-06/07/09 als
+   `npm run test:ci-summary`-poort (17 tests in de specs `playwright/tests/unit/ci-summary.spec.ts` en `playwright/tests/unit/site-check.spec.ts` uit
    PLAN-CI-HISTORY-TESTS §7). De
    accessibility-, responsive-, SEO- en content-integriteit-suite zijn bestaand en lokaal
    groen: A11Y-01…04 + CIH-08 (21), RESP-01 (8), SEO-01…04 (32) en LINK-01/LINK-02/IMG-01 (11).
@@ -837,7 +857,12 @@ het acceptatieniveau van een volledige release, niet de huidige stand.
    IMG-01, VIS-01 en PERF-01 groen op alle 10 pagina's; HTML-01 blijft groen.
 4. **Geen blokkerende defects**; geen open defects met severity Hoog zonder
    workaround; Middel/Laag zijn gedocumenteerd met workaround of acceptatie.
-5. **Stabiliteit** — 5 opeenvolgende groene runs op dezelfde commit, 0 flaky tests.
+5. **Stabiliteit** — 5 opeenvolgende groene runs met dezelfde suite-opbouw (hetzelfde
+   aantal tests in dezelfde spec-bestanden), 0 flaky tests. **Besluit 30 november 2026:**
+   "op dezelfde commit" is hier niet te leveren, want de history-stap committet na élke run
+   `docs/data/playwright-history.json` en verplaatst daarmee HEAD — runs 73 t/m 78 staan op
+   zes verschillende commits. De suite-opbouw is de maat die wél meetbaar is, met de entries
+   in `docs/data/playwright-history.json` als bewijs.
 
 ### Meetbare exit-metrics
 
@@ -848,7 +873,7 @@ het acceptatieniveau van een volledige release, niet de huidige stand.
 | Pass-rate               | 100% pass, 0 fail, 0 skipped, 0 unexpected                                                                                                                                                      | Playwright JSON-report                                           |
 | Flaky-aandeel           | 0% (geen test die alleen via een retry slaagt)                                                                                                                                                  | JSON-report `flaky`-veld + 5 groene runs met `retries: 0` lokaal |
 | Dekking van de F-matrix | 10/10 cases bestaand (F8 gebouwd 28 november 2026)                                                                                                                                                      | §7                                                               |
-| CI-history              | CIH-01…CIH-07 gebouwd en groen (7 UI + 9 datasuite); CIH-07 is lokaal gebouwd, CI-bewijs schema v2 open                       | `ci-history-functional.spec.ts`; CIH-06/07: `playwright/tests/unit/ci-summary.spec.ts` + `npm run test:ci-summary` |
+| CI-history              | CIH-01…CIH-07 gebouwd en groen (7 UI + 9 datasuite op `ci-summary.mjs`) en CIH-09 (8 datasuite op de preflight) zijn gebouwd; CIH-08 (4 a11y-tests op de CI-sectie) is gebouwd                       | `ci-history-functional.spec.ts`; CIH-06/07: `playwright/tests/unit/ci-summary.spec.ts`, CIH-09: `playwright/tests/unit/site-check.spec.ts` + `npm run test:ci-summary` |
 
 > Let op: de CI draait met `workers: 1` (`playwright.config.ts`). "Parallel" betekent
 > hier dat tests **parallel-draaibaar ontworpen** zijn (`fullyParallel: true`), niet dat
@@ -929,6 +954,13 @@ charters uit §5.3 in `EXPLORATORY-LOG.md` §2, en de open defecten met ernst ui
 
 > Voor een 1-persoons portfolio is "QA" en "ontwikkelaar" dezelfde persoon;
 > de split bewaart wél het onderscheid tussen _testen_ en _implementeren_.
+>
+> **Besluit 30 november 2026 over de reviewrol:** er is geen PR-workflow — pushes gaan
+> direct naar `main` en de history-commit komt van de bot. De review op de DoD uit §14 is
+> daarom een **handmatige checklist van de QA-eigenaar bij élke commit**, met de poorten
+> (`npm run check`, `npm run test:ci-summary`, `npm run test:local`) als het meetbare deel.
+> Een PR-workflow voor een repo met één schrijver is een proces zonder reviews; de rol
+> blijft genoemd als rol, met de practice als handwerk (`TEST-SUITE-STATUS.md` §4.2).
 
 ---
 
@@ -966,7 +998,7 @@ werk, niet als bewijs.
 | G10  | PERF-01                             | nog te maken (fase 5)                                           | Gepland                                                           | —                                      |
 | G11  | procesdoel — geen producttestcase   | `playwright.config.ts`, CI-run                                  | Bewezen door CI-config, niet door een testcase                    | `fullyParallel: true`; CI `workers: 1` |
 | G12  | procesdoel — geen producttestcase   | `.github/workflows/playwright.yml`                              | Vier poorten + suite bestaand; de pre-deploy gate op de poorten is gebouwd (§10.2) | `gate`-job op de push, `test`-job met `needs` op nightly + dispatch; artifacts + de datasuite-poort vóór de browserinstall |
-| G13  | CIH-01…CIH-05 bestaand, CIH-06/07 en CIH-08 gebouwd | `ci-history-functional.spec.ts`; CIH-06/07: `playwright/tests/unit/ci-summary.spec.ts`       | Bestaand: CIH-01…05 + CIH-07 UI-tests (7 UI-tests) + CIH-06/07 datasuite (9 tests)                                               | 20 CI-history-tests (7 UI + 9 datasuite + 4 a11y); CIH-06/07 draait als `npm run test:ci-summary`-poort; schema v2 met `suiteTests` is in de CI bewezen (runs 75 en 76) |
+| G13  | CIH-01…CIH-05 bestaand, CIH-06/07, CIH-08 en CIH-09 gebouwd | `ci-history-functional.spec.ts`; CIH-06/07: `playwright/tests/unit/ci-summary.spec.ts`; CIH-09: `playwright/tests/unit/site-check.spec.ts`       | Bestaand: CIH-01…05 + CIH-07 UI-tests (7 UI-tests) + datasuite CIH-06/07 (9) en CIH-09 (8)                                               | 28 CI-history-tests (7 UI + 17 datasuite + 4 a11y); CIH-06/07/09 draait als `npm run test:ci-summary`-poort; schema v2 met `suiteTests` is in de CI bewezen (runs 75 en 76) |
 | G14  | E2E-01…E2E-06 (flows S1–S6)   | `playwright/tests/e2e/e2e.spec.ts`                             | Bestaand                                                       | 6 E2E-flows, lokaal 6/6 en 148/148 (27 nov 2026); in de CI: run 74 (145/145), run 76 (152/152), run 77 (157/157) en run 78 (157/157) |
 
 > G11 en G12 zijn **procesdoelen**; ze worden niet door een Playwright-testcase
@@ -1030,6 +1062,7 @@ werk, niet als bewijs.
 | E2E-05 | `e2e.spec.ts` | `E2E-05 (S5): footer-contract, actieve footer-link en terugkeer naar de homepage` |
 | E2E-06 | `e2e.spec.ts` | `E2E-06 (S6): een onbekend pad eindigt als 404 en de navigatie herstelt naar de homepage` |
 | CIH-08a…d | `accessibility.spec.ts` | `CIH-08a: de geschiedenis-tabel heeft een Nederlandse caption en zes gekopde kolommen`; `CIH-08b: élke geschiedenisrij vult de zes kolommen en de run-link is veilig en leesbaar`; `CIH-08c: de lege geschiedenis houdt de caption en de zes-kolomsstructuur intact`; `CIH-08d: de CI-kaarten blijven leesbaar en de run-links zijn toetsenbordbereikbaar in rijvolgorde` |
+| CIH-09a…h | `unit/site-check.spec.ts` | `CIH-09a: alle pagina's met HTTP 200 geven een gezonde preflight en exit 0`; `CIH-09b: een 500 wordt drie keer geprobeerd en geeft een ongezonde preflight`; `CIH-09c: een 404 krijgt één poging en geeft een ongezonde preflight`; `CIH-09d: een 503 op de eerste poging en 200 op de tweede geeft een gezonde preflight`; `CIH-09e: de base URL zonder afsluitende slash houdt het sitepad in de requests`; `CIH-09f: alleen HTML-pagina's uit docs/ worden gecheckt, in sortering`; `CIH-09g: een lege docs-map geeft een ongezonde preflight`; `CIH-09h: een afgesloten verbinding wordt drie keer geprobeerd en geeft exit 1` |
 
 > Cases zonder rij in deze tabel zijn nog open: VIS-01 en PERF-01 zijn
 > fase 5. F8 is op 28 november 2026 gebouwd en staat sindsdien in deze tabel. De tabel beschrijft de bestaande suite — inclusief de non-functionele suites
@@ -1049,11 +1082,11 @@ De open defecten en de open charters staan in `DEFECT-LOG.md` en
 | ID | Acceptatiecriterium (bron) | Testcases / poort | Status | Restdekking |
 | --- | --- | --- | --- | --- |
 | AC-01 | Smoke 100%: alle pagina's laden, geen console- of page-errors, inclusief de 404-fallback (§11 release-target 1) | SM-01, SM-02, SM-03 in `playwright/tests/smoke/smoke.spec.ts` (10 tests) | Gedeeld | de live 404-fallback van GitHub Pages op een onbekend pad is een handmatige check (charter EX-07); de smoke-set heeft `retries: 0` zodat een blijvende hostfout als failure telt |
-| AC-02 | Functioneel: NAV-01…NAV-05, F1…F10, MENU-01…MENU-10, CIH-01…CIH-05 en E2E-01…E2E-06 (§11 release-target 2) | de vijf functionele spec-bestanden plus `playwright/tests/e2e/e2e.spec.ts`; de datasuite CIH-06/07 (9 tests) als poort | Gedekt: de F-matrix is 10/10 bestaand (F8 gebouwd 28 november 2026, §7.1 regel R8), de E2E-laag is bestaand (6 flows) | — |
+| AC-02 | Functioneel: NAV-01…NAV-05, F1…F10, MENU-01…MENU-10, CIH-01…CIH-05 en E2E-01…E2E-06 (§11 release-target 2) | de vijf functionele spec-bestanden plus `playwright/tests/e2e/e2e.spec.ts`; de datasuite CIH-06/07/09 (17 tests) als poort | Gedekt: de F-matrix is 10/10 bestaand (F8 gebouwd 28 november 2026, §7.1 regel R8), de E2E-laag is bestaand (6 flows) | — |
 | AC-03 | Non-functioneel: RESP-01, A11Y-01…A11Y-04, SEO-01…SEO-04, LINK-01, LINK-02, IMG-01, VIS-01, PERF-01 en HTML-01 op alle 10 pagina's (§11 release-target 3, §5.2) | `responsive.spec.ts` (8), `accessibility.spec.ts` (21, inclusief CIH-08), `seo.spec.ts` (32), `content-integrity.spec.ts` (11) en `npm run validate:html` als poort voor HTML-01 | Gedeeld: **8 van de 10 cases van dit criterium bestaan**; VIS-01 en PERF-01 staan als Gepland in §15 (G9 en G10, fase 5) | screenreader-uitvoering en echte devices blijven handmatig (EX-04, EX-01); de drempels van §5.2 bestaan op papier, de meting bestaat niet (EX-05, EX-06) |
 | AC-04 | Geen blokkerende defects; geen open defect met ernst Hoog zonder workaround; Middel/Laag gedocumenteerd (§11 release-target 4, §12.1, §14) | het defectregister met ID's, ernst en testcase-link: `DEFECT-LOG.md` | Gedekt voor de baseline: 8 registraties, alle 8 opgeheven met een testcase die het gedrag ná de fix bewijst, 0 open defecten in de gedekte gebieden, en het CI-bewijs van D-08 is binnen in run 77 | — |
-| AC-05 | Stabiliteit: 5 opeenvolgende groene runs op dezelfde commit, 0 flaky (§11 release-target 5, §12.1) | de CI-record in `docs/data/playwright-history.json`, het Playwright JSON-report, `retries: 0` lokaal in `playwright.local.config.ts` | Gedeeld: lokaal 157/157 met `retries: 0`; in de CI draaiden run 73 (139/139), run 76 (152/152, `suiteTests` 152), run 77 (157/157, `suiteTests` 157, `flaky` 0) en run 78 (157/157, `suiteTests` 157, `flaky` 0) groen op dezelfde runner; de pre-deploy gate op de poorten staat gebouwd in `playwright.yml` (§10.2) | 5 opeenvolgende runs op één commit zijn niet geleverd — runs 73 t/m 78 staan op zes verschillende commits; het CI-bewijs van de gate staat open tot de eerste push na de commit |
-| AC-06 | Definition of Done per test, met review op testkwaliteit (§14, §13 reviewrol) | `npm run check` (typecheck + lint met `--max-warnings=0` + html-validate), `npm run test:ci-summary`, de DoD-checks per test | Gedeeld: de poorten groen zijn het meetbare deel van de DoD, en de DoD-checks per test staan in §14; de gate draait de poorten op élke push naar `main` (§10.2) | de reviewrol uit §13 heeft geen PR-workflow: pushes gaan direct naar `main` en de history-commit komt van de bot (`TEST-SUITE-STATUS.md` §4.2) |
+| AC-05 | Stabiliteit: 5 opeenvolgende groene runs met dezelfde suite-opbouw, 0 flaky (§11 release-target 5, §12.1) | de CI-record in `docs/data/playwright-history.json`, het Playwright JSON-report, `retries: 0` lokaal in `playwright.local.config.ts` | Gedeeld: lokaal 165/165 met `retries: 0`; in de CI draaiden run 73 (139/139), run 76 (152/152, `suiteTests` 152), run 77 (157/157, `suiteTests` 157, `flaky` 0) en run 78 (157/157, `suiteTests` 157, `flaky` 0) groen op dezelfde runner — runs 77 en 78 zijn twee opeenvolgende groene runs van dezelfde 157-suite-opbouw; de pre-deploy gate op de poorten staat gebouwd in `playwright.yml` (§10.2) | 5 opeenvolgende runs van dezelfde suite-opbouw zijn nog niet geleverd — runs 73 t/m 78 staan op zes verschillende suite-opbouwen én op zes commits, en de 165-suite heeft nog geen CI-run; het CI-bewijs van de gate staat open tot de eerste push na de commit |
+| AC-06 | Definition of Done per test, met review op testkwaliteit (§14, §13 reviewrol) | `npm run check` (typecheck + lint met `--max-warnings=0` + html-validate), `npm run test:ci-summary`, de DoD-checks per test | Gedeeld: de poorten groen zijn het meetbare deel van de DoD, en de DoD-checks per test staan in §14; de gate draait de poorten op élke push naar `main` (§10.2) | de reviewrol uit §13 heeft geen PR-workflow: pushes gaan direct naar `main` en de history-commit komt van de bot; het besluit van 30 november 2026 legt de review vast als een handmatige DoD-checklist van de QA-eigenaar bij élke commit (`TEST-SUITE-STATUS.md` §4.2) |
 
 **Expliciet niet gedekt** — de delen van de criteria die nu geen testcase hebben:
 
@@ -1080,12 +1113,13 @@ De open defecten en de open charters staan in `DEFECT-LOG.md` en
 | Onderdeel         | Deliverable                                     | Bron / bewijs                                                          |
 | ----------------- | ----------------------------------------------- | ---------------------------------------------------------------------- |
 | Testplan          | dit document, met status per testcase           | `Project-documentation/TESTPLAN.md`                                    |
-| Testsuite         | 12 spec-bestanden, 157 tests (157/157 lokaal, 28 nov 2026; 157/157 in de CI, runs 77 en 78 — run 77 als de eerste CI-run van de 157-suite, run 78 als de nightly die dat bevestigde)                    | `playwright/tests/` + `npx playwright test --list`                     |
+| Testsuite         | 13 spec-bestanden, 165 tests (165/165 lokaal, 30 nov 2026; de CI-bewijzen van de 157-suite zijn runs 77 en 78 — het CI-bewijs van de 165-suite staat open)                    | `playwright/tests/` + `npx playwright test --list`                     |
 | Testrapportage    | HTML-report en JSON-report per run              | `playwright/playwright-report/`, `playwright/test-results/report.json` |
 | CI-history        | `docs/data/playwright-history.json` + dashboard | `scripts/ci-summary.mjs`, `automation.html`                            |
-| Kwaliteitspoorten | typecheck, lint, html-validate en de datasuite `test:ci-summary` (CIH-06) | `npm run check`, `npm run test:ci-summary`, `playwright.yml`           |
+| Kwaliteitspoorten | typecheck, lint, html-validate en de datasuite `test:ci-summary` (CIH-06/07/09) | `npm run check`, `npm run test:ci-summary`, `playwright.yml`           |
 | E2E-gebruikersflows | zes flows S1–S6 (E2E-01…E2E-06), gebouwd (6 tests) | `playwright/tests/e2e/e2e.spec.ts` + `playwright/pages/flows.page.ts`; planbesluit in `TESTPLAN.md` §8.6 en §10 fase 9 |
 | CI-history datalaag | datasuite op `scripts/ci-summary.mjs` — CIH-06/07, gebouwd (9 tests), in de CI bewezen in runs 72, 73, 75 en 76 | `playwright/tests/unit/ci-summary.spec.ts` + `npm run test:ci-summary` + `playwright.unit.config.ts`; plan `PLAN-CI-HISTORY-TESTS.md` §7 |
+| Preflight datalaag | datasuite op `scripts/site-check.mjs` — CIH-09, gebouwd 30 nov 2026 (8 tests op statussen, retry-reeks, paginediscovery en base-URL-normalisatie) | `playwright/tests/unit/site-check.spec.ts` + `npm run test:ci-summary` + `playwright.unit.config.ts` |
 | Showcase-media | video-clips van de suite op de portfolio (gepland, §10.4) | kijkmodus in `playwright.local.config.ts` (`PW_VIEW=1`) |
 | Defectbeheer | defectregister met ID's, ernst, status, viewport/browser, reproduceerstappen en testcase-link — gebouwd november 2026: 8 registraties, alle 8 opgeheven, 0 open defecten in de gedekte gebieden | `Project-documentation/DEFECT-LOG.md` + §12.1 en §15.2 AC-04 |
 | Exploratory en handmatige checks | charterlijst uit §5.3 plus sessieregister met de follow-up naar een defect-ID of een testcase — gebouwd november 2026: 8 charters en 3 geregistreerde sessies | `Project-documentation/EXPLORATORY-LOG.md` + §5.3 en §12.4 |
