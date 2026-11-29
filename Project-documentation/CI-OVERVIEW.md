@@ -473,11 +473,12 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    en 320), door de bredere runner-uitvalfont; na de CSS-fix is dat in run 73 omgezet naar
    139 geslaagd en 0 faalden. Run 75 is de eerste CI-run met een `suiteTests`-entry (148/148)
    en run 76 is de eerste CI-run van de 152-suite: 152/152, `suiteTests` 152, en run 77 is
-   de eerste CI-run van de 157-suite: 157/157, `suiteTests` 157.
+   de eerste CI-run van de 157-suite: 157/157, `suiteTests` 157; de nightly in run 78
+   bevestigde die stand (157/157, `suiteTests` 157, `flaky` 0).
    `accessibility/` is gevuld (21 tests) en
     `unit/` met de datasuite CIH-06/07 (9 tests, zonder browser). De CIH-06-poort draaide
    in runs 72 en 73 vóór de browserinstall; de CIH-07-stand met schema v2 is bewezen in
-   runs 75, 76 en 77, door de echte producer op de runner.
+   runs 75, 76, 77 en 78, door de echte producer op de runner.
 4. **`docs/js/ts/main.js` is een gebouwd bestand in de repo.** Na een wijziging in
    `src/ts/main.ts` moet `npm run build` gedraaid worden en het resultaat gecommit;
    de CI bouwt het niet. De submit-guard van het contactformulier (`F8`) staat in die
@@ -490,7 +491,8 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    De CIH-07-producer en UI-bouw zijn gebouwd en getest, en in de CI bewezen: run 75
    schreef de eerste entry met `suiteTests` (148), run 76 de eerste entry van de
    152-suite (`suiteTests` 152) en run 77 de eerste entry van de 157-suite
-   (`suiteTests` 157). De kaart op `automation.html` leest dus de
+   (`suiteTests` 157); de nightly in run 78 schreef de vierde entry met `suiteTests` (157).
+   De kaart op `automation.html` leest dus de
    producer-waarde, niet de valback.
 6. **De producerende kant heeft eigen tests.** `scripts/ci-summary.mjs` draait in de
    datasuite CIH-06/07: 9 tests in `playwright/tests/unit/ci-summary.spec.ts`, in de
@@ -502,7 +504,7 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    `Running 139 tests` in run 72 en 152 tests in run 76, en de history-records op
    `main` bevatten die runs — run 72 met 135 geslaagd en 4 faalden, run 73 met 139
    geslaagd, 0 faalden en `passRate` 100, run 75 met `suiteTests` 148, run 76 met
-   `suiteTests` 152 en run 77 met `suiteTests` 157.
+   `suiteTests` 152, run 77 met `suiteTests` 157 en run 78 met `suiteTests` 157.
 7. **De suite draait tegen de live site.** Nieuwe UI-tests slagen pas ná deploy plus
    de cache-periode uit §11. Voor lokaal werk aan `docs/` staat er een vaste
    hulpm-config in de repo: `playwright.local.config.ts` (`npm run test:local`,
@@ -514,7 +516,9 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    `npm run test:ci-summary` (de datasuite CIH-06/07: 9 tests zonder browser via
    `playwright.unit.config.ts`). Ze staan in een eigen job vóór het `test`-job,
    zonder browserinstall, zodat een rode poort de run direct en goedkoop stop. Zie
-   `TESTPLAN.md` §11 (entry-criteria) en §10.2 (het gate-besluit).
+   `TESTPLAN.md` §11 (entry-criteria) en §10.2 (het gate-besluit). Het CI-bewijs van de gate
+   staat open: de nightly in run 78 draaide de workflow van vóór de gate-commit van
+   29 november, dus het `gate`-job heeft op `main` nog geen run gedraaid.
    De browserinstall is teruggebracht naar **Chromium alleen**
    (`--with-deps chromium`), omdat de configs én `chromium`-project definiëren.
 9. **De runner heeft bredere system-fonts dan de lokale machine.** De

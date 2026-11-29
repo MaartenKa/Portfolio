@@ -30,7 +30,8 @@
 > en `passRate` 100. CIH-07 (schema v2) en CIH-08 (a11y van de CI-sectie) zijn gebouwd, en de
 > CI-bewijsrun is binnen: run 75 schreef de eerste entry met `suiteTests` (148/148), run 76
 > draaide de volledige 152-suite (152/152, `suiteTests` 152) met de vier CIH-08-tests mee, en
-> run 77 draaide de volledige 157-suite (157/157, `suiteTests` 157, `flaky` 0).
+> run 77 draaide de volledige 157-suite (157/157, `suiteTests` 157, `flaky` 0) en de nightly
+> in run 78 bevestigde die 157/157 met `suiteTests` 157.
 
 ## 1. De vraag en het korte antwoord
 
@@ -134,8 +135,8 @@ bot-commit in de git-log en `CI-PLAYWRIGHT-HISTORY.md` §15.
 | **A — klaar** | Pooled ratio, `Totaal uitgevoerde tests`, `Totaal geslaagd`, `Suite omvang`, notering, 7 UI-tests, vaste lokale hulpm-config | De kaarten beantwoorden "mijn suite slaagt voor X%" op één consistente manier | — |
 | **B — gebouwd** | **CIH-06**: datasuite op `scripts/ci-summary.mjs` — 9 tests in `playwright/tests/unit/ci-summary.spec.ts` inclusief CIH-07, niet-browser project `unit`, poort `npm run test:ci-summary` vóór de browserinstall, gate-config `playwright.unit.config.ts` | De UI is gedekt, de producerende kant was niet gedekt. Een rekenfout geeft een groene suite én onjuiste kaarten | Laag — geen browser; de CI-poort is toegevoegd en met CIH-06 in runs 72 en 73 gedraaid; CIH-07 is in de CI bewezen in runs 75, 76 en 77 |
 | **C — gebouwd** | **CIH-07 schema v2**: `suiteTests` in de entry, geteld uit de JSON-report; UI kiest de laatste niet-lege `suiteTests` en valt terug op `max(total)` voor entries zonder veld | `ci-suite-size` is geen proxy meer voor schema v2; legacy schema v1-entries blijven renderen | Middel — schema-wijziging; CI-bewijs binnen in runs 75 (eerste `suiteTests`-entry, 148) en 76 (152) |
-| **D — gebouwd** | **CIH-08** a11y van de CI-sectie, samen met de A11Y-fase uit `TESTPLAN.md` | De CI-sectie is de meest dynamische plek van de site en dus de meest a11y-gevoelige | Laag — de vier tests draaiden mee in de CI-runs 76 (152/152) en 77 (157/157) |
-| **E — uitgevoerd** | Productiebewijs herhalen na fase B en C | De keten is bewezen in run #42, in run 72 (de 139-suite met de poort), in run 73 (139/139 groen), in run 74 (de 145-suite met de E2E-laag) en, na de schema-wijziging, in runs 75 (148, eerste `suiteTests`), 76 (152, `suiteTests` 152) en 77 (157, `suiteTests` 157 — de eerste 157-suite-run) | — |
+| **D — gebouwd** | **CIH-08** a11y van de CI-sectie, samen met de A11Y-fase uit `TESTPLAN.md` | De CI-sectie is de meest dynamische plek van de site en dus de meest a11y-gevoelige | Laag — de vier tests draaiden mee in de CI-runs 76 (152/152), 77 (157/157) en de nightly in run 78 (157/157) |
+| **E — uitgevoerd** | Productiebewijs herhalen na fase B en C | De keten is bewezen in run #42, in run 72 (de 139-suite met de poort), in run 73 (139/139 groen), in run 74 (de 145-suite met de E2E-laag) en, na de schema-wijziging, in runs 75 (148, eerste `suiteTests`), 76 (152, `suiteTests` 152) en 77 (157, `suiteTests` 157 — de eerste 157-suite-run), met de nightly in run 78 (157, `suiteTests` 157) als nieuwste bewijsrun | — |
 
 ### Opzet voor CIH-06 (fase B)
 
@@ -199,7 +200,9 @@ Volgorde die werkt, met de cache in gedachten (`CI-PLAYWRIGHT-HISTORY.md` §14):
 **Uitgevoerd op 28 november 2026, langs runs 75 en 76:** de JSON op `main` telt 30 entries met
 `runNumber 76` als nieuwste en `suiteTests` in de entries van runs 75 (148) en 76 (152). De
 bot-commit en de Pages-deploy volgden direct, en `automation.html` toont "Suite omvang" 152
-tests uit de producer-waarde. Het protocol is damit gesloten voor schema v2.
+tests uit de producer-waarde. Het protocol is damit gesloten voor schema v2. De nightly in
+run 78 (28 november 2026 om 23:41 UTC, commit `2df3710`, 157/157, `suiteTests` 157) is nu de
+nieuwste entry; het protocol was damit ook op de 157-suite bevestigd.
 
 Voor werk vóór deploy: `playwright.local.config.ts` (zie `PLAYWRIGHT.md` §7).
 

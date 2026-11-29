@@ -69,8 +69,11 @@ zijn dekingspunten, geen defecten.
 Er is **geen open bewijs meer** voor de opgeheven defecten: het CI-bewijs van D-08 — de
 eerste CI-run na de deploy van de 157-suite met de submit-guard — is binnen in **run 77**
 (28 november 2026, `workflow_dispatch` op commit `2bcd50a`, 157/157, `suiteTests` 157,
-`flaky` 0, `passRate` 100). De laatste CI-record in `docs/data/playwright-history.json`
-is die run; run 76 (152/152, `suiteTests` 152) is de vorganger.
+`flaky` 0, `passRate` 100). De laatste CI-record in `docs/data/playwright-history.json` is
+**run 78** (28 november 2026 om 23:41 UTC, `event: schedule`, commit `2df3710`, 157/157,
+`suiteTests` 157, `flaky` 0, `passRate` 100) — de nightly na die eerste bewijsrun. Runs 77
+(157/157) en 76 (152/152, `suiteTests` 152) zijn de voorgangers. De JSON telt 30 entries
+met vier `suiteTests`-waarden: 148, 152, 157 en 157.
 De open punten uit `TEST-SUITE-STATUS.md` §6 stap 8 (cross-browser, Lighthouse en
 visual baselines) zijn besluiten, geen defecten. De pre-deploy gate (stap 7) is op
 29 november 2026 gebouwd op de kwaliteitspoorten; het CI-bewijs van die gate is een
