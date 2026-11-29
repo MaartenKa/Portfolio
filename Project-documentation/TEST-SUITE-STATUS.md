@@ -37,20 +37,29 @@
   breder dan het lokale "Segoe UI". De site-CSS breekt lange woorden en URLs
   (`overflow-wrap: break-word` op `body`), gemeten met de wide-font proxy. Run **73**
   bevestigt de fix in de CI: **139 geslaagd, 0 faalden**, met alle CI-stappen success.
-- **Laatste CI-record:** run **76** met `total` **152**, `passed` **152**, `failed` **0**,
-  `skipped` **0**, `suiteTests` **152** en `passRate` **100** — de eerste CI-run van de
-  152-suite, handmatig gestart (`event: workflow_dispatch`) op commit `8425631`, door de bot
-  committed op `main`; jobduur 2 m 31 s, 1 worker op de runner. Daarmee zijn de drie open
-  CI-bewijzen binnen: de 152-suite op de runner, de vier CIH-08-tests van de CI-sectie, en
-  schema v2 met `suiteTests` in een entry die de echte producer heeft geschreven.
+- **Laatste CI-record:** run **77** met `total` **157**, `passed` **157**, `failed` **0**,
+  `flaky` **0**, `skipped` **0**, `suiteTests` **157** en `passRate` **100** — de eerste
+  CI-run van de 157-suite, handmatig gestart (`event: workflow_dispatch`) op commit
+  `2bcd50a`, door de bot committed op `main`; jobduur 1 m 16 s, 1 worker op de runner.
+  Daarmee is het vierde open CI-bewijs binnen: de submit-guard en de `maxlength`-limieten
+  van `src/ts/main.ts` en `docs/contact.html` (D-08 uit `DEFECT-LOG.md`) draaiden groen op
+  de runner, in dezelfde keten als de vier poorten en de Chromium-install.
+- **Vorganger van de laatste record:** run **76** met `total` **152**, `passed` **152**,
+  `failed` **0**, `skipped` **0**, `suiteTests` **152** en `passRate` **100** — de eerste
+  CI-run van de 152-suite, handmatig gestart (`event: workflow_dispatch`) op commit
+  `8425631`, door de bot committed op `main`; jobduur 2 m 31 s, 1 worker op de runner.
+  Daarmee zijn de drie eerdere open CI-bewijzen binnen: de 152-suite op de runner, de vier
+  CIH-08-tests van de CI-sectie, en schema v2 met `suiteTests` in een entry die de echte
+  producer heeft geschreven.
 - **Eerste `suiteTests`-record:** run **75** met **148/148** en `suiteTests` **148**
   (`workflow_dispatch` op commit `90f35e4`) — de stand vóór CIH-08, dus 139 browser + 9
-  datasuite. De JSON bevat **30 entries met run 76 als nieuwste** (nieuwste vooraan, de
-  `--max=30`-kap; de oudste entry is run 46). **Twee entries bevatten `suiteTests`**: run 76
-  (152) en run 75 (148). De kaart "Suite omvang" op `automation.html` leest de laatste
-  niet-lege `suiteTests`, dus de `max(total)`-valback voor schema v1-entries is niet langer de
-  bepalende bron. De history-JSON is de bron van waarheid voor de README-claim over de laatste
-  run (PLAYWRIGHT §10).
+  datasuite. De JSON bevat **30 entries met run 77 als nieuwste** (nieuwste vooraan, de
+  `--max=30`-kap; de oudste entry is run 47 — run 46 is uit de kap gevallen).
+  **Drie entries bevatten `suiteTests`**: run 75 (148), run 76 (152) en run 77 (157). De
+  kaart "Suite omvang" op `automation.html` leest de laatste niet-lege `suiteTests`, dus
+  de `max(total)`-valback voor schema v1-entries is niet langer de bepalende bron. De
+  history-JSON is de bron van waarheid voor de README-claim over de laatste run
+  (PLAYWRIGHT §10).
 - **Werkbom na de CIH-06/07-bouw (november 2026):** de datasuite staat in
   `playwright/tests/unit/ci-summary.spec.ts` (9 cases uit `PLAN-CI-HISTORY-TESTS.md` §7),
   het niet-browser project `unit` staat in `playwright.config.ts`,
@@ -89,7 +98,7 @@
 | **CI-history** | CIH-03 assert celwaarden per rij. |
 | **Accessibility-suite** | `playwright/tests/accessibility/accessibility.spec.ts` met `AccessibilityPage` (`pages/a11y.page.ts`) en `utils/contrast.ts`: tabvolgorde-contract per pagina, focus-outline (2px, offset 3px), skip-link-focus op `main`, `lang="nl"`, landmarks, alt-teksten, Nederlandse section-labels, `aria-hidden` op decoratieve iconen, gemeten placeholder-contrast en `forced-colors`-fallback. |
 | **Skip-link-focus** | `tabindex="-1"` op `main#hoofdinhoud` in alle 10 pagina's, zodat Enter op de skip-link de focus echt op de hoofdinhoud zet. |
-| **CI-sectie a11y (CIH-08)** | 4 tests in `playwright/tests/accessibility/accessibility.spec.ts` op de gemockte CI-sectie van `automation.html`: de Nederlandse caption als accessible name van de tabel (`.sr-only`, dus niet `display: none`), de zes kolomkoppen met `scope="col"`, élke rij vult de zes kolommen (de `colspan` van de placeholder-rij telt mee), de run-link met leesbare runnaam plus `target`/`rel`, de elf kaartlabels met een niet-verborgen waarde, de accessible name van de statusbadge en de tabvolgorde langs de run-links in rijvolgorde. Page object: `pages/a11y.page.ts`. Gemeten: 4/4, accessibility 21/21 en de suite 152/152 (28 november 2026). De vier tests draaiden mee in CI-run 76 (152/152). |
+| **CI-sectie a11y (CIH-08)** | 4 tests in `playwright/tests/accessibility/accessibility.spec.ts` op de gemockte CI-sectie van `automation.html`: de Nederlandse caption als accessible name van de tabel (`.sr-only`, dus niet `display: none`), de zes kolomkoppen met `scope="col"`, élke rij vult de zes kolommen (de `colspan` van de placeholder-rij telt mee), de run-link met leesbare runnaam plus `target`/`rel`, de elf kaartlabels met een niet-verborgen waarde, de accessible name van de statusbadge en de tabvolgorde langs de run-links in rijvolgorde. Page object: `pages/a11y.page.ts`. Gemeten: 4/4, accessibility 21/21 en de suite 152/152 (28 november 2026). De vier tests draaiden mee in de CI-runs 76 (152/152) en 77 (157/157). |
 | **Kleine fixes** | `networkidle` verwijderd; runtime-error-helper hernoemd; titel-regex escapet input; honeypot-assert gebruikersgericht. |
 | **Kijkmodus** | `playwright.local.config.ts` kent de env-vlag `PW_VIEW=1`: `video: { mode: 'on' }`, `trace: 'on'`, `screenshot: 'on'`, headed en open HTML-rapport, zodat een geslaagde run na te kijken is. `npm run test:localVideo` (`scripts/view-tests.mjs`) start die modus; `npm run show:report` en `npm run show:trace` openen rapport en trace. De standaardrun blijft `retain-on-failure`. Gemeten: 12/12 en 3/3 groen met 12 resp. 3 video's, traces en screenshots; `npm run check` groen. |
 | **Waarheidsvulling (stap 1)** | Claims op de gemeten stand gezet: `README.md` — laatste CI-run **63/63** (run 71) en de 80-suite heeft nog niet in de CI gedraaid; `PLAYWRIGHT.md` §10 — telling **80** in plaats van 61; `TESTPLAN.md` §6.3 — `DESKTOP_VIEWPORT` is **1920×1080**, extra viewports als **gepland** in RESP-01; §5.5 — BVA is een data-grens van 500 tekens, geen 1000+ en geen specificatiegrens, en de viewport-grenzen zijn gepland; §7 F6 — 500 tekens met de `maxlength`-aantekening; §10 fase 2 — de claim "extra viewports toegevoegd" is teruggedraaid naar RESP-01; §4 — de component-laag noemt menu-visibility en `aria-hidden` in plaats van `class="open"`; `CI-OVERVIEW.md` §12 punt 3 — `e2e/` heeft geen testcase in het plan; `eslint.config.mjs` regels 70–72 — de comment zegt nu `waitUntil: "load"`, niet `networkidle`. |
@@ -112,10 +121,10 @@
 
 | # | Open punt | Bewijs / locatie | Actie |
 | --- | --- | --- | --- |
-| 1 | **F8** — **gesloten** | De submit-guard staat in `src/ts/main.ts`, de `maxlength`-limieten in `contact.html`, en vijf tests F8a…F8e in `contact-functional.spec.ts` (21 contact-tests, lokaal 157/157 op 28 november 2026). Het CI-bewijs van de guard staat open tot de eerste run na de deploy. | — |
+| 1 | **F8** — **gesloten** | De submit-guard staat in `src/ts/main.ts`, de `maxlength`-limieten in `contact.html`, en vijf tests F8a…F8e in `contact-functional.spec.ts` (21 contact-tests, lokaal 157/157 op 28 november 2026). **Het CI-bewijs is binnen: run 77** (157/157, `suiteTests` 157, `flaky` 0, `passRate` 100 op de runner, commit `2bcd50a`). Als D-08 in `DEFECT-LOG.md`. | — |
 | 2 | **SM-03 live fallback** | Lokaal is `404.html` direct getest; unknown-path-fallback is een live/GitHub-Pages-check. | Handmatig afdekken; de charter staat als EX-07 in `EXPLORATORY-LOG.md` §1 en de open sessie als SES-04 in §2. |
 | 3 | **Non-functioneel** | A11Y (21, inclusief CIH-08 op de CI-sectie), RESP-01 (8), SEO-01…04 (32) en LINK-01/02 + IMG-01 (11) zijn gebouwd en lokaal groen. VIS-01 en PERF-01 ontbreken nog; screenreader-gedrag blijft een handmatige check. | VIS-01 en PERF-01: besluit over visual baselines en Lighthouse (stap 8 in §6). |
-| 4 | **CI-history data/keten** | CIH-06 is gebouwd en in runs 72 en 73 via de CI-poort gemeten. CIH-07 is gebouwd: 9 datasuite-tests inclusief schema v2 en `suiteTests`, plus 7 UI-tests met `suiteTests` en `max(total)`-fallback. CIH-08 is gebouwd: 4 a11y-tests op de CI-sectie in `accessibility.spec.ts`. **Gesloten:** de CI-bewijsrun is binnen — run 75 schreef de eerste entry met `suiteTests` (148/148) en run 76 is de eerste run van de 152-suite (152/152, `suiteTests` 152), met de vier CIH-08-tests mee. | — |
+| 4 | **CI-history data/keten** | CIH-06 is gebouwd en in runs 72 en 73 via de CI-poort gemeten. CIH-07 is gebouwd: 9 datasuite-tests inclusief schema v2 en `suiteTests`, plus 7 UI-tests met `suiteTests` en `max(total)`-fallback. CIH-08 is gebouwd: 4 a11y-tests op de CI-sectie in `accessibility.spec.ts`. **Gesloten:** de CI-bewijsrun is binnen — run 75 schreef de eerste entry met `suiteTests` (148/148), run 76 is de eerste run van de 152-suite (152/152, `suiteTests` 152), met de vier CIH-08-tests mee, en run 77 is de eerste run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0). | — |
 | 5 | **Showcase-media op de portfolio** | De kijkmodus is gereed en gemeten; de video's op de site staan gepland in TESTPLAN §10.4, en `docs/automation.html` belooft ze "in een volgende stap". | Uitvoeren zodra de portfolio-inrichting vastligt: keus van de suite-onderdelen, `test.use` met `video: 'on'`, de clip naar een site-asset en de site-copy bijwerken. |
 | 6 | **Dekking van de theorie** | 2 van de 11 productdoelen (G9, G10) hebben geen test; G5, G7 en G8 zijn sinds stap 2 gedekt. De pyramide-basis is sinds de CIH-06/07-bouw gevuld (9 datasuite-tests) en de **pyramide-kern is sinds stap 4 gevuld** (6 E2E-flows, G14); §4.2 noemt de gedeclareerde theorieonderdelen die geen test hebben. | De acties staan in §6, stap 7 en 8. **Stap 5 is uitgevoerd**: de dekking per acceptatiecriterium staat in `TESTPLAN.md` §15.2 (AC-01…AC-06) met zes expliciet niet-gedekte delen, en de handmatige dekking heeft charters in `EXPLORATORY-LOG.md`. |
 
@@ -151,14 +160,14 @@ reconstructie uit het geheugen. De bijbehorende acties staan in §6.
 | --- | --- | --- | --- |
 | `TESTPLAN.md` §11 dekkings-metric: elk productdoel G1–G10 en G13 heeft ≥1 bestaande testcase; geplande cases tellen niet | Volledige doeldekking | G9 (visual) en G10 (performance) hebben geen test: **2 van de 11 productdoelen**. G5, G7 en G8 zijn sinds stap 2 gedekt (responsive 8, SEO 32, content-integrity 11); G13 is gedekt door 7 UI-tests, de datasuite CIH-06/07 (9 tests) en de a11y van de CI-sectie (CIH-08, 4 tests). | De metriek is gehaald behalve voor G9 en G10, die in fase 5 staan. |
 | `TESTPLAN.md` §4 pyramide en `BESTPRACTICES.md` §23: "Gebruik niet alles als E2E; unit/integration/API voor logica" | E2E als kern met een lagere laag eronder | Van de 152 tests zijn 143 browser-tests en 9 datasuite-tests. `scripts/ci-summary.mjs` is sinds de CIH-06-bouw gedekt (formules, `no-report`, dedup op `runId`, `--max`, `CI_SUMMARY_STATUS`, CLI-decoding) in `playwright/tests/unit/ci-summary.spec.ts`; `src/ts/main.ts` wordt alleen via gemockte UI-cijfers gedekt (`PLAN-CI-HISTORY-TESTS.md` §2: laag B "**Ja**", laag C "**Ja** — bewezen in runs 75 en 76 met entries uit de echte producer"). | **Gesteld in stap 4**: de pyramide-basis is gevuld (9 datasuite-tests) én de kernlaag is gevuld (6 E2E-flows in `playwright/tests/e2e/e2e.spec.ts`). De E2E-kern bewijst journey-continuity, niet de detail-asserts — de verhouding is vastgelegd in TESTPLAN §8.6 en risico R16. |
-| `TESTPLAN.md` §4: "E2E/acceptance: volledige gebruikersflows" als kern van de pyramide, en `CI-OVERVIEW.md` §5 (bestandsgids) als gereserveerde map | De E2E-laag als projectkern | **Gebouwd november 2026**: doel G14 in §2, zes cases E2E-01…E2E-06 (flows S1–S6) in §8.6, de rij in §15, exacte testnamen in §15.1, en 6 tests in `playwright/tests/e2e/e2e.spec.ts` met page object `pages/flows.page.ts`. Lokaal 6/6 en 148/148 (27 nov 2026). | **Gesloten.** Het productiebewijs is binnen: run 76 draaide de 152-suite groen in de CI (152/152, `suiteTests` 152), de vier CIH-08-tests mee. |
+| `TESTPLAN.md` §4: "E2E/acceptance: volledige gebruikersflows" als kern van de pyramide, en `CI-OVERVIEW.md` §5 (bestandsgids) als gereserveerde map | De E2E-laag als projectkern | **Gebouwd november 2026**: doel G14 in §2, zes cases E2E-01…E2E-06 (flows S1–S6) in §8.6, de rij in §15, exacte testnamen in §15.1, en 6 tests in `playwright/tests/e2e/e2e.spec.ts` met page object `pages/flows.page.ts`. Lokaal 6/6 en 148/148 (27 nov 2026). | **Gesloten.** Het productiebewijs is binnen: run 76 draaide de 152-suite groen in de CI (152/152, `suiteTests` 152), de vier CIH-08-tests mee, en run 77 draaide de volledige 157-suite (157/157, `suiteTests` 157). |
 | `TESTPLAN.md` §5.4 Compatibility (⭐⭐⭐⭐) en §6.4/§7 cross-browser | Firefox en WebKit als risicogedekte engines | Alleen Chromium; `compatibility/` is leeg (fase 7). | Het testtype met de hoogste prioriteit heeft geen test. |
 | `TESTPLAN.md` §5.4 Security (⭐⭐) | HTTPS, honeypot-check, ongewenste navigatie | Geen security-ID in de matrix en geen security-deliverable in §16. De honeypot-structuur is wél gedekt (F5, A11Y-01). | Type met een prioriteit en zonder testcase. |
 | `TESTPLAN.md` §5.2 en §5.4 Performance (⭐⭐⭐) | Lighthouse ≥ 90/95/90/90, LCP < 2,5 s, CLS < 0,1, TBT < 200 ms | Lighthouse staat niet in `package.json`; PERF-01 is gepland. | De drempels bestaan, de meting bestaat niet. |
 | `TESTPLAN.md` §5.4 Visual | VIS-01, `maxDiffPixelRatio` 0,01 | Geen baseline en geen dependency (fase 5). | Analoog. |
 | `TESTPLAN.md` §5.4 Smoke: "kleine subset bij elke build/deploy" | Smoke draait bij elke build | De push-trigger in `playwright.yml` is uitgeschakeld en er is geen pre-deploy gate. Smoke draait één keer per nacht: 10 van de 139 tests. | De smoke-rol is niet als rol geconfigureerd; G12 is een open beslispunt. |
 | `TESTPLAN.md` §5.3 en §12.4: exploratoire sessies en closure | Handmatige sessies op iOS/Android, lessons learned, open defecten met severity | **Omgezet november 2026:** de charterlijst (EX-01…EX-08) uit §5.3 en §5.4 en het sessieregister (SES-01…SES-04, met SES-04 als open sessie) staan in `EXPLORATORY-LOG.md`; het findingsregister is `DEFECT-LOG.md` en de closure-log is §8 van dit document. | **Gesloten.** De gedeclareerde practice heeft nu een artefact. De prioriteiten uit §5.4 zelf (Compatibility, Performance, Visual) hebben nog steeds geen testcase — dat blijft stap 7 en 8 in §6. |
-| `TESTPLAN.md` §12.1, §12.4 en §14 DoD: defectbeheer | Issue met severity; een defect is geen testcase | **Omgezet november 2026:** de prose-defects (raw `&` in `curriculum.html`, skip-link `tabindex`, de P2-a11y-fixen, de CI-layout-overloop en de F8-golf) staan als D-01…D-08 in `DEFECT-LOG.md`, elk met ernst uit §12.1, status, viewport/browser, testcase-ID en bewijs in de repo, met de trace testcase ↔ defect in §3. | **Gesloten.** 0 open defecten in de gedekte gebieden; het CI-bewijs van D-08 staat open tot de eerste run na de deploy van de 157-suite. |
+| `TESTPLAN.md` §12.1, §12.4 en §14 DoD: defectbeheer | Issue met severity; een defect is geen testcase | **Omgezet november 2026:** de prose-defects (raw `&` in `curriculum.html`, skip-link `tabindex`, de P2-a11y-fixen, de CI-layout-overloop en de F8-golf) staan als D-01…D-08 in `DEFECT-LOG.md`, elk met ernst uit §12.1, status, viewport/browser, testcase-ID en bewijs in de repo, met de trace testcase ↔ defect in §3. | **Gesloten.** 0 open defecten in de gedekte gebieden; het CI-bewijs van D-08 is binnen in run 77 (157/157, `suiteTests` 157 op de runner). |
 | `TESTPLAN.md` §13: reviewer "PR-review op testkwaliteit" | Reviews via PR's op de DoD | Er is geen PR-workflow: pushes gaan direct naar `main`, de history-commit komt van de bot, de CI is nightly + dispatch. | Een rol zonder proces. |
 | `Obselete/REVIEW-TESTPLAN.md` regels 103–105, in `TESTPLAN.md` §3.3 en §15 opgenomen | Dekking per acceptatiecriterium, "not covered" expliciet | **Omgezet november 2026:** `TESTPLAN.md` §15.2 mapt criterium → testcase (AC-01…AC-06) met zes expliciet niet-gedekte delen, en §3.3 verwijst naar §15.2. | **Gesloten.** De dekkingsmetriek staat op criteria én op doelen; G9 en G10 blijven zonder testcase — dat is stap 8 in §6. |
 | `TESTPLAN.md` §7 scenarios S1–S6 en §5.5 "decision table / scenario testing" | Zes gebruikersflows en een condities-acties-tabel op het formulier | **Omgezet november 2026**: de condities × acties-tabel staat als §7.1 (regels R1–R8 met de F-cases), en de zes flows zijn gebouwd als E2E-01…E2E-06 in §8.6 met een traceability-rij in §15. De S1–S6-labels zijn nu testcase-definities, niet narratief. | **Gesloten.** De partitie "honeypot gevuld" (R5, F5) én "leeg bij een geldige submit" (R1, F1) is beide geassert. |
@@ -267,13 +276,16 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
   152-suite — vier poorten, `check:site`, Chromium-install, `Running 152 tests using 1 worker`,
   152 geslaagd en 0 faalden, `suiteTests` 152, `passRate` 100, drie artifacts, bot-commit en
   Pages-deploy. De vier CIH-08-tests en de zes E2E-flows draaiden mee, en het CI-bewijs van
-  CIH-07 (schema v2 in de producer) is damit gesloten. Zie `CI-PLAYWRIGHT-HISTORY.md` §15.4
-  en §15.5.
+  CIH-07 (schema v2 in de producer) is damit gesloten. Run **77** is de eerste CI-run van de
+  157-suite (157/157, `suiteTests` 157, `flaky` 0, commit `2bcd50a`) — de eerste run na de
+  deploy met de submit-guard, en damit het CI-bewijs van D-08. Zie
+  `CI-PLAYWRIGHT-HISTORY.md` §15.4, §15.5 en §15.6.
 - **F8 is gebouwd (28 november 2026)**: de submit-guard in `src/ts/main.ts` en de
   `maxlength`-limieten in `docs/contact.html`, met vijf tests F8a…F8e in de contact-suite
   (21 tests). Regel R8 uit de conditie-actietabel van `TESTPLAN.md` §7.1 is damit gedekt,
   en de BVA van §5.5 boundert op échte specificatiegrenzen uit de HTML. De CI-bewijsrun van
-  de guard staat open tot de eerste run na de deploy van `main`. Plan:
+  de guard is binnen in **run 77** — de eerste run na de deploy van `main` (157/157,
+  `suiteTests` 157, `flaky` 0, commit `2bcd50a`). Plan:
   `PLAN-CONTACT-SUBMIT-GUARD.md`.
 - **Wide-font proxy als diagnosetechniek (november 2026)**: een tijdelijk Node-script
   diende de lokale `docs/`-build en forceerde een brede font
@@ -321,7 +333,7 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
    De datasuite is damit in CI bewezen; de teststap faalde toen op de vier RESP-01-cases. Run 73
    bevestigt dezelfde stand groen: 139/139 en `passRate` 100. CIH-07 (schema v2) is gebouwd en in
    de CI bewezen; CIH-08 (a11y van de CI-sectie) is gebouwd — 4 tests in
-`accessibility.spec.ts` (november 2026), en draaiden mee in run 76.
+`accessibility.spec.ts` (november 2026), en draaiden mee in runs 76 en 77.
 4. **De E2E-laag: flow-tests voor S1–S6** in `playwright/tests/e2e/`, met een doel (G14),
    ID's, een plaats in de §15-traceability en de F-matrix als decision table — **uitgevoerd,
    november 2026**: zes flows E2E-01…E2E-06 in `playwright/tests/e2e/e2e.spec.ts` met page
@@ -333,7 +345,8 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
    check` groen, `--list` 148 tests in 12 files, E2E 6/6 en de suite 148/148 lokaal
    (27 november 2026). Het productiebewijs is binnen: de E2E-laag draaide in run 74 (145/145)
    en de volledige 152-suite in run 76 (152/152, `suiteTests` 152, inclusief de vier
-   CIH-08-tests). De flows raken `functional/` niet: de bestaande functionele specs zijn
+   CIH-08-tests), met de volledige 157-suite in run 77 (157/157, `suiteTests` 157) erbovenop.
+   De flows raken `functional/` niet: de bestaande functionele specs zijn
    onveranderd.
 5. **Testmanagement-artefacten:** defectregister met ID's en testcase-link, register
    voor de handmatige en exploratoire checks uit TESTPLAN §5.3, en dekking per
@@ -356,8 +369,9 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
    en G12) en ries 151 (de reviewrol zonder PR-workflow) blijven open bij stap 7.
 6. **F8 — uitgevoerd (28 november 2026)**: submit-guard in `src/ts/main.ts`,
    `maxlength` in `docs/contact.html`, vijf tests F8a…F8e, contact-suite 21/21 en de
-   suite 157/157 lokaal. Het CI-bewijs van de guard volgt op de eerste run na de deploy.
-   Plan: `PLAN-CONTACT-SUBMIT-GUARD.md`.
+   suite 157/157 lokaal. **Het CI-bewijs van de site-JS is binnen in run 77** — de eerste
+   CI-run na de deploy van `main` (157/157, `suiteTests` 157, `flaky` 0, commit `2bcd50a`).
+   Als D-08 in `DEFECT-LOG.md`. Plan: `PLAN-CONTACT-SUBMIT-GUARD.md`.
 7. **Poort per build** (TESTPLAN fase 7, G12): pre-deploy/PR-gate — de voorwaarde waaronder
    de smoke-rol in TESTPLAN §5.4 staat.
 8. **Expliciete besluiten over de gedeclareerde types:** cross-browser (Firefox/WebKit),
@@ -401,7 +415,7 @@ samenvatting uit het geheugen.
 | Wat §12.4 vraagt | Wat er vastligt | Waar het staat |
 | --- | --- | --- |
 | Het definitieve JSON/HTML-report en de CI-history als bewijs | de records per run met `total`, `passed`, `failed`, `skipped`, `suiteTests` en `passRate` | `docs/data/playwright-history.json` (nieuwste vooraan, `--max`-kap 30), het Playwright JSON-report, en de drie artifacts van de CI-run |
-| De flaky-analyse — tests die alleen via een retry slaagden | 0 flaky in de bewijzen: run 73 (139/139), run 76 (152/152) en de lokale baseline 157/157 met `retries: 0`. De vier RESP-01-cases van run 72 zijn géén flaky: ze kwamen in élke poging met dezelfde maat terug | §1 en §2 van dit document, D-07 in `DEFECT-LOG.md`, SES-03 in `EXPLORATORY-LOG.md` |
+| De flaky-analyse — tests die alleen via een retry slaagden | 0 flaky in de bewijzen: run 73 (139/139), run 76 (152/152), run 77 (157/157, `flaky` 0) en de lokale baseline 157/157 met `retries: 0`. De vier RESP-01-cases van run 72 zijn géén flaky: ze kwamen in élke poging met dezelfde maat terug | §1 en §2 van dit document, D-07 in `DEFECT-LOG.md`, SES-03 in `EXPLORATORY-LOG.md` |
 | De open defecten met severity en workaround | 0 open defecten in de gedekte gebieden; 8 registraties D-01…D-08, alle 8 opgeheven met een testcase die het gedrag ná de fix bewijst | `DEFECT-LOG.md` §2, §3 en §5 |
 | De actuele traceability-tabel, inclusief welke cases **Bestaand** zijn | de doel-tabel met de status per case, de exacte testnamen, en de criteria-tabel met de niet-gedekte delen | `TESTPLAN.md` §15, §15.1 en §15.2 |
 | Lessons learned en de reden van een planwijziging | de vijf lessen hieronder, met de vier documentvindingen als expliciete niet-defecten | de bullets hieronder, `DEFECT-LOG.md` §4 |
@@ -421,10 +435,19 @@ samenvatting uit het geheugen.
 - **Baseline van de 157-suite (28 november 2026)** — lokaal 157/157 met `retries: 0`
   tegen de lokale `docs/` op poort 8080, `npm run check` groen,
   `npm run test:ci-summary` 9/9 en `--list` 157 tests in 12 files. De F8-guard en de
-  `maxlength`-limieten (D-08) zijn lokaal bewezen. **De closure van deze release is niet
-  compleet tot de eerste CI-run na de deploy:** de 157-suite heeft nog geen run op de
-  runner gehad, dus `README.md` en dit document houden de laatste CI-record op run 76
-  (152) tot de history-claim is bijgewerkt door de CI zelf.
+  `maxlength`-limieten (D-08) zijn lokaal bewezen.
+- **Run 77 (28 november 2026, `workflow_dispatch` op commit `2bcd50a`)** — de eerste
+  CI-run van de 157-suite: `conclusion success` op de runner, dus élke stap van de keten
+  concludeerde success (vier poorten, `check:site`, Chromium-install, de teststap, de drie
+  artifacts en de history-stap), `total` 157, `passed` 157, `failed` 0, `flaky` 0,
+  `skipped` 0, `suiteTests` 157, `passRate` 100, jobduur 1 m 16 s; de bot-commit
+  `chore(ci): update Playwright history [skip ci]` bracht de entry naar `main` en de
+  Pages-deploy daarna naar de site. Daarmee is de closure van deze release compleet: het
+  CI-bewijs van de site-JS (D-08) is geleverd, en de README- en statusclaims over de
+  laatste run staan op run 77. Open blijft de 5-opeenvolgende-groene-runs-op-één-commit
+  uit het release-target (runs 73 t/m 77 staan op vijf verschillende commits), het
+  G12-gatebesluit (stap 7), VIS-01 en PERF-01 (stap 8), de open charters uit
+  `EXPLORATORY-LOG.md` §2 en de showcase-media (stap 9).
 
 ### Lessons learned (november 2026)
 
