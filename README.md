@@ -21,7 +21,7 @@ met pass-rate, groene streaks en de status van de laatste runs.
 | Testsuite              | **157 tests** in 12 spec-bestanden (148 browser + 9 datasuite) |
 | Browser                | Chromium (Desktop Chrome)                           |
 | Laatste gelogde CI-run | **157/157 geslaagd** (run 77, 100%, handmatig gestart via `workflow_dispatch` op commit `2bcd50a` — de eerste CI-run van de 157-suite: 148 browser + 9 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **157**, `flaky` 0 en `passRate` 100, jobduur 1 m 16 s). Daarmee is ook het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier binnen. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08) |
-| CI                     | GitHub Actions — dagelijks om 18:17 UTC + handmatig |
+| CI                     | GitHub Actions — dagelijks om 18:17 UTC, handmatig, en een push-gate op de vier poorten (`gate`-job in `playwright.yml`) |
 | Kwaliteitspoorten      | `tsc --noEmit`, ESLint 10, html-validate, `test:ci-summary` (CIH-06) |
 | Stack                  | HTML/CSS, TypeScript, Playwright 1.65, GitHub Pages |
 | Licentie               | MIT                                                 |
@@ -193,6 +193,13 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   `maxlength`-limieten van de velden (F8) zijn op 28 november 2026 gebouwd, lokaal gemeten
   en in run 77 op de runner bewezen — de guard staat in de bron van de site-JS, dus die
   bewijsrun kon pas na de deploy van `main` draaien.
+- **De pre-deploy gate staat op de poorten, niet op de suite.** Sinds 29 november
+  2026 draait een `push`-trigger op `main` met een `paths`-filter de vier
+  kwaliteitspoorten in een eigen `gate`-job; het `test`-job heeft `needs: gate` en
+  een `if` op `github.event_name`, dus de suite blijft op nightly en dispatch —
+  die test de live site, en die staat pas na de Pages-deploy. Anti-recursie: de
+  history-commit eindigt op `[skip ci]` en de history-JSON staat buiten de
+  `paths`-filter. Het CI-bewijs van de gate volgt op de eerste push na de commit.
 - **De producerende kant heeft nu eigen tests.** `scripts/ci-summary.mjs` draait in
   de datasuite CIH-06/07: 9 tests in `playwright/tests/unit/ci-summary.spec.ts`, in de
   Playwright-runner zonder browser, via `npm run test:ci-summary` als CI-poort vóór de
