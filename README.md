@@ -20,7 +20,7 @@ met pass-rate, groene streaks en de status van de laatste runs.
 | ---------------------- | --------------------------------------------------- |
 | Testsuite              | **165 tests** in 13 spec-bestanden (148 browser + 17 datasuite) |
 | Browser                | Chromium (Desktop Chrome)                           |
-| Laatste gelogde CI-run | **157/157 geslaagd** (run 78, 100% — de nightly van 28 november 2026, `event: schedule`, op commit `2df3710`: 148 browser + 9 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **157**, `flaky` 0 en `passRate` 100, jobduur 1 m 12 s). Run 77 was de eerste CI-run van de 157-suite (handmatig via `workflow_dispatch` op commit `2bcd50a`, `suiteTests` 157, jobduur 1 m 16 s) en daarmee het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08). De suite is op 30 november 2026 gegroeid naar **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite) met datasuite CIH-09 op de preflight; het CI-bewijs van die telling staat open tot de eerste run na de commit, want de CI-record is de JSON op `main` en die schrijft de CI zelf |
+| Laatste gelogde CI-run | **157/157 geslaagd** (run 78, 100% — de nightly van 28 november 2026, `event: schedule`, op commit `2df3710`: 148 browser + 9 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **157**, `flaky` 0 en `passRate` 100, jobduur 1 m 12 s). Run 77 was de eerste CI-run van de 157-suite (handmatig via `workflow_dispatch` op commit `2bcd50a`, `suiteTests` 157, jobduur 1 m 16 s) en daarmee het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08). De suite is op 30 november 2026 gegroeid naar **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite) met datasuite CIH-09 op de preflight; het CI-bewijs van die telling staat open tot de eerste suite-run na de commit, want de CI-record is de JSON op `main` en die schrijft de CI zelf. De push-gate op de poorten is wél in de CI bewezen: in runs 79 en 80, de eerste twee pushes naar `main` na de gate-commit van 29 november 2026, draaide het `gate`-job op `success` met alle acht stappen groen en stond het `test`-job op `skipped` — in run 80 met de datasuite-stap CIH-06/07/09 |
 | CI                     | GitHub Actions — dagelijks om 18:17 UTC, handmatig, en een push-gate op de vier poorten (`gate`-job in `playwright.yml`) |
 | Kwaliteitspoorten      | `tsc --noEmit`, ESLint 10, html-validate, `test:ci-summary` (CIH-06/07/09) |
 | Stack                  | HTML/CSS, TypeScript, Playwright 1.65, GitHub Pages |
@@ -202,9 +202,16 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   een `if` op `github.event_name`, dus de suite blijft op nightly en dispatch —
   die test de live site, en die staat pas na de Pages-deploy. Anti-recursie: de
   history-commit eindigt op `[skip ci]` en de history-JSON staat buiten de
-  `paths`-filter. Het CI-bewijs van de gate volgt op de eerste push na de commit: run 78
-  (nightly van 28 november, commit `2df3710`) draaide de workflow van vóór de gate-commit,
-  dus het `gate`-job heeft op `main` nog geen run gedraaid. Bij een rode run wordt de map
+  `paths`-filter. **Het CI-bewijs van de gate is binnen:** in de eerste twee pushes naar
+  `main` na de gate-commit — run 79 op 29 november 2026 om 11:33 UTC (jobduur 40 s,
+  datasuite-stap CIH-06) en run 80 op 29 november om 19:35 UTC (jobduur 1 m 2 s,
+  datasuite-stap CIH-06/07/09) — draaiden checkout, setup-node, `npm ci`, typecheck, lint,
+  html-validate en de datasuite-poort op `success`, en stond het `test`-job op `skipped`
+  zoals de `if` op `github.event_name` voorschrijft. De `paths`-filter werpt af zoals
+  ontworpen: de documentatie-commits tussen de gate-commit en run 79 triggerden geen
+  gate-run. De nightly van 29 november (cron 18:17 UTC) werd niet uitgevoerd — de
+  best-effort-scheduler uit de comment in `playwright.yml`, en `workflow_dispatch` is de
+  opvang. Bij een rode run wordt de map
   `playwright/test-results/` als vierde artifact opgeslagen (30 dagen), dus de trace, de
   screenshots en de video van een mislukking zijn in de CI te debuggen; bij een groene run
   draait die stap niet.

@@ -383,7 +383,9 @@ raakt de gate niet.
 `workflow_dispatch` (`if: github.event_name != 'push'` op het `test`-job), want de
 suite test de live site en die staat pas na de Pages-deploy. Zie `TESTPLAN.md` §10.2
 met het besluit en `TEST-SUITE-STATUS.md` §6 stap 7. Het CI-bewijs van de gate is
-open tot de eerste push na de commit.
+binnen: in runs 79 en 80, de eerste twee pushes naar `main` na de gate-commit, draaide
+het gate-job op success met alle acht stappen en stond het test-job op skipped — precies
+wat de `if` op `github.event_name` voorschrijft.
 
 ## 8. Wat er mis kan gaan, en hoe het afgevangen wordt
 
@@ -392,7 +394,7 @@ open tot de eerste push na de commit.
 | Tests falen | Upload- en history-stappen draaien door dankzij `!cancelled()`, conclusie wordt `failure` |
 | Suite hangt | `globalTimeout: 10 * 60 * 1000` in `playwright.config.ts`: Playwright stopt zelf, zodat het HTML-rapport wél gegenereerd wordt |
 | `report.json` ontbreekt | `ci-summary.mjs` schrijft nullen met `no-report`; de CI faalt er niet door |
-| Runner mist een cron-trigger | `workflow_dispatch` als opvang, want GitHub's scheduler is best-effort |
+| Runner mist een cron-trigger | `workflow_dispatch` als opvang, want GitHub's scheduler is best-effort — gemeten 29 november 2026: de nightly van 18:17 UTC werd niet uitgevoerd, runs 79 en 80 zijn pushes |
 | Twee runs botsen op `main` | `concurrency` plus `git pull --rebase --autostash` |
 | JSON kapot of ongeldige data | `main.ts` normaliseert elke run en valt terug op placeholders, zonder console errors |
 | JSON ontbreekt (404) | Het lege basisbestand staat in de repo; `main.ts` toont placeholders |
@@ -451,7 +453,9 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
 - Alleen CI-runs in de tabel, geen lokale `npm test`-runs.
 - GitHub's scheduler is best-effort. De workflow-comment meldt een meting van 2 runs
   uit 42 verwachte triggers (4 per uur), dus ongeveer 5% verlies. Met én dagelijkse
-  run is een gemiste dag dus goed mogelijk.
+  run is een gemiste dag dus goed mogelijk; de eerste gemiste dag is een feit — de nightly
+  van 29 november 2026 (18:17 UTC) werd niet uitgevoerd, en runs 79 en 80 op die datum zijn
+  pushes.
 - **De live host kan tijdelijk 5xx/timeout geven.** `npm run check:site` controleert
   vooraf alle pagina's; een hostfout stopt de job als infrastructuurprobleem en
   wordt niet als testflake geteld. Run #64 (`testing.html` 503) is zo'n geval.
@@ -530,9 +534,11 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    `npm run test:ci-summary` (de datasuites CIH-06/07/09: 17 tests zonder browser via
    `playwright.unit.config.ts`). Ze staan in een eigen job vóór het `test`-job,
    zonder browserinstall, zodat een rode poort de run direct en goedkoop stop. Zie
-   `TESTPLAN.md` §11 (entry-criteria) en §10.2 (het gate-besluit). Het CI-bewijs van de gate
-   staat open: de nightly in run 78 draaide de workflow van vóór de gate-commit van
-   29 november, dus het `gate`-job heeft op `main` nog geen run gedraaid.
+   `TESTPLAN.md` §11 (entry-criteria) en §10.2 (het gate-besluit). **Het CI-bewijs van de gate is binnen**
+   : de nightly in run 78 draaide de workflow van vóór de gate-commit van 29 november,
+   de eerste twee pushes erna — run 79 (`Kwaliteitspoorten … CIH-06`, `success` in 40 s,
+   test-job overgeslagen) en run 80 (`… CIH-06/07/09`, `success` in 1 m 2 s, test-job
+   overgeslagen) — draaiden het `gate`-job op `main`.
    De browserinstall is teruggebracht naar **Chromium alleen**
    (`--with-deps chromium`), omdat de configs én `chromium`-project definiëren.
 9. **De runner heeft bredere system-fonts dan de lokale machine.** De

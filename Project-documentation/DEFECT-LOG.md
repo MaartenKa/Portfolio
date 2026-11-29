@@ -76,8 +76,10 @@ eerste CI-run na de deploy van de 157-suite met de submit-guard — is binnen in
 met vier `suiteTests`-waarden: 148, 152, 157 en 157.
 De open punten uit `TEST-SUITE-STATUS.md` §6 stap 8 (cross-browser, Lighthouse en
 visual baselines) zijn besluiten, geen defecten. De pre-deploy gate (stap 7) is op
-29 november 2026 gebouwd op de kwaliteitspoorten; het CI-bewijs van die gate is een
-open bewijspunt, geen defect.
+29 november 2026 gebouwd op de kwaliteitspoorten en in de CI bewezen in runs 79 en 80 — de
+eerste twee pushes naar `main` na de gate-commit, met het `gate`-job op `success` en het
+`test`-job op `skipped`. Open bewijspunten blijven het CI-bewijs van de 165-suite en van de
+failure-artefacten; dat zijn geen defecten.
 
 ## 6. Conventies voor nieuwe records
 
