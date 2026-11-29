@@ -260,7 +260,7 @@ concurrency:
 De relevante CI-stappen:
 
 - **Vier poorten en de browserinstall vóór de suite** — `npm run typecheck`, `npm run lint`,
-  `npm run test:ci-summary` (CIH-06/07: de datasuite van 9 tests in
+  `npm run test:ci-summary` (CIH-06/07/09: de datasuite van 17 tests in
   het browserloze `unit`-project, via `playwright.unit.config.ts`), dan de preflight
   hieronder, dan `npx playwright install --with-deps chromium`: alleen Chromium, want de
   configs kennen één `chromium`-project. De datasuite draait dus vóór de browserinstall,
@@ -506,7 +506,7 @@ Exacte commando's:
 
 ```bash
 npm run test:local   # = playwright test -c playwright.local.config.ts (webServer start automatisch)
-npm run test:ci-summary  # = playwright test -c playwright.unit.config.ts (datasuite CIH-06/07, zonder webServer en browser)
+npm run test:ci-summary  # = playwright test -c playwright.unit.config.ts (datasuites CIH-06/07/09, zonder webServer en browser)
 node scripts/ci-summary.mjs --report=playwright/test-results/report.json --history=playwright/test-results/local-history.json --max=30
 ```
 
@@ -622,7 +622,9 @@ echte CI-cijfers tonen.
   kunnen tot tien minuten oud zijn. `cache: "no-store"` omzeilt de browsercache,
   niet de Pages-cache. Een harde reload na een deploy is verwacht gedrag.
 - **De producerende kant heeft eigen tests.** `scripts/ci-summary.mjs` draait sinds
-  november 2026 in de datasuite CIH-06/07: 9 tests in `playwright/tests/unit/ci-summary.spec.ts`
+  november 2026 in de datasuite CIH-06/07 en CIH-09 (30 november 2026): 9 tests in
+  `playwright/tests/unit/ci-summary.spec.ts` en 8 tests in
+  `playwright/tests/unit/site-check.spec.ts`
   inclusief schema v2 en `suiteTests` (formules, `passRate`-afronding, `total = 0`, `no-report`,
   `CI_SUMMARY_STATUS`, dedup op `runId`, `--max`-kappen en de CLI-args), in het browserloze
   `unit`-project met de poort `npm run test:ci-summary` vóór de browserinstall. De weergavelaag is
@@ -831,12 +833,13 @@ geautomatiseerde test, en §15 is daarvan het handmatige bewijs.
 De indeling per laag, de testcase-IDs (CIH-01…CIH-08), de koppeling
 aan `TESTPLAN.md` en de roadmap staan in `PLAN-CI-HISTORY-TESTS.md`.
 
-De uitvoeringsvorm van CIH-06/07 is november 2026 **gebouwd**: de Playwright-runner in het
-**niet-browser project** `unit` (`playwright/tests/unit/ci-summary.spec.ts`, 9 tests,
-geen `devices`-use, geen `page`-fixture), met `npm run test:ci-summary` als CI-poort
+De uitvoeringsvorm van CIH-06/07/09 is november 2026 **gebouwd**: de Playwright-runner in het
+**niet-browser project** `unit` (`playwright/tests/unit/ci-summary.spec.ts` en
+`playwright/tests/unit/site-check.spec.ts` (9 + 8 tests), geen `devices`-use, geen
+`page`-fixture, met `npm run test:ci-summary` als CI-poort
 vóór de browserinstall en de gate-config `playwright.unit.config.ts` (eigen `outputDir`,
-`list`-reporter, `retries: 0`). De suite telt 157 tests in 12 spec-bestanden (148 browser
-+ 9 datasuite, inclusief de zes E2E-flows, de vier CIH-08-tests en de vijf F8-tests);
+`list`-reporter, `retries: 0`). De suite telt 165 tests in 13 spec-bestanden (148 browser
++ 17 datasuite, inclusief de zes E2E-flows, de vier CIH-08-tests en de vijf F8-tests);
 project en
 poort staan in `playwright.config.ts`, `playwright.local.config.ts` en `package.json`.
 Run 72 heeft de poort in de CI gezet, met de datasuite vóór de browserinstall en een

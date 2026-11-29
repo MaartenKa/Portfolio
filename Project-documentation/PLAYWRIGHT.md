@@ -92,6 +92,7 @@ network mocking, CI-ready configuratie).
 │       ├── responsive/responsive.spec.ts # RESP-01 (8 tests op 7 viewports)
 │       ├── e2e/e2e.spec.ts   # E2E-01…E2E-06: de zes gebruikersflows S1–S6
 │       ├── unit/ci-summary.spec.ts # CIH-06/07: 9 datasuite-tests op ci-summary.mjs (browserloos)
+│       ├── unit/site-check.spec.ts # CIH-09: 8 datasuite-tests op de preflight (browserloos)
 │       ├── compatibility/     # leeg — TESTPLAN fase 7 (Firefox/WebKit)
 │       └── regression/        # leeg — integriteitssuite voor later
 │   └── playwright-report/    # HTML rapport (ge-genereerd, in .gitignore)
@@ -336,18 +337,23 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
    `overflow-wrap: break-word` op `body`; de hertest is lokaal met een wide-font proxy op
    de lokale `docs/`-build (10 pagina's × 7 viewports, `scrollWidth == innerWidth`).
    Run 73 bevestigt dat in de CI: 139/139, inclusief de vier smalle viewports.
-7. **Node-laag (CIH-06/07)** — `tests/unit/ci-summary.spec.ts` (9 tests, CIH-06a…h + CIH-07) op
+7. **Node-laag (CIH-06/07/09)** — `tests/unit/ci-summary.spec.ts` (9 tests, CIH-06a…h + CIH-07) en `tests/unit/site-check.spec.ts` (8 tests, CIH-09a…h) op
    `scripts/ci-summary.mjs`: vaste rapportstatistiek → de vertaling → asserts op de
    history-entry (formules uit `stats`, `passRate`-afronding op één decimaal, `total = 0`
    en getalnormalisatie, `no-report`, `CI_SUMMARY_STATUS`-normalisatie, dedup op `runId`,
    `--max`-kappen, de decoding van de CLI-args met de run-URL uit de CI-omgeving, schema v2
    en `suiteTests`). De runner draait zonder browser (geen `devices`-use, geen `page`-fixture), en
    `npm run test:ci-summary` is de vierde CI-poort vóór de browserinstall. Elke test
-   schrijft in een eigen temp-map.
+   schrijft in een eigen temp-map. CIH-09 test de preflight
+   `scripts/site-check.mjs`: de localhost-stub in dezelfde test geeft de statussen, en het
+   getelde aantal requests per
+   pad is het bewijs van de retry-reeks (drie pogingen op een 5xx, geen retry op een 404),
+   van de paginediscovery uit `docs/` (alleen `.html`, gesorteerd) en van de
+   base-URL-normalisatie op de afsluitende slash.
    **Gebouwd november 2026, in de CI bewezen in runs 76, 77 en 78 — run 77 is de eerste
    CI-run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0) en de nightly in run 78
-   bevestigde die stand (157/157, `suiteTests` 157):** de suite telt 157 tests in 12
-   spec-bestanden (148 browser + 9 datasuite). Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
+   bevestigde die stand (157/157, `suiteTests` 157):** de suite telt 165 tests in 13
+   spec-bestanden (148 browser + 17 datasuite). Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
 8. **E2E-gebruikersflows** — `tests/e2e/e2e.spec.ts` (6 tests, E2E-01…E2E-06 =
    scenarios S1–S6, TESTPLAN §8.6): de navigatietour langs de zeven nav-links, de
    contactjourney (lege validatie → invullen → submit → `bedankt.html` → back), het
@@ -358,8 +364,8 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
    de functionele suites. Page object: `pages/flows.page.ts`.
    **Gebouwd november 2026, in de CI bewezen in runs 76, 77 en 78 — run 77 is de eerste
    CI-run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0) en de nightly in run 78
-   bevestigde die stand:** de suite telt 157 tests in 12
-   spec-bestanden (148 browser + 9 datasuite); de vier CIH-08-tests van de CI-sectie draaiden
+   bevestigde die stand:** de suite telt 165 tests in 13
+   spec-bestanden (148 browser + 17 datasuite); de vier CIH-08-tests van de CI-sectie draaiden
    in al drie runs mee. Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
 
 ### Config (playwright.config.ts)
@@ -401,7 +407,7 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
 | `npm run validate:html`   | `html-validate "docs/*.html"` (testcase HTML-01)          |
 | `npm run check`           | typecheck + lint + html-validate, in één keer             |
 | `npm run check:site`      | live pagina's vóór de suite op HTTP 200 controleren       |
-| `npm run test:ci-summary` | **CIH-06/07** — de datasuite op `scripts/ci-summary.mjs` zonder browser, inclusief schema v2 en `suiteTests`, via `playwright.unit.config.ts` |
+| `npm run test:ci-summary` | **CIH-06/07/09** — de datasuite op `scripts/ci-summary.mjs` en de preflight `scripts/site-check.mjs`, zonder browser, via `playwright.unit.config.ts` (17 tests) |
 | `npm test`                | `playwright test` (alle tests, live site)                 |
 | `npm run test:local`      | zelfde suite tegen `docs/` via `playwright.local.config.ts` |
 | `npm run test:localVideo`  | kijkmodus: video/trace/screenshot van élke run (`PW_VIEW=1`) |
@@ -640,7 +646,7 @@ dezelfde wijziging** als de oorzaak, niet later.
 
 | README-claim | Bron van waarheid | Bijwerken wanneer |
 | --- | --- | --- |
-| Aantal tests per suite + totaal (157) | `npx playwright test --list` | test toegevoegd/verwijderd/hernoemd |
+| Aantal tests per suite + totaal (165) | `npx playwright test --list` | test toegevoegd/verwijderd/hernoemd |
 | Playwright-versie (1.65) | `package.json` → `devDependencies` | versie-upgrade |
 | ESLint-versie (10) | `package.json` → `devDependencies.eslint` | versie-upgrade |
 | Node-grens (`>=24.8 <25`) | `package.json` → `engines.node` | Node-upgrade |

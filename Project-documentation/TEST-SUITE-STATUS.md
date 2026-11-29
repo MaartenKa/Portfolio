@@ -8,21 +8,21 @@
 
 ## 1. Baseline
 
-- **157 tests in 12 spec-bestanden.**
+- **165 tests in 13 spec-bestanden.**
 - Smoke: 10, homepage: 12, contact: 21, mobiel menu: 17, CI-history: 7, footer: 3,
   accessibility: 21, content-integrity: 11, SEO: 32, responsive: 8, E2E-flows: 6,
-  CIH-06/07 datasuite: 9.
+  datasuite: 17 (CIH-06/07 op `ci-summary.mjs`: 9, CIH-09 op de preflight `site-check.mjs`: 8).
 - `npm run check` → groen (gemeten 28 november 2026 na de F8-bouw, en op 29 november 2026
   opnieuw gemeten na de waarheidsvulling van deze stap: typecheck, lint met
   `--max-warnings=0` en html-validate op alle 10 pagina's).
-- `npm run test:ci-summary` → **9/9 geslaagd** (de datasuite van CIH-06/07, zonder browser;
-  opnieuw gemeten op 29 november 2026).
-- `npm run test:local` → **157/157 tests geslaagd** (28 november 2026, en opnieuw gemeten
-  op 29 november 2026: afsluitregel `157 passed`, 1 worker, `retries: 0`, tegen de lokale
-  `docs/` op poort 8080, in 1,3 m). De contact-suite draaide 21/21 groen, inclusief de vijf
-  F8-tests.
-- `npx playwright test --list` → 157 tests in 12 files (nieuw gemeten op 29 november 2026,
-  na de waarheidsvulling van deze stap; de datasuite telt 9 tests in 1 file).
+- `npm run test:ci-summary` → **17/17 geslaagd** (de datasuite van CIH-06/07 op
+  `scripts/ci-summary.mjs` en CIH-09 op `scripts/site-check.mjs`, zonder browser; gemeten
+  30 november 2026, in 9,5 s).
+- `npm run test:local` → **165/165 tests geslaagd** (gemeten 30 november 2026: afsluitregel
+  `165 passed`, 1 worker, `retries: 0`, tegen de lokale `docs/` op poort 8080, in 1,4 m). De
+  contact-suite draaide 21/21 groen, inclusief de vijf F8-tests.
+- `npx playwright test --list` → **165 tests in 13 files** (gemeten 30 november 2026; de
+  datasuite telt 17 tests in 2 files).
 - **Testmanagement-artefacten (november 2026, stap 5 uit §6):** het defectregister
   met defect-ID's, ernst uit `TESTPLAN.md` §12.1 en testcase-link staat in
   `Project-documentation/DEFECT-LOG.md` (8 registraties D-01…D-08, 0 open defecten
@@ -44,6 +44,23 @@
   zijn workflow-config plus documentatie: geen test en geen site-wijziging, de
   telling blijft **157 tests in 12 files**. **Het CI-bewijs van de gate staat open
   tot de eerste push na de commit.**
+- **Stap 10 (30 november 2026):** twee punten uit de backlog zijn omgezet naar code.
+  De datasuite **CIH-09** op de preflight `scripts/site-check.mjs`: 8 tests in
+  `playwright/tests/unit/site-check.spec.ts`, browserloos, in dezelfde poort
+  `npm run test:ci-summary` — HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder
+  retry, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de
+  afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege
+  `docs`-map en een afgesloten verbinding. De runner is asynchroon (`spawn`): de localhost-stub
+  leeft in dezelfde test, dus `spawnSync` zou de event-loop blokkeren en élke request op de
+  timeout van 15 s laten uitlopen. Tweede punt: de upload-stap voor
+  **failure-artefacten** in het `test`-job van `playwright.yml` (`if: failure()`,
+  `path: playwright/test-results/`, 30 dagen), zoals `TESTPLAN.md` §10.3 punt 4 vroeg; bij een
+  groene run draait die stap niet. Dit is workflow-config plus één spec-bestand: geen
+  site-wijziging. De telling gaat van **157 tests in 12 files** naar **165 tests in 13 files**
+  (148 browser + 17 datasuite), gemeten met `--list`; `npm run check` groen,
+  `npm run test:ci-summary` 17/17 en `npm run test:local` 165/165. **Het CI-bewijs van de
+  165-suite, van de gate en van de failure-artefacten staat open tot de eerste CI-run na de
+  commit** — de push op een workflow-bestand valt binnen de `paths`-filter van de gate.
 - Sequencering: lokaal **157/157** (gemeten 28 november, na de F8-bouw). De 139-suite
   draaide voor het
   eerst in de CI in run **72**:
@@ -138,6 +155,8 @@
 | **CI-bewijs van de 152-suite en schema v2 (runs 75 en 76)** | Run 75 (`workflow_dispatch` op commit `90f35e4`) is de eerste history-entry met `suiteTests`: 148/148 met `suiteTests` 148, getekend door de producer op de runner — de stand vóór CIH-08 (139 browser + 9 datasuite). Run 76 (`workflow_dispatch` op commit `8425631`) is de eerste CI-run van de 152-suite: vier poorten en `check:site` success, Chromium-install, `Running 152 tests using 1 worker`, 152 geslaagd, 0 faalden, `suiteTests` 152, `passRate` 100, jobduur 2 m 31 s, drie artifacts, bot-commit en Pages-deploy. Laag C (de keten) is damit bewezen voor schema v2 en voor de vier CIH-08-tests; de kaart "Suite omvang" op `automation.html` leest de producer-waarde. |
 | **F8 — submit-guard en BVA-limieten van het contactformulier (28 november 2026)** | `docs/contact.html` kreeg `id="contact-form"` en `maxlength` (60 op naam, 100 op onderwerp, 500 op bericht); `src/ts/main.ts` kreeg de submit-guard — de eerste geldige submit markeert het formulier via `dataset.submitted` en deaktiveert de knop, en de tweede submit wordt met `preventDefault()` geblokkeerd, damit maximaal één POST naar Formward gaat (TESTPLAN §7 F8 en §7.1 regel R8). Vijf tests in `contact-functional.spec.ts`: F8c het `maxlength`-contract, F8d de veldwaarden tot op de limiet met de lengtes in de POST-payload, F8e één teken boven de limiet met afkapping, F8a geen guard bij een ongeldige submit (native validatie blijft de poort vóór de guard), F8b de dubbele submit-actie met één POST en idempotent redirect. Methodiek: `fill()` omzeilt `maxlength`, dus de afkapping is via typen gemeten; Playwright's `click()` wacht de submit-navigatie af, dus de dubbele submit is in één synchronisch page-script uitgevoerd. Negatieve controle: met de guard offline in het gebouwde JS faalt F8b op "De submit-guard heeft het formulier niet gemarkeerd", dus de test meet de guard en niet het toeval. Gemeten: `npm run check` groen, `npm run test:ci-summary` 9/9, contact-suite 21/21, suite 157/157 lokaal, `--list` 157 in 12 files. Plan: `PLAN-CONTACT-SUBMIT-GUARD.md`. |
 | **Testmanagement-artefacten (stap 5, november 2026)** | `Project-documentation/DEFECT-LOG.md`: 8 defectregistraties D-01…D-08, elk met de ernst uit `TESTPLAN.md` §12.1, de status, gevonden-in, verwacht vs. werkelijk, viewport/browser, testcase-ID en het bewijs in de repo; de trace testcase ↔ defect staat in §3, de vier documentvindingen die expliciet géén defect zijn in §4, en de stand van de open defecten in §5. `Project-documentation/EXPLORATORY-LOG.md`: 8 charters EX-01…EX-08 uit `TESTPLAN.md` §5.3 en §5.4 met de automatische dekking ernaast, het sessieregister met SES-01…SES-03 en de follow-up naar een defect-ID of een testcase, plus de conventies. De dekking per acceptatiecriterium AC-01…AC-06 staat in `TESTPLAN.md` §15.2, de verwijzingen in §3.3, §5.3, §12.1, §12.4 en §16, en de closure-log in §8 van dit document. Documentatie-only: geen test, geen config, geen site-wijziging; telling blijft 157 tests in 12 files. |
+| **CIH-09 datasuite op de preflight** | `playwright/tests/unit/site-check.spec.ts` met 8 tests in het browserloze `unit`-project, in dezelfde poort `npm run test:ci-summary`: HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3 en de `sleep` tussen pogingen, een 404 dat niet geretryd wordt, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. De localhost-stub in dezelfde test is de bron van de statussen; het getelde aantal requests per pad is het bewijs van het retry-gedrag, en de werkmap met eigen `docs/` houdt de echte site en de history-JSON onaangeraakt. Gemeten: 8/8, datasuite 17/17, suite 165/165 (30 november 2026). |
+| **Failure-artefacten in CI** | Nieuwe upload-stap in het `test`-job van `playwright.yml`: `if: failure()` met `hashFiles('playwright/test-results/**') != ''`, artifact `playwright-failure-artifacts` uit `playwright/test-results/`, 30 dagen. De trace, de screenshots en de video van een mislukking zijn daarmee in de CI te debuggen (`TESTPLAN.md` §10.3 punt 4). Bij een groene run draait de stap niet, want er staat dan alleen het JSON-rapport in die map — dat wordt apart geüpload. De anti-leegartifact is de `hashFiles`-check. |
 
 ## 3. Wat nog open is
 
@@ -146,10 +165,11 @@
 | 1 | **F8** — **gesloten** | De submit-guard staat in `src/ts/main.ts`, de `maxlength`-limieten in `contact.html`, en vijf tests F8a…F8e in `contact-functional.spec.ts` (21 contact-tests, lokaal 157/157 op 28 november 2026). **Het CI-bewijs is binnen: run 77** (157/157, `suiteTests` 157, `flaky` 0, `passRate` 100 op de runner, commit `2bcd50a`). Als D-08 in `DEFECT-LOG.md`. | — |
 | 2 | **SM-03 live fallback** | Lokaal is `404.html` direct getest; unknown-path-fallback is een live/GitHub-Pages-check. | Handmatig afdekken; de charter staat als EX-07 in `EXPLORATORY-LOG.md` §1 en de sessie als SES-04 in §2 (gepland, 30 min, protocol in §2.1). |
 | 3 | **Non-functioneel** | A11Y (21, inclusief CIH-08 op de CI-sectie), RESP-01 (8), SEO-01…04 (32) en LINK-01/02 + IMG-01 (11) zijn gebouwd en lokaal groen. VIS-01 en PERF-01 ontbreken nog; screenreader-gedrag blijft een handmatige check. | VIS-01 en PERF-01: besluit over visual baselines en Lighthouse (stap 8 in §6). De handmatige dekking staat als SES-06 (screenreader), SES-08 (visual) en SES-09 (Lighthouse) in `EXPLORATORY-LOG.md` §2. |
-| 4 | **CI-history data/keten** | CIH-06 is gebouwd en in runs 72 en 73 via de CI-poort gemeten. CIH-07 is gebouwd: 9 datasuite-tests inclusief schema v2 en `suiteTests`, plus 7 UI-tests met `suiteTests` en `max(total)`-fallback. CIH-08 is gebouwd: 4 a11y-tests op de CI-sectie in `accessibility.spec.ts`. **Gesloten:** de CI-bewijsrun is binnen — run 75 schreef de eerste entry met `suiteTests` (148/148), run 76 is de eerste run van de 152-suite (152/152, `suiteTests` 152), met de vier CIH-08-tests mee, en run 77 is de eerste run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0), met run 78 (nightly, 157/157, `suiteTests` 157) als nieuwste record erbovenop. | — |
+| 4 | **CI-history data/keten** | CIH-06 is gebouwd en in runs 72 en 73 via de CI-poort gemeten. CIH-07 is gebouwd: 9 datasuite-tests inclusief schema v2 en `suiteTests`, plus 7 UI-tests met `suiteTests` en `max(total)`-fallback. CIH-08 is gebouwd: 4 a11y-tests op de CI-sectie in `accessibility.spec.ts`. CIH-09 is gebouwd (30 november 2026): 8 datasuite-tests op de preflight `scripts/site-check.mjs` in `playwright/tests/unit/site-check.spec.ts`, in dezelfde poort — de telling is **165 tests in 13 files** en het CI-bewijs van die telling staat open. **Gesloten:** de CI-bewijsrun is binnen — run 75 schreef de eerste entry met `suiteTests` (148/148), run 76 is de eerste run van de 152-suite (152/152, `suiteTests` 152), met de vier CIH-08-tests mee, en run 77 is de eerste run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0), met run 78 (nightly, 157/157, `suiteTests` 157) als nieuwste record erbovenop. | — |
 | 5 | **Showcase-media op de portfolio** | De kijkmodus is gereed en gemeten; de video's op de site staan gepland in TESTPLAN §10.4, en `docs/automation.html` belooft ze "in een volgende stap". | Uitvoeren zodra de portfolio-inrichting vastligt: keus van de suite-onderdelen, `test.use` met `video: 'on'`, de clip naar een site-asset en de site-copy bijwerken. |
 | 6 | **Dekking van de theorie** | 2 van de 11 productdoelen (G9, G10) hebben geen test; G5, G7 en G8 zijn sinds stap 2 gedekt. De pyramide-basis is sinds de CIH-06/07-bouw gevuld (9 datasuite-tests) en de **pyramide-kern is sinds stap 4 gevuld** (6 E2E-flows, G14); §4.2 noemt de gedeclareerde theorieonderdelen die geen test hebben. | De acties staan in §6, stap 8; stap 7 (de gate) is op 29 november 2026 gebouwd. **Stap 5 is uitgevoerd**: de dekking per acceptatiecriterium staat in `TESTPLAN.md` §15.2 (AC-01…AC-06) met zes expliciet niet-gedekte delen, en de handmatige dekking heeft charters en zes geplande sessies in `EXPLORATORY-LOG.md`. |
 | 7 | **Pre-deploy gate (G12)** — **gebouwd** | `.github/workflows/playwright.yml`: `push` op `main` met een `paths`-filter, een `gate`-job op de vier poorten (`timeout-minutes: 10`), het `test`-job met `needs: gate` en `if: github.event_name != 'push'`. Besluit in `TESTPLAN.md` §10.2, rol en anti-recursie in `CI-OVERVIEW.md` §3 en §7. | **Het CI-bewijs staat open:** de eerste push naar `main` na de commit moet de gate-run opleveren. `npm run check` bewijst de poorten lokaal, niet de trigger. De nightly in run 78 (commit `2df3710`) draaide de workflow van vóór de gate-commit, dus het `gate`-job heeft op `main` nog geen run gedraaid. |
+| 8 | **Failure-artefacten in CI** — **gesloten (30 november 2026)** | De upload-stap in het `test`-job draait `if: failure() && hashFiles('playwright/test-results/**') != ''` op `playwright/test-results/` (30 dagen), dus trace, screenshots en video van een mislukking staan in de artifacts (`TESTPLAN.md` §10.3 punt 4). | Het bewijs is de eerste rode CI-run na de commit; bij een groene run draait de stap niet. De commit raakt de workflow, dus deze push triggert óók de gate. |
 
 ## 4. Theorie–praktijkaudit (november 2026)
 
@@ -191,7 +211,7 @@ reconstructie uit het geheugen. De bijbehorende acties staan in §6.
 | `TESTPLAN.md` §5.4 Smoke: "kleine subset bij elke build/deploy" | Smoke draait bij elke build | Op 29 november 2026 staat de `push`-trigger aan met een `paths`-filter en een `gate`-job op de vier poorten; de suite en dus de smoke-set blijven op nightly + dispatch, want de suite test de live site. Smoke draait één keer per nacht: 10 van de 157 tests. | **Besluit gesloten, dekking gedeeld** (`TESTPLAN.md` §10.2): de gate draait de poorten op élke push, de smoke-set draait niet op de push. De smoke-rol is niet als rol geconfigureerd, en het CI-bewijs van de gate staat open. |
 | `TESTPLAN.md` §5.3 en §12.4: exploratoire sessies en closure | Handmatige sessies op iOS/Android, lessons learned, open defecten met severity | **Omgezet november 2026:** de charterlijst (EX-01…EX-08) uit §5.3 en §5.4 en het sessieregister (SES-01…SES-03 geregistreerd, SES-04…SES-09 gepland met charter, device, time-box en protocol in §2.1) staan in `EXPLORATORY-LOG.md`; het findingsregister is `DEFECT-LOG.md` en de closure-log is §8 van dit document. | **Gesloten.** De gedeclareerde practice heeft nu een artefact en een sessieplan. De prioriteiten uit §5.4 zelf (Compatibility, Performance, Visual) hebben nog steeds geen testcase — dat blijft stap 8 in §6. |
 | `TESTPLAN.md` §12.1, §12.4 en §14 DoD: defectbeheer | Issue met severity; een defect is geen testcase | **Omgezet november 2026:** de prose-defects (raw `&` in `curriculum.html`, skip-link `tabindex`, de P2-a11y-fixen, de CI-layout-overloop en de F8-golf) staan als D-01…D-08 in `DEFECT-LOG.md`, elk met ernst uit §12.1, status, viewport/browser, testcase-ID en bewijs in de repo, met de trace testcase ↔ defect in §3. | **Gesloten.** 0 open defecten in de gedekte gebieden; het CI-bewijs van D-08 is binnen in run 77 (157/157, `suiteTests` 157 op de runner). |
-| `TESTPLAN.md` §13: reviewer "PR-review op testkwaliteit" | Reviews via PR's op de DoD | Er is geen PR-workflow: pushes gaan direct naar `main`, de history-commit komt van de bot, de CI is nightly + dispatch. | Een rol zonder proces. |
+| `TESTPLAN.md` §13: reviewer "PR-review op testkwaliteit" | Reviews via PR's op de DoD | Er is geen PR-workflow: pushes gaan direct naar `main`, de history-commit komt van de bot, de CI is nightly + dispatch. | Een rol zonder proces. **Besluit 30 november 2026:** de review op de DoD uit `TESTPLAN.md` §14 is een handmatige checklist van de QA-eigenaar bij élke commit, met de poorten als meetbaar deel; een PR-workflow voor een repo met één schrijver is een proces zonder reviews (`TESTPLAN.md` §13). De rol blijft een rol, de practice is nu handwerk met een artefact. |
 | `Obselete/REVIEW-TESTPLAN.md` regels 103–105, in `TESTPLAN.md` §3.3 en §15 opgenomen | Dekking per acceptatiecriterium, "not covered" expliciet | **Omgezet november 2026:** `TESTPLAN.md` §15.2 mapt criterium → testcase (AC-01…AC-06) met zes expliciet niet-gedekte delen, en §3.3 verwijst naar §15.2. | **Gesloten.** De dekkingsmetriek staat op criteria én op doelen; G9 en G10 blijven zonder testcase — dat is stap 8 in §6. |
 | `TESTPLAN.md` §7 scenarios S1–S6 en §5.5 "decision table / scenario testing" | Zes gebruikersflows en een condities-acties-tabel op het formulier | **Omgezet november 2026**: de condities × acties-tabel staat als §7.1 (regels R1–R8 met de F-cases), en de zes flows zijn gebouwd als E2E-01…E2E-06 in §8.6 met een traceability-rij in §15. De S1–S6-labels zijn nu testcase-definities, niet narratief. | **Gesloten.** De partitie "honeypot gevuld" (R5, F5) én "leeg bij een geldige submit" (R1, F1) is beide geassert. |
 | `TESTPLAN.md` §5.5 equivalence partitioning | Partities op het formulier | "Honeypot gevuld" is geassert in F5; "leeg bij een geldige submit" is niet geassert (F1 assert één request). | De partitiepair is half gedekt. |
@@ -247,6 +267,20 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
 - NAV-01 desktopdekking van alle 7 nav-links.
 - NAV-03 alle drie card-links.
 - Live-host-503 als testflake (run #64; nu preflight + host-retry).
+- **CIH-09 datasuite op de preflight (stap 10, 30 november 2026):** 8 tests in
+  `playwright/tests/unit/site-check.spec.ts` op `scripts/site-check.mjs` — HTTP 200, de
+  5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder retry, een 503 die op de tweede poging 200
+  geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/`
+  (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. De
+  preflight was daarvóór een script zonder eigen bewijs; de pyramide-basis dekt nu élke
+  Node-script van de CI-keten (producer én preflight, 17 datasuite-tests).
+- **Failure-artefacten in CI (stap 10, 30 november 2026):** de upload-stap in het `test`-job
+  met `if: failure()` op `playwright/test-results/` (30 dagen) — trace, screenshots en video
+  van een mislukking staan in de artifacts (`TESTPLAN.md` §10.3 punt 4).
+- **Besluiten van 30 november 2026:** de stabiliteitscriterium in `TESTPLAN.md` §11 is
+  herformuleerd op "5 opeenvolgende groene runs met dezelfde suite-opbouw", omdat de
+  history-commit na élke run HEAD verplaatst; de reviewrol uit §13 is vastgelegd als een
+  handmatige DoD-checklist van de QA-eigenaar, zonder PR-workflow.
 - **CIH-08**: a11y van de CI-sectie — Nederlandse caption als accessible name, zes kolomkoppen
   met `scope`, rijstructuur tegen de zes kolommen, run-link met `target`/`rel`, elf
   kaartlabels, badge-name en tabvolgorde langs de run-links (4 tests in
@@ -394,7 +428,8 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
    **157 tests in 12 files** (gemeten na deze stap op 28 november 2026). De
    audit-ries 149, 150 en 152 van §4.2 zijn damit gesloten; ries 148 (de smoke-rol
    en G12) is op 29 november 2026 gedeeld gesloten met het gate-besluit in stap 7,
-   en ries 151 (de reviewrol zonder PR-workflow) blijft open.
+   en ries 151 (de reviewrol zonder PR-workflow) is op 30 november 2026 gesloten met het
+    besluit over de handmatige DoD-checklist in stap 10.
 6. **F8 — uitgevoerd (28 november 2026)**: submit-guard in `src/ts/main.ts`,
    `maxlength` in `docs/contact.html`, vijf tests F8a…F8e, contact-suite 21/21 en de
    suite 157/157 lokaal. **Het CI-bewijs van de site-JS is binnen in run 77** — de eerste
@@ -409,7 +444,9 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
    in run 78 (commit `2df3710`) draaide de workflow van vóór de gate, dus het `gate`-job
    heeft op `main` nog geen run gedraaid. De `paths`-filter sluit de documentatie uit, dus
    een docs-only commit triggers de gate niet — het bewijs valt af van de eerstvolgende
-   code-wijziging die een gefilterde bron raakt.
+   code-wijziging die een gefilterde bron raakt. De upload-stap voor de failure-artefacten
+   (30 november 2026, stap 10) raakt `.github/workflows/playwright.yml`, dat wél in de filter
+    staat, dus die commit is de eerste geschikte trigger van de gate-run.
    De smoke-rol uit §5.4 blijft daardoor gedeeld: de gate dekt de poorten, niet de
    suite; de PR-reviewrol uit §13 heeft nog geen PR-workflow.
 8. **Expliciete besluiten over de gedeclareerde types:** cross-browser (Firefox/WebKit),
@@ -417,6 +454,16 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
    naar wat de repo dekt.
 9. **Showcase-media op de portfolio** (TESTPLAN §10.4) — uitgesteld tot de
    portfolio-inrichting vastligt.
+10. **CIH-09 en de failure-artefacten — gebouwd (30 november 2026):** de datasuite op de
+   preflight (`playwright/tests/unit/site-check.spec.ts`, 8 tests in de poort
+   `npm run test:ci-summary`) en de upload-stap voor de foutartefacten in het `test`-job
+   (`if: failure()`, `playwright/test-results/`, 30 dagen). De telling is **165 tests in 13
+   files** (148 browser + 17 datasuite), gemeten met `--list`; `npm run check` groen,
+   `npm run test:ci-summary` 17/17 en `npm run test:local` 165/165. **Het CI-bewijs van de
+   telling, van de gate en van de artefacten staat open tot de eerste CI-run na de commit.**
+   Twee documentbesluiten van deze datum: de stabiliteitscriterium in `TESTPLAN.md` §11 is
+   op "dezelfde suite-opbouw" gezet, en de reviewrol uit §13 is als handmatige
+   DoD-checklist vastgelegd; het reviewpunt uit §13 is damit afgehandeld.
 
 ## 7. Documentatie
 
@@ -503,6 +550,20 @@ samenvatting uit het geheugen.
   geplande sessies SES-04…SES-09 uit `EXPLORATORY-LOG.md` §2.1 en de showcase-media
   (stap 9).
 
+- **Run 79 en verder (30 november 2026, in de werkbom)** — de suite is op deze datum
+  gegroeid naar **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite), met datasuite
+  CIH-09 op de preflight `scripts/site-check.mjs`. De poorten zijn op deze datum opnieuw
+  gemeten: `npm run check` groen, `npm run test:ci-summary` **17/17** en `npm run test:local`
+  **165/165** (1 worker, `retries: 0`, 1,4 m). De upload-stap voor de failure-artefacten staat
+  in `playwright.yml`. **Het CI-bewijs van de 165-suite, van de pre-deploy gate en van de
+  failure-artefacten is nog niet geleverd**: de laatste CI-record op `main` is run 78 (157/157,
+  `suiteTests` 157), en de eerste CI-run na deze commit moet dat bewijs brengen.
+- **Twee besluiten bij de closure (30 november 2026):** de stabiliteitscriterium is
+  herformuleerd op "5 opeenvolgende groene runs met dezelfde suite-opbouw", omdat de
+  history-commit na élke run HEAD verplaatst en "op dezelfde commit" daarmee niet te leveren
+  is (`TESTPLAN.md` §11 en §15.2 AC-05); en de reviewrol uit `TESTPLAN.md` §13 is vastgelegd
+  als een handmatige DoD-checklist van de QA-eigenaar bij élke commit, zonder PR-workflow
+  (§13 en §15.2 AC-06).
 ### Lessons learned (november 2026)
 
 - **Een failure met dezelfde maat in élke poging is géén testflake** — het is een

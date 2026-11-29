@@ -18,11 +18,11 @@ met pass-rate, groene streaks en de status van de laatste runs.
 
 | Kenmerk                | Waarde                                              |
 | ---------------------- | --------------------------------------------------- |
-| Testsuite              | **157 tests** in 12 spec-bestanden (148 browser + 9 datasuite) |
+| Testsuite              | **165 tests** in 13 spec-bestanden (148 browser + 17 datasuite) |
 | Browser                | Chromium (Desktop Chrome)                           |
-| Laatste gelogde CI-run | **157/157 geslaagd** (run 78, 100% — de nightly van 28 november 2026, `event: schedule`, op commit `2df3710`: 148 browser + 9 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **157**, `flaky` 0 en `passRate` 100, jobduur 1 m 12 s). Run 77 was de eerste CI-run van de 157-suite (handmatig via `workflow_dispatch` op commit `2bcd50a`, `suiteTests` 157, jobduur 1 m 16 s) en daarmee het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08) |
+| Laatste gelogde CI-run | **157/157 geslaagd** (run 78, 100% — de nightly van 28 november 2026, `event: schedule`, op commit `2df3710`: 148 browser + 9 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **157**, `flaky` 0 en `passRate` 100, jobduur 1 m 12 s). Run 77 was de eerste CI-run van de 157-suite (handmatig via `workflow_dispatch` op commit `2bcd50a`, `suiteTests` 157, jobduur 1 m 16 s) en daarmee het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08). De suite is op 30 november 2026 gegroeid naar **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite) met datasuite CIH-09 op de preflight; het CI-bewijs van die telling staat open tot de eerste run na de commit, want de CI-record is de JSON op `main` en die schrijft de CI zelf |
 | CI                     | GitHub Actions — dagelijks om 18:17 UTC, handmatig, en een push-gate op de vier poorten (`gate`-job in `playwright.yml`) |
-| Kwaliteitspoorten      | `tsc --noEmit`, ESLint 10, html-validate, `test:ci-summary` (CIH-06) |
+| Kwaliteitspoorten      | `tsc --noEmit`, ESLint 10, html-validate, `test:ci-summary` (CIH-06/07/09) |
 | Stack                  | HTML/CSS, TypeScript, Playwright 1.65, GitHub Pages |
 | Licentie               | MIT                                                 |
 
@@ -66,7 +66,7 @@ npx playwright install    # Chromium voor lokale runs
 npm run build             # site-JS → docs/js/ts + typecheck van alle TS
 npm run test:local        # suite tegen de lokale docs/ op poort 8080
 npm run test:localVideo   # dezelfde suite in de kijkmodus: video/trace van élke run
-npm run test:ci-summary   # datasuite op scripts/ci-summary.mjs (9 tests, zonder browser)
+npm run test:ci-summary   # datasuite op scripts/ci-summary.mjs en site-check.mjs (17 tests, zonder browser)
 npm run check:site        # live pagina's vooraf op HTTP 200 controleren
 npm run test              # suite tegen de live GitHub Pages-site
 npm run check             # typecheck + lint + HTML-validatie
@@ -103,10 +103,12 @@ playwright/
   fixtures/test-fixtures.ts    # typed Page Object-fixtures
   fixtures/formward.mock.ts    # Formward-mock + request-registratie
   utils/test-data.ts           # gedeelde constanten + formulierdatasets
-  tests/smoke|functional/      # 63 tests (smoke + functioneel)
+  tests/smoke|functional/      # 60 tests (smoke + functioneel)
   tests/accessibility/accessibility.spec.ts  # A11Y-01…A11Y-04 + CIH-08, 21 tests
-  tests/compatibility|e2e|regression/        # gereserveerd, nog leeg
+  tests/e2e/e2e.spec.ts                      # E2E-01…E2E-06: de zes gebruikersflows S1–S6
+  tests/compatibility|regression/            # gereserveerd, nog leeg
   tests/unit/ci-summary.spec.ts              # CIH-06/07: 9 datasuite-tests op ci-summary.mjs
+  tests/unit/site-check.spec.ts              # CIH-09: 8 datasuite-tests op de preflight
 scripts/ci-summary.mjs         # JSON-report → CI-history
 scripts/site-check.mjs         # live-site-preflight vóór de tests
 Project-documentation/         # testplan, CI-documentatie, best practices, verbeterplan
@@ -128,7 +130,8 @@ Project-documentation/         # testplan, CI-documentatie, best practices, verb
 | Responsive       | `playwright/tests/responsive/responsive.spec.ts`            |      8 |
 | E2E-gebruikersflows | `playwright/tests/e2e/e2e.spec.ts` (S1–S6)               |      6 |
 | CIH-06/07 datasuite | `playwright/tests/unit/ci-summary.spec.ts` (zonder browser)  |      9 |
-| **Totaal**       | 12 spec-bestanden                                            | **157** |
+| CIH-09 preflight datasuite | `playwright/tests/unit/site-check.spec.ts` (zonder browser) |      8 |
+| **Totaal**       | 13 spec-bestanden                                            | **165** |
 
 ## Kwaliteitspoorten
 
@@ -138,10 +141,10 @@ Project-documentation/         # testplan, CI-documentatie, best practices, verb
 | `npm run lint`          | ESLint 10 inclusief `eslint-plugin-playwright`, `--max-warnings=0` |
 | `npm run validate:html` | html-validate over `docs/**/*.html`                                |
 | `npm run check`         | de drie hierboven achter elkaar                                    |
-| `npm run test:ci-summary` | datasuite CIH-06/07 op `scripts/ci-summary.mjs` (9 tests, zonder browser) |
+| `npm run test:ci-summary` | datasuite CIH-06/07/09 op `scripts/ci-summary.mjs` en `scripts/site-check.mjs` (17 tests, zonder browser) |
 
 De poorten draaien in `playwright.yml` vóór de browserinstall en de tests: de drie
-checks uit `npm run check`, dan de datasuite van CIH-06. Een rode poort stopt de
+checks uit `npm run check`, dan de datasuite van CIH-06/07/09. Een rode poort stopt de
 suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
 
 ## Documentatie
@@ -201,11 +204,18 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   history-commit eindigt op `[skip ci]` en de history-JSON staat buiten de
   `paths`-filter. Het CI-bewijs van de gate volgt op de eerste push na de commit: run 78
   (nightly van 28 november, commit `2df3710`) draaide de workflow van vóór de gate-commit,
-  dus het `gate`-job heeft op `main` nog geen run gedraaid.
+  dus het `gate`-job heeft op `main` nog geen run gedraaid. Bij een rode run wordt de map
+  `playwright/test-results/` als vierde artifact opgeslagen (30 dagen), dus de trace, de
+  screenshots en de video van een mislukking zijn in de CI te debuggen; bij een groene run
+  draait die stap niet.
 - **De producerende kant heeft nu eigen tests.** `scripts/ci-summary.mjs` draait in
   de datasuite CIH-06/07: 9 tests in `playwright/tests/unit/ci-summary.spec.ts`, in de
   Playwright-runner zonder browser, via `npm run test:ci-summary` als CI-poort vóór de
-  browserinstall. De weergavelaag is gedekt door zeven UI-tests met gemockte data. De
+  browserinstall. De preflight `scripts/site-check.mjs` is op 30 november 2026 óók eigen
+  getest (CIH-09: 8 tests in `playwright/tests/unit/site-check.spec.ts` op de statussen, de
+  retry-reeks, de paginediscovery uit `docs/` en de base-URL-normalisatie), in dezelfde
+  poort — 17 datasuite-tests. De weergavelaag is gedekt door zeven UI-tests met gemockte
+  data. De
   kaart "Suite omvang" gebruikt `suiteTests` uit schema v2 van de JSON-report, met
   `max(total)` als valback voor schema v1-entries zonder `suiteTests` (CIH-07). Schema v2 is
   in de CI bewezen: run 75 schreef de eerste entry met `suiteTests` (148), run 76 de eerste
