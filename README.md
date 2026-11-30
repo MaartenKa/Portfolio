@@ -20,7 +20,7 @@ met pass-rate, groene streaks en de status van de laatste runs.
 | ---------------------- | --------------------------------------------------- |
 | Testsuite              | **470 tests** in 13 spec-bestanden (151 browser-cases × 3 engineprojecten + 17 datasuite) |
 | Browsers               | Chromium (Desktop Chrome), Firefox (Desktop Firefox) en WebKit (descriptor `Desktop Safari`) — de compatibiliteitsmatrix uit het testplan |
-| Laatste gelogde CI-run | **165/165 geslaagd** (run 81, 100% — de handmatige `workflow_dispatch` van 29 november 2026 om 20:49 UTC, op de commit met de gate-bewijsdocumentatie: 148 browser + 17 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **165**, `flaky` 0 en `passRate` 100, jobduur 1 m 18 s). Run 77 was de eerste CI-run van de 157-suite (handmatig via `workflow_dispatch` op commit `2bcd50a`, `suiteTests` 157, jobduur 1 m 16 s) en daarmee het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08). De suite is op 30 november 2026 gegroeid naar **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite) met datasuite CIH-09 op de preflight; het CI-bewijs van die telling is binnen in run 81: de producer schreef de entry met `total` 165, `passed` 165, `suiteTests` 165, `flaky` 0 en `passRate` 100, en de bot-commit en de Pages-deploy volgden direct. De push-gate op de poorten is wél in de CI bewezen: in runs 79 en 80, de eerste twee pushes naar `main` na de gate-commit van 29 november 2026, draaide het `gate`-job op `success` met alle acht stappen groen en stond het `test`-job op `skipped` — in run 80 met de datasuite-stap CIH-06/07/09. **De huidige opbouw is 470 tests** (151 browser-cases in élke van de drie engineprojecten + 17 datasuite), gemeten met `--list` en lokaal 464 geslaagd + 6 conditional skips + 0 faalden; het CI-bewijs van de 470-opbouw staat open tot de eerste run na de matrix-commit |
+| Laatste gelogde CI-run | **464 geslaagd, 6 conditional skips, 0 faalden** (run 84, `passRate` **100** — de handmatige `workflow_dispatch` van 30 november 2026 om 13:49 UTC op commit `e23b513`, de eerste CI-run van de 470-opbouw: 151 browser-cases in élke van de drie engines + 17 datasuite, `suiteTests` **470**, `flaky` 0, jobduur 5 m 58 s op 1 worker, met het `gate`-job mee op `success`; de 6 skips zijn de documenteerde chromium-only Tab-reeks-tests in `firefox` en `webkit`). De twee runs ervoor waren de 165-opbouw: run 82 (nightly, 30 november 2026, 165/165, `suiteTests` 165, `flaky` 0) en run 81 (`workflow_dispatch`, 29 november 2026 om 20:49 UTC, op de commit met de gate-bewijsdocumentatie: 148 browser + 17 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **165**, `flaky` 0 en `passRate` 100, jobduur 1 m 18 s). Run 77 was de eerste CI-run van de 157-suite (handmatig via `workflow_dispatch` op commit `2bcd50a`, `suiteTests` 157, jobduur 1 m 16 s) en daarmee het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08). De suite is op 30 november 2026 gegroeid naar **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite) met datasuite CIH-09 op de preflight; het CI-bewijs van die telling is binnen in run 81: de producer schreef de entry met `total` 165, `passed` 165, `suiteTests` 165, `flaky` 0 en `passRate` 100, en de bot-commit en de Pages-deploy volgden direct. De push-gate op de poorten is wél in de CI bewezen: in runs 79 en 80, de eerste twee pushes naar `main` na de gate-commit van 29 november 2026, draaide het `gate`-job op `success` met alle acht stappen groen en stond het `test`-job op `skipped` — in run 80 met de datasuite-stap CIH-06/07/09. **De huidige opbouw is 470 tests** (151 browser-cases in élke van de drie engineprojecten + 17 datasuite), gemeten met `--list` en lokaal 464 geslaagd + 6 conditional skips + 0 faalden; **het CI-bewijs van de 470-opbouw is binnen in run 84** — de producer schreef de entry met `suiteTests` 470, `flaky` 0 en `passRate` 100, en de kaart "Suite omvang" op `automation.html` leest 470. De stabiliteitsmetriek uit het testplan (5 groene runs op dezelfde opbouw) staat op 1 van 5 |
 | CI                     | GitHub Actions — dagelijks om 18:17 UTC, handmatig, en een push-gate op de vier poorten (`gate`-job in `playwright.yml`) |
 | Kwaliteitspoorten      | `tsc --noEmit`, ESLint 10, html-validate, `test:ci-summary` (CIH-06/07/09) |
 | Stack                  | HTML/CSS, TypeScript, Playwright 1.65, GitHub Pages |
@@ -143,7 +143,7 @@ De suites zijn per engine 151 tests (10+12+21+17+7+3+24+11+32+8+6); die 151 draa
 `chromium`, `firefox` en `webkit` — 151 × 3 = 453 — plus de 17 browserloze datasuite-tests:
 **470** in de telling van `npx playwright test --list`. De datasuite telt dus één keer, de
 browser-cases per engine. Drie tests (de letterlijke Tab-reeks vanaf de body) zijn
-chromium-only met conditional skip: in `firefox` en `webkit` count dat 6 skips.
+chromium-only met conditional skip: in `firefox` en `webkit` count dat 6 skips — in de CI bevestigd door run 84 (464 geslaagd, 6 skips, 0 faalden, `passRate` 100).
 
 ## Kwaliteitspoorten
 
@@ -220,7 +220,7 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   de vier CIH-08-tests en de E2E-laag draaiden groen in de CI: run 76 met 152/152 en run 77
   met 157/157 op de runner, de nightly in run 78 bevestigde die stand, en run 81
   (`workflow_dispatch`, 29 november 2026) draaide de 165-suite voor het eerst groen: 165/165 met
-  de 17 datasuite-tests mee. De submit-guard van het contactformulier en de
+  de 17 datasuite-tests mee; de nightly in run 82 (30 november 2026) bevestigde die 165-opbouw (165/165, `suiteTests` 165, `flaky` 0), en **run 84 (30 november 2026, `workflow_dispatch`) draaide de 470-opbouw voor het eerst groen: 464 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 470 en `passRate` 100** — de matrix is config, dus de bestaande suites draaiden in de nieuwe engines. De submit-guard van het contactformulier en de
   `maxlength`-limieten van de velden (F8) zijn op 28 november 2026 gebouwd, lokaal gemeten
   en in run 77 op de runner bewezen — de guard staat in de bron van de site-JS, dus die
   bewijsrun kon pas na de deploy van `main` draaien.
@@ -241,7 +241,7 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   best-effort-scheduler uit de comment in `playwright.yml`, en `workflow_dispatch` is de
   opvang — die leverde run 81, de eerste CI-run van de 165-suite: 165/165, `suiteTests` 165,
   `flaky` 0 en `passRate` 100. De gate draaide in die run mee als job en concludeerde `success`,
-  en de upload-stap voor de failure-artefacten stond op `skipped` omdat de run groen was.
+  en de upload-stap voor de failure-artefacten stond op `skipped` omdat de run groen was; in run 84 (30 november 2026) draaide de gate mee op `success` vóór de eerste CI-run van de 470-opbouw (464 geslaagd + 6 conditional skips, `suiteTests` 470).
   Bij een rode run wordt de map
   `playwright/test-results/` als vierde artifact opgeslagen (30 dagen), dus de trace, de
   screenshots en de video van een mislukking zijn in de CI te debuggen; bij een groene run
@@ -258,8 +258,8 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   `max(total)` als valback voor schema v1-entries zonder `suiteTests` (CIH-07). Schema v2 is
   in de CI bewezen: run 75 schreef de eerste entry met `suiteTests` (148), run 76 de eerste
   entry van de 152-suite (`suiteTests` 152), run 77 de eerste entry van de 157-suite
-  (`suiteTests` 157), de nightly in run 78 de vierde (157) en run 81 de vijfde, met
-  `suiteTests` **165** — de eerste producerwaarde die de 165-suite op de kaart zet. De kaart
+  (`suiteTests` 157), de nightly in run 78 de vierde (157), run 81 de vijfde, run 82 de zesde (nightly) en run 84 de zevende, met
+  `suiteTests` **470** — de eerste producerwaarde van de matrix-opbouw op de kaart; de zesde is run 82 met 165. De kaart
   leest de producer-waarde en niet de valback.
 
 ## Contact & licentie
