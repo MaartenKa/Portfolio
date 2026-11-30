@@ -102,6 +102,6 @@ kwaliteitspoorten (`TESTPLAN.md` §10.2) en in de CI bewezen in runs 79 en 80 �
 `success`, `test` op `skipped`; de PR-reviewrol uit §13 heeft nog steeds geen PR-workflow.
 **Cross-browser is gebouwd op 30 november 2026** — drie engineprojecten in beide configs,
 151 browser-cases × 3 engines (COMP-01 in `TESTPLAN.md` §8.4), dus de engine-dekking is er
-wel; de echte devices niet: SES-04 en SES-05 blijven de device-handwerk. SES-08 en SES-09
+wel, en het CI-bewijs van die opbouw is binnen in run 84 (30 november 2026, `workflow_dispatch` om 13:49 UTC): 464 geslaagd, 6 conditional skips in `firefox` en `webkit`, 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100. De echte devices niet: SES-04 en SES-05 blijven de device-handwerk. SES-08 en SES-09
 blijven geblokkeerd achter de besluiten van stap 8 (visual en Lighthouse).
 
