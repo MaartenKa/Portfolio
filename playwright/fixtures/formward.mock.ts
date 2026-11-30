@@ -61,11 +61,21 @@ export class FormwardMock {
 
       const redirectUrl = new URL(THANK_YOU_PAGE, this.page.url()).toString();
 
+      // De redirect is engine-neutraal. `route.fulfill` met status 302 werkt in
+      // Chromium, maar Firefox en WebKit geweigeren een redirect-status in een
+      // fulfilled response — de matrixrun van november 2026 gaf dat als fout op
+      // élke submit in die engines. Een 200-response met `location.replace`
+      // handhaaft het observable contract (na de submit landt de browser op de
+      // bedanktpagina) én de history-semantiek van F10: `location.replace`
+      // vervangt het history-entry van de mock, dus `page.goBack()` komt terug
+      // op het formulier, exact zoals een echte 302 van Formward dat doet.
       await route.fulfill({
-        status: 302,
-        headers: {
-          Location: redirectUrl,
-        },
+        status: 200,
+        contentType: "text/html",
+        body: `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8">` +
+          `<title>Formward-mock</title>` +
+          `<script>location.replace(${JSON.stringify(redirectUrl)});</script>` +
+          `</head><body><p>Formward-mock: redirect naar de bedanktpagina.</p></body></html>`,
       });
     });
   }

@@ -71,7 +71,16 @@ export default tseslint.config(
       // `networkidle` — die wait is verwijderd (BESTPRACTICES.md §3). De off is
       // geen aanmoediging: nieuwe tests synchroniseren op web-first assertions.
       "playwright/no-networkidle": "off",
-      "playwright/no-skipped-test": "warn",
+      // Een conditional skip op de engine is de conventie voor een contract dat
+      // in één engine geldt: de letterlijke Tab-reeks vanaf de body is er één
+      // (WebKit en Firefox hebben een ander tab-model — zie de matrixrun van
+      // november 2026 en BESTPRACTICES §17). De skip is expliciet en onderbouwd,
+      // dus conditional is hier toegestaan. Een unconditional `test.skip` blijft
+      // een warning en faalt de poort met `--max-warnings=0`.
+      "playwright/no-skipped-test": [
+        "warn",
+        { allowConditional: { skip: true } },
+      ],
       "playwright/no-focused-test": "warn",
       "playwright/no-slowed-test": "warn",
     },
