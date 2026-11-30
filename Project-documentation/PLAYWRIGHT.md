@@ -25,7 +25,7 @@ network mocking, CI-ready configuratie).
 | Website                | Statisch HTML/CSS + klein TS-module                          |
 | Testomgeving           | Live GitHub Pages (`https://maartenka.github.io/Portfolio/`) |
 | Reporter               | Playwright HTML + JSON reporters                             |
-| Browser                | Chromium (Desktop Chrome)                                    |
+| Browsers               | Chromium (Desktop Chrome), Firefox (Desktop Firefox) en WebKit (`devices["Desktop Safari"]`) — de compatibiliteitsmatrix |
 | Statusbadge (site)     | shields.io — GitHub Actions workflow-status                  |
 
 ## 3. Projectstructuur
@@ -289,14 +289,18 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
      lege state. Page object: `pages/ci-history.page.ts`.
     - `footer-functional.spec.ts`: footer-links, externe attributen en de
       actieve footer-link op contact/privacy. Page object: `pages/footer.page.ts`.
-3. **Accessibility** — `tests/accessibility/accessibility.spec.ts` (21 tests,
-   A11Y-01…A11Y-04, in Chromium):
+3. **Accessibility** — `tests/accessibility/accessibility.spec.ts` (24 tests,
+   A11Y-01…A11Y-04 + CIH-08a…e, in élke van de drie engines):
    - structurele check per pagina (10 pagina's): `lang="nl"`, de benoemde
      landmarks, `aria-expanded` op de toggle, niet-lege `alt`-teksten, de
      Nederlandse section-labels, `aria-hidden` op decoratieve iconen en het
      skip-link-contract (`href="#hoofdinhoud"` + focusbaar target);
-   - toetsenbord: de tabvolgorde-contracten van homepage en contactformulier
-     (honeypot overgeslagen) en de focus-indicator (2px outline, offset 3px);
+   - toetsenbord: de engine-neutrale **markupvolgorde van de focusbare elementen**
+     (homepage en contactformulier, honeypot uitgesloten) en de focus-indicator
+     (2px outline, offset 3px) op de skip-link — in élke engine gemeten gelijk;
+     de letterlijke Tab-reeks vanaf de body staat in het chromium-project met
+     conditional skip, omdat WebKit Tab vanaf de body de links niet laat halen en
+     Firefox de form controls in een eigen tab-ring zet;
    - skip-link: Enter op de skip-link zet de focus op `main#hoofdinhoud`;
    - contrast: de gemeten `::placeholder`-kleur en de WCAG-ratio ≥ 4,5:1 tegen
      de samengestelde invoerachtergrond, plus de `forced-colors`-fallback van de
@@ -353,9 +357,7 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
    **Gebouwd november 2026, in de CI bewezen in runs 76, 77 en 78 — run 77 is de eerste
    CI-run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0) en de nightly in run 78
    bevestigde die stand (157/157, `suiteTests` 157), en run 81 (`workflow_dispatch`,
-   29 november 2026) bevestigde de 165-suite (165/165, `suiteTests` 165, `flaky` 0):** de suite
-   telt 165 tests in 13
-   spec-bestanden (148 browser + 17 datasuite). Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
+   29 november 2026) bevestigde de 165-suite (165/165, `suiteTests` 165, `flaky` 0):** de suite telt inmiddels **470 tests in 13 spec-bestanden** (151 browser-cases in élke van de drie engineprojecten + 17 datasuite). Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
 8. **E2E-gebruikersflows** — `tests/e2e/e2e.spec.ts` (6 tests, E2E-01…E2E-06 =
    scenarios S1–S6, TESTPLAN §8.6): de navigatietour langs de zeven nav-links, de
    contactjourney (lege validatie → invullen → submit → `bedankt.html` → back), het
@@ -367,10 +369,18 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
    **Gebouwd november 2026, in de CI bewezen in runs 76, 77 en 78 — run 77 is de eerste
    CI-run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0) en de nightly in run 78
    bevestigde die stand, en run 81 (`workflow_dispatch`, 29 november 2026) draaide de
-   165-suite voor het eerst groen (165/165, `suiteTests` 165, `flaky` 0):** de suite telt 165
-   tests in 13
-   spec-bestanden (148 browser + 17 datasuite); de vier CIH-08-tests van de CI-sectie draaiden
-   in al drie runs mee. Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
+   165-suite voor het eerst groen (165/165, `suiteTests` 165, `flaky` 0):** de suite telt inmiddels **470 tests in 13 spec-bestanden** (151 browser-cases in élke van de drie engineprojecten + 17 datasuite); de a11y-tests van de CI-sectie (CIH-08a…e) draaiden in al die runs mee. Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
+
+9. **Compatibiliteitsmatrix** — geen eigen spec-bestand: de 151 browser-cases draaien in
+   de drie engineprojecten `chromium` (`devices["Desktop Chrome"]`), `firefox`
+   (`devices["Desktop Firefox"]`) en `webkit` (`devices["Desktop Safari"]`, de officiële
+   descriptor met `defaultBrowserType: "webkit"`). De matrix is config in
+   `playwright.config.ts` en `playwright.local.config.ts`; de CI installeert precies die
+   drie engines. De telling is 151 × 3 + 17 datasuite = **470**. Drie tests (de letterlijke
+   Tab-reeks vanaf de body) zijn chromium-only met conditional skip, dus in `firefox` en
+   `webkit` count de suite 6 skips. `tests/compatibility/` blijft gereserveerd voor een
+   latere, spec-gebonden compatibiliteitssuite. Planbesluit: `TESTPLAN.md` §6.3 en §8.4
+   (COMP-01), en de triage staat in `TEST-SUITE-STATUS.md` §1, §2 en §6 stap 8.
 
 ### Config (playwright.config.ts)
 
@@ -413,6 +423,8 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
 | `npm run check:site`      | live pagina's vóór de suite op HTTP 200 controleren       |
 | `npm run test:ci-summary` | **CIH-06/07/09** — de datasuite op `scripts/ci-summary.mjs` en de preflight `scripts/site-check.mjs`, zonder browser, via `playwright.unit.config.ts` (17 tests) |
 | `npm test`                | `playwright test` (alle tests, live site)                 |
+| `npm run test:browsers`   | de matrix in `firefox` + `webkit` tegen de live site       |
+| `npm run test:localBrowsers` | de matrix in `firefox` + `webkit` tegen `docs/`        |
 | `npm run test:local`      | zelfde suite tegen `docs/` via `playwright.local.config.ts` |
 | `npm run test:localVideo`  | kijkmodus: video/trace/screenshot van élke run (`PW_VIEW=1`) |
 | `npm run test:localUi`     | UI mode op de lokale hulp-config (`--ui`)        |
@@ -480,7 +492,27 @@ kan ook: `npm run test:localUi` (UI mode met watch mode) of `--debug`
   `getByTestId()` is hier een bewust projectcontract waar de markup dat
   garandeert, niet de hoogste algemene voorkeur.
 - **Determinisme:** externe netwerkaanroepen (Formward) worden gemockt via
-  `page.route(...)` zodat tests offline en betrouwbaar draaien.
+  `page.route(...)` zodat tests offline en betrouwbaar draaien. De Formward-mock
+  redirectt **engine-neutraal**: een 200-response met `location.replace(...)` naar
+  `bedankt.html`. Een `route.fulfill` met status 302 werkt alleen in Chromium — Firefox
+  en WebKit geweigeren een redirect-status in een fulfilled response, en de matrixrun van
+  november 2026 gaf dat op élke submit. `location.replace` vervangt het history-entry van
+  de mock, dus het back-contract van F10 (`page.goBack()` terug naar het formulier) blijft
+  in élke engine geldig (BESTPRACTICES §10).
+- **Compatibiliteitsmatrix (config, niet testcode):** `playwright.config.ts` en
+  `playwright.local.config.ts` definiëren `chromium`, `firefox` en `webkit`; het WebKit-
+  project gebruikt `devices["Desktop Safari"]` (de descriptor met
+  `defaultBrowserType: "webkit"`). De browserloze `unit`-projecten blijven apart, de
+  browserprojecten negeren `tests/unit`. De CI installeert precies die drie engines.
+- **Engine-conditional skips zijn de conventie voor een contract dat in één engine geldt:**
+  `test.skip(({ browserName }) => browserName !== "chromium")` in een eigen
+  describe-blok. De letterlijke Tab-reeks vanaf de body is er zo één — in WebKit bereikt
+  Tab vanaf de body de links niet en in Firefox vormen de form controls een eigen tab-ring.
+  De engine-neutrale vervanger is `AccessibilityPage.expectFocusableOrder()`, die de
+  markupvolgorde van de focusbare elementen assert. `eslint.config.mjs` staat conditional
+  skips toe via `allowConditional: { skip: true }` van `playwright/no-skipped-test`;
+  een unconditional `test.skip` blijft een warning en de poort faalt met
+  `--max-warnings=0` (BESTPRACTICES §17 en §22, `TESTPLAN.md` §6.3).
 - **Console/page errors** worden centraal gevangen in `BasePage` en geassert.
 - **Live-site-preflight:** `npm run check:site` controleert de live pagina's vóór
   de suite. `BasePage.gotoWithRetry()` retryt host-5xx in de smoke-checks; de
@@ -650,7 +682,7 @@ dezelfde wijziging** als de oorzaak, niet later.
 
 | README-claim | Bron van waarheid | Bijwerken wanneer |
 | --- | --- | --- |
-| Aantal tests per suite + totaal (165) | `npx playwright test --list` | test toegevoegd/verwijderd/hernoemd |
+| Aantal tests per suite + totaal (470, per engine 151) | `npx playwright test --list` | test toegevoegd/verwijderd/hernoemd, of een engine-project toegevoegd |
 | Playwright-versie (1.65) | `package.json` → `devDependencies` | versie-upgrade |
 | ESLint-versie (10) | `package.json` → `devDependencies.eslint` | versie-upgrade |
 | Node-grens (`>=24.8 <25`) | `package.json` → `engines.node` | Node-upgrade |
