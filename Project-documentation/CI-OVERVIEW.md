@@ -48,12 +48,14 @@ bijhouden" én "site publiceren".
 | Rol | Wie of wat | Wat die doet |
 | --- | --- | --- |
 | Wekker | `schedule` in `playwright.yml` | Start de job dagelijks om 18:17 UTC |
-| Handmatige knop | `workflow_dispatch` | Jij start een run vanaf GitHub |
+| Handmatige knop | `workflow_dispatch` (+ de input `update_baselines`) | Jij start een run vanaf GitHub; de input-vlag laat de VIS-01-baselines op de runner herbouwen en commiten |
 | Push-gate | `push` in `playwright.yml` met een `paths`-filter | Draait de vier poorten bij een push naar `main`, in een eigen `gate`-job zonder browser en zonder suite |
 | Werkplaats | `runs-on: ubuntu-latest` | Een tijdelijke Linux-computer, per run leeg en daarna weg |
 | Uitvoerder | Playwright via `npm run test` | Opent Chromium en draait de suite op de live site |
 | Verslaggever | HTML- en JSON-reporter | HTML-rapport voor mensen, JSON voor machines |
 | Rekenmeester | `scripts/ci-summary.mjs` | Maakt van én run én rij in het dagboekje |
+| Baselines | de twee stappen `Regenerate VIS-01 baselines` en `Commit VIS-01 baselines` in het `test`-job, op de dispatch-input | Herbouwen de VIS-01-baselines op de runner (de uitvalfont is de maat) en commiten; de nightly schrijft nooit een baseline |
+| Drempelmeter | `npm run perf` (Lighthouse CI, `lhci.config.json`) | Meet de 10 live pagina's en assert de drempels uit `TESTPLAN.md` §5.2 — niet-blokkerend (`continue-on-error`), rapporten als artifact |
 | Postbode | `git`-stap als `github-actions[bot]` | Zet de JSON terug op `main`, zodat Pages publiceert |
 
 ## 4. De reis van én run, stap voor stap
@@ -86,13 +88,27 @@ bijhouden" én "site publiceren".
    engines plus de Linux-bibliotheken die ze nodig hebben. Alleen de engines die de
    configs kennen: `chromium`, `firefox` en `webkit` (compatibiliteitsmatrix,
    `TESTPLAN.md` §6.3 en §8.4 COMP-01).
+ 8a. **Baselines (alleen op de dispatch-input `update_baselines`)** — `npx playwright test
+    -c playwright.config.ts --project=visual --update-snapshots` op de runner, dan de commit
+    `chore(visual): update VIS-01 baselines [skip ci]`. De uitvalfont van de runner is de
+    maat, dus de `linux`-set ontstaat hier — niet op een lokale machine (`TESTPLAN.md` §6.3).
 9. **Tests** — `npm run test` → `playwright test`. De suite gaat naar
    `https://maartenka.github.io/Portfolio/`, dus de live site en niet lokaal.
 10. **Rapporten ontstaan** — `playwright/playwright-report/` (HTML) en
     `playwright/test-results/report.json` (JSON).
-11. **Bewaren** — vier artifacts: `playwright-report`, `playwright-json-report` en
-    `playwright-history` en, bij een mislukking, `playwright-failure-artifacts` uit
+11. **Bewaren** — vijf artifacts: `playwright-report`, `playwright-json-report`,
+    `playwright-history` en `lhci-reports` (de Lighthouse-rapporten uit `.lighthouseci/`),
+    plus, bij een mislukking, `playwright-failure-artifacts` uit
     `playwright/test-results/` (trace, screenshots en video), elk 30 dagen.
+
+ 10a. **Drempelmeter** — `npm run perf` (Lighthouse CI, `lhci.config.json`): tien pagina's op
+    de live site met de desktop-preset; asserts op Perf ≥ 90, A11y ≥ 95, Best Practices ≥ 90,
+    LCP < 2,5 s, CLS < 0,1, TBT < 200 ms en de SEO-asserts per audit. De stap staat
+    `continue-on-error: true`, dus een rode drempel maakt de suite niet rood en het
+    history-record blijft intact: de meting is een target, geen regressie-contract
+    (`TESTPLAN.md` §10 fase 5, `BESTPRACTICES.md` §37). De SEO-category-score is buiten de
+    assert, omdat de site niet indexeerbaar is (`DEFECT-LOG.md` §4). De runner heeft al
+    Google Chrome, dus er is geen extra browser-download.
 12. **Dagboekje vullen** — `node scripts/ci-summary.mjs`, met
     `CI_SUMMARY_STATUS: ${{ job.status }}` in de environment.
 13. **Terugsturen** — de bot commit `chore(ci): update Playwright history [skip ci]`
@@ -117,6 +133,7 @@ Paden zijn relatief aan de repo-root (`Portfolio/`).
 | `package.json` | Opdrachtenlijst en dev-afhankelijkheden (`@playwright/test`, `typescript`, `http-server`, `@types/node`) | CI roept `npm ci`, `npm run test:ci-summary` en `npm run test` op; `"test": "playwright test"` is het CI-commando van de suite en `"test:ci-summary"` dat van de datasuite | Commando hernoemen → de workflow-stap faalt |
 | `package-lock.json` | De exacte versie-lock | `npm ci` weigert te draaien zonder lockbestand; dit maakt CI reproduceerbaar | Handmatig aanpassen → `npm ci` crasht |
 | `playwright.config.ts` | De speelwijze van de suite: `testDir`, reporters, retries, workers, `baseURL`, timeouts, trace/screenshot/video | Bepaalt wat er draait, én dat er een JSON-report komt waar `ci-summary.mjs` uit leest; het is ook de bron voor `suiteTests` | JSON-reporter of `outputFile` veranderen → het dagboekje vult niet meer |
+| `lhci.config.json` | De Lighthouse-asserts van PERF-01: de 10 live URL's, desktop-preset, de drempels uit `TESTPLAN.md` §5.2 (plus SEO per audit, met `is-crawlable` expliciet buiten de assert) | De CI-stap `npm run perf` leest dit bestand; niet-blokkerend, dus de rapporten in `.lighthouseci/` zijn het bewijs | Drempel verlaten zonder registervermelding → de metric is er niet meer, zonder dat de CI erop valt (`DEFECT-LOG.md` §4) |
 | `tsconfig.json` | Type-check-config (`noEmit`) voor `src/`, `playwright/tests`, `playwright/pages`, `playwright/utils`, `playwright/fixtures`, `playwright.config.ts`, `playwright.local.config.ts` en `playwright.unit.config.ts` | Haalt tests en site in én type-check, lokaal én via `npm run build` | Map weglaten → typefouten blijven onopgemerkt |
 | `tsconfig.site.json` | Bouwt uitsluitend `src/ts/` naar `docs/js/ts` | Dit is de build van de site-JS die de JSON rendert | `outDir` veranderen → `automation.html` mist zijn JS |
 | `.gitignore` | Negeert `playwright/playwright-report/`, `playwright/test-results/`, `node_modules/`, `dist/`, `.env*` | Houdt de rauwe rapporten uit de repo; `docs/data/` blijft wél getrackt | `docs/data/` per ongeluk negeren → de site krijgt een 404 op de fetch |
@@ -276,10 +293,12 @@ Twee dingen die opvallen:
 | `playwright/tests/seo/seo.spec.ts` | SEO-suite (SEO-01…SEO-04, 32 tests) — de waarden worden uit de DOM gelezen, omdat meta-attributes in de bron op aparte regels staan |
 | `playwright/pages/responsive.page.ts` | Page object `ResponsivePage`: geen horizontale scroll, nav-contract per viewport, compacte layout (full-width knoppen, gestapelde hero-knoppen), hero-tilt, en `expectViewportContract()` met de viewport-vertakking in het page object |
 | `playwright/tests/responsive/responsive.spec.ts` | Responsive-suite (RESP-01, 8 tests) op 7 viewports uit `RESPONSIVE_VIEWPORTS`, alle 10 pagina's per viewport, inclusief de CSS-grenzen 850/849 en 500/499 |
-| `playwright/tests/unit/ci-summary.spec.ts` | **gebouwd (CIH-06/07)**: 9 datasuite-tests op `scripts/ci-summary.mjs` in het niet-browser `unit`-project — formules uit `stats`, `passRate`-afronding, `total = 0` en getalnormalisatie, `no-report`, `CI_SUMMARY_STATUS`, dedup op `runId`, `--max`-kappen en de CLI-args met de run-URL. Telling: 165 tests in 13 files |
-| `playwright/tests/unit/site-check.spec.ts` | **gebouwd (CIH-09, 30 november 2026)**: 8 datasuite-tests op de preflight `scripts/site-check.mjs` in het niet-browser `unit`-project — HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder retry, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. Telling: **470 tests in 13 files** (151 browser-cases × 3 engines + 17 datasuite) |
+| `playwright/tests/unit/ci-summary.spec.ts` | **gebouwd (CIH-06/07)**: 9 datasuite-tests op `scripts/ci-summary.mjs` in het niet-browser `unit`-project — formules uit `stats`, `passRate`-afronding, `total = 0` en getalnormalisatie, `no-report`, `CI_SUMMARY_STATUS`, dedup op `runId`, `--max`-kappen en de CLI-args met de run-URL. Telling: **490 tests in 14 files** |
+| `playwright/tests/unit/site-check.spec.ts` | **gebouwd (CIH-09, 30 november 2026)**: 8 datasuite-tests op de preflight `scripts/site-check.mjs` in het niet-browser `unit`-project — HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder retry, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. Kappen: **490 tests in 14 files** (151 browser-cases × 3 engines + 20 visual in het `visual`-project + 17 datasuite) |
 | `playwright/pages/flows.page.ts` | Page object `FlowPage`: journey-continuity voor de E2E-flows — landing op URL én `h1`, footerstate, run-link-contract en de 404-herstelroute |
 | `playwright/tests/e2e/e2e.spec.ts` | **gebouwd**: E2E-gebruikersflows (E2E-01…E2E-06, scenarios S1–S6) — navigatietour, contactjourney, mobiel menu, CI-dashboard, footerreis en 404-herstel. De pyramide-kern uit `TESTPLAN.md` §4 en §8.6 |
+| `playwright/pages/visual.page.ts` | Page object `VisualPage`: navigeert met de HTTP-status- en runtime-error-check en assert de snapshot met `toHaveScreenshot` (`maxDiffPixelRatio` 0,01, `animations: "disabled"`, `caret: "hide"`) |
+| `playwright/tests/visual/visual.spec.ts` | **gebouwd (VIS-01, 30 november 2026)**: 20 visual-tests — 10 pagina's × 1280×800 en 390×844 — in het eigen `visual`-project, chromium-only; `automation.html` met de CI-sectie-mock, de 9 statische pagina's in een eigen describe. De committed PNG-baselines staan in `visual.spec.ts-snapshots/` (platform-specifiek) |
 | `playwright/tests/compatibility/`, `regression/` | Nu lege, gereserveerde mappen. **Cross-browser is gebouwd als config** (30 november 2026): de projecten `chromium`, `firefox` en `webkit` in beide playwright-configs, en de browserinstall van die drie engines in `playwright.yml` — dus de matrix heeft geen eigen spec-bestand. De gebruikersflows staan in `e2e/`, de content-integriteit (LINK/IMG) en SEO in eigen mappen |
 | `Project-documentation/` | `PLAYWRIGHT.md`, `TESTPLAN.md`, `TEST-SUITE-STATUS.md`, `BESTPRACTICES.md`, `CI-PLAYWRIGHT-HISTORY.md`, `DEFECT-LOG.md`, `EXPLORATORY-LOG.md` en dit bestand |
 
@@ -490,9 +509,10 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    groen in élke engine.
    **`e2e/` is gevuld:** de zes gebruikersflows S1–S6 (E2E-01…E2E-06) draaien in
    `playwright/tests/e2e/e2e.spec.ts` met page object `flows.page.ts`; doel G14, de
-   cases en de traceability staan in `TESTPLAN.md` §2, §8.6 en §15. De suite telt **470**
-   tests in 13 spec-bestanden (151 browser-cases in élke van de drie engineprojecten
-   `chromium`, `firefox` en `webkit` + 17 datasuite, sinds de matrix van 30 november 2026).
+   cases en de traceability staan in `TESTPLAN.md` §2, §8.6 en §15. De suite telt **490**
+   tests in 14 spec-bestanden (151 browser-cases in élke van de drie engineprojecten
+   `chromium`, `firefox` en `webkit` + 20 visual-tests in het eigen `visual`-project
+   + 17 datasuite, sinds de matrix en de visual-bouw van 30 november 2026).
    De CI-cijfers van run 72 toonden de 139-suite op de
    runner met 135 geslaagd en 4 faalden — de RESP-01 op de smalle viewports (500, 499, 390
    en 320), door de bredere runner-uitvalfont; na de CSS-fix is dat in run 73 omgezet naar
