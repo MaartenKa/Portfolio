@@ -163,7 +163,8 @@
   `playwright.local.config.ts` en de nieuwe gate-config `playwright.unit.config.ts`,
   `npm run test:ci-summary` staat in `package.json`, en de CI-poort staat in
   `playwright.yml` na `validate:html` en vóór `check:site` en de browserinstall.
-  Chromium-only install (`--with-deps chromium`) staat in de workflow. Gemeten:
+  Chromium-only install (`--with-deps chromium`) stond in die stand in de workflow; sinds de
+  matrix van 30 november 2026 installeert de workflow de drie engines. Gemeten:
   `npm run check` groen, `npm run test:ci-summary` 9/9, `npm run test:local` 152/152 en
   `--list` 152 tests in 12 files. De CIH-06-poort is bewezen in runs 72 en 73 met de
   139-suite; de CI-bewijsrun van de 152-suite met schema v2 is binnen: run 75 (eerste
@@ -255,7 +256,7 @@ reconstructie uit het geheugen. De bijbehorende acties staan in §6.
 | 5 | `eslint.config.mjs` regels 70–72: "BasePage.goto() wacht bewust op networkidle" | `playwright/pages/base.page.ts` navigeert op `waitUntil: "load"`; `networkidle` is verwijderd. | Commentaar in de lint-config corrigeren. |
 | 6 | `CI-OVERVIEW.md` regel 412: `TESTPLAN.md` "beschrijft al testcases" voor `accessibility/`, `compatibility/`, `e2e/` en `regression/` | Voor `e2e/` staat in het plan geen testcase, geen ID, geen doel en geen roadmapfase; de map is leeg. | Claim beperken tot de mappen met cases; het E2E-besluit (stap 4) eerst. **Uitgevoerd in stap 4**: G14, E2E-01…E2E-06, §8.6, §15 en de map `e2e/` zijn gevuld; de claim in `CI-OVERVIEW.md` §12 punt 3 staat op de gemeten stand. |
 | 7 | `TESTPLAN.md` §4: de component/DOM-laag met "aria-expanded, `class="open"`, honeypot-zichtbaarheid" | De `.open`-class-asserts zijn vervangen door zichtbaarheid en ARIA (§2 en §5 in dit document). | De bullet in `TESTPLAN.md` §4 bijwerken. |
-| 8 | `BESTPRACTICES.md` §18 en `TESTPLAN.md` §10.3 (bekende beperking): de CI installeert alle engines terwijl er één project is | `.github/workflows/playwright.yml` draait `npx playwright install --with-deps`; `playwright.config.ts` kent alleen het project `chromium`. | **Uitgevoerd** in de werkbom: `--with-deps chromium` (zie §2 en §5). |
+| 8 | `BESTPRACTICES.md` §18 en `TESTPLAN.md` §10.3 (bekende beperking): de CI installeert alle engines terwijl er één project is | `.github/workflows/playwright.yml` draait `npx playwright install --with-deps`; `playwright.config.ts` kent alleen het project `chromium`. | **Uitgevoerd 30 november 2026:** de install is `--with-deps chromium firefox webkit` en beide configs definiëren die drie projecten (COMP-01, `TESTPLAN.md` §6.3 en §8.4; zie §2 en §5). |
 
 ### 4.2 Gedeclareerde theorie zonder test in de suite
 
@@ -351,8 +352,9 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
   handmatige DoD-checklist van de QA-eigenaar, zonder PR-workflow.
 - **CIH-08**: a11y van de CI-sectie — Nederlandse caption als accessible name, zes kolomkoppen
   met `scope`, rijstructuur tegen de zes kolommen, run-link met `target`/`rel`, elf
-  kaartlabels, badge-name en tabvolgorde langs de run-links (4 tests in
-  `accessibility.spec.ts`).
+  kaartlabels, badge-name en tabvolgorde langs de run-links — **5 tests** (CIH-08a…e) in
+  `accessibility.spec.ts`, gemeten met `--list` in élke engine; CIH-08e is de
+  chromium-only tabvolgorde met conditional skip.
 - Waarheidsvulling stap 1: README (CI-run 63/63), PLAYWRIGHT §10 (80 tests), TESTPLAN
   §6.3 (1920×1080), §5.5 (BVA), §7 F6, §10 fase 2, §4 (`.open`-bullet),
   `CI-OVERVIEW.md` §12 punt 3 (`e2e/`) en `eslint.config.mjs` (`networkidle`).
@@ -705,6 +707,21 @@ samenvatting uit het geheugen.
   matrix. De history-JSON draagt 30 entries met run 84 als nieuwste en run 51 als oudste;
   zeven entries hebben `suiteTests` (148, 152, 157, 157, 165, 165, 470). Vier groene runs op
   dezelfde opbouw volgen; de opbouw mag tussendoor niet veranderen.
+- **Waarheidsvulling van de huidige-stand-claims (30 november 2026, in de werkbom)** — negen
+  claims stonden nog op de stand vóór de matrix: de CI-snippet en de nota in `TESTPLAN.md` §10.1
+  (Chromium-only install), de aanname in §3.3 ("alleen Chromium is een ondersteunde CI-browser"),
+  `TEST-SUITE-STATUS.md` §4.1 regel 8 en het werkbombullet van de CIH-06/07-bouw in §1,
+  `PLAYWRIGHT.md` §5 Config (de projectlijst met alleen `chromium` en `unit`),
+  `PLAN-DEPENDENCY-UPGRADES.md` §12 (de CI-install als Chromium-only), `EXPLORATORY-LOG.md` §1
+  EX-04 met de accessibility-suite als 21 tests, §5 met CIH-08 als 4 tests, en
+  `PLAN-HERO-SOFT-3D.md` §4 met de suite als 157 tests. De claims gaan naar de gemeten stand: de
+  drie engines in de CI-install en in beide configs, **24 accessibility-tests met CIH-08a…e
+  (5 tests)** in élke engine, en de telling **470 tests in 13 files**. De records per CI-run in
+  `CI-PLAYWRIGHT-HISTORY.md` en de closure hierboven blijven op hun toen gemeten stand — in runs
+  72 t/m 82 was de install Chromium-only en de suite had toen vier CIH-08-tests.
+  Documentatie-only: geen test, geen config, geen site-wijziging; de telling blijft
+  **470 tests in 13 files**, en `npm run check` en `npm run test:ci-summary` (**17/17**) zijn op
+  deze datum opnieuw gemeten groen.
 - **Twee besluiten bij de closure (30 november 2026):** de stabiliteitscriterium is
   herformuleerd op "5 opeenvolgende groene runs met dezelfde suite-opbouw", omdat de
   history-commit na élke run HEAD verplaatst en "op dezelfde commit" daarmee niet te leveren

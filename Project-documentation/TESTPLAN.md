@@ -150,7 +150,8 @@ kader gebruikt om de scope te bepalen en prioriteiten te onderbouwen.
 - Formward is een externe, niet-testbare dienst. De suite mockt het endpoint en
   bewijst daarmee de **afhandeling** van submit/redirect, niet de echte
   Formward-verwerking, e-mailontvangst of spamfiltergedrag.
-- Alleen Chromium is een ondersteunde CI-browser; Firefox/WebKit zijn fase 7.
+- De browsercases draaien in de drie engineprojecten `chromium`, `firefox` en `webkit`
+  (COMP-01, gebouwd 30 november 2026, §6.3 en §8.4); echte devices blijven handmatig.
 - Er is geen backend, auth of database; security- en performance-eisen blijven
   daarom beperkt tot statische site-eigenschappen.
 - De site is Nederlandstalig; i18n valt buiten scope.
@@ -733,16 +734,16 @@ jobs:
   gate:   # draait op élke push naar main; geen browserinstall, geen suite
     steps: npm ci → typecheck → lint → validate:html → test:ci-summary
   test:   # needs gate; de if op event_name houdt de suite weg van een push
-    steps: npm ci → check:site → playwright install --with-deps chromium
-           → npm run test → 3 artifact-uploads → ci-summary.mjs
-           → commit van de history-JSON (met [skip ci])
+    steps: npm ci → check:site → playwright install --with-deps chromium firefox
+           webkit → npm run test → 3 artifact-uploads (een 4e bij een rode run) →
+           ci-summary.mjs → commit van de history-JSON (met [skip ci])
 ```
 
-> **Uitgevoerd:** de workflow installeert alleen Chromium
-> (`npx playwright install --with-deps chromium`), want `playwright.config.ts`
-> definieert alleen het `chromium`-project. De vroegere beperking — alle engines
-> installeren bij één project — is in de werkbom opgelost (§10.3 punt 3,
-> BESTPRACTICES §18).
+> **Uitgevoerd (30 november 2026):** de workflow installeert de drie engines uit de matrix
+> — `npx playwright install --with-deps chromium firefox webkit` — want beide configs
+> definiëren de projecten `chromium`, `firefox` en `webkit` (`devices["Desktop Safari"]`).
+> De vroegere beperking — alle engines installeren bij één project — is damit opgelost
+> (§10.3 punt 3, BESTPRACTICES §18, `CI-OVERVIEW.md` §3 en §12).
 >
 > **Gebouwd:** de vierde poort `npm run test:ci-summary` — CIH-06, de datasuite op
 > `scripts/ci-summary.mjs` — staat in de keten na `validate:html` en vóór de
