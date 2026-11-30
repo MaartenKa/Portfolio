@@ -48,7 +48,7 @@ gemeten met `npx playwright test --list` (165 tests in 13 files).
 
 ## 4. Expliciet géén defect
 
-Deze vier bevindingen staan in de documentatie en zijn géén defect. Ze worden hier
+Deze zes bevindingen staan in de documentatie en zijn géén defect. Ze worden hier
 genoemd, zodat de registerlijst niet als afrekening van de site wordt gelezen.
 
 | Bevinding | Waarom géén defect | Waar gedekt |
@@ -57,6 +57,8 @@ genoemd, zodat de registerlijst niet als afrekening van de site wordt gelezen.
 | `404.html` en `privacy.html` hebben geen `.button`-elementen, dus het full-width-knopcontract geldt op 8 van de 10 pagina's | het contract gaat over knoppen; een assert op een lege lijst zou die twee pagina's onterecht laten falen | `ResponsivePage.expectViewportContract()` in `playwright/pages/responsive.page.ts`, `TEST-SUITE-STATUS.md` §2 |
 | `section.privacy-policy` heeft bewust géén `aria-label` | zonder accessible name is zo'n section geen landmark; de site-keus is expliciet en de suite dukt die keus niet af | `PLAYWRIGHT.md` §4, de per-pagina-structuurtest in `accessibility.spec.ts` |
 | Een 5xx/timeout van de live host tijdens een smoke-check | een omgevingsfout, geen site-defect; de preflight en de host-retry vangen het op, en de smoke-set heeft `retries: 0` zodat een blijvende hostfout als failure telt en niet als flaky | `scripts/site-check.mjs`, `BasePage.gotoWithRetry()`, `TESTPLAN.md` §12.1 (run #64: `testing.html` 503) |
+| De 302-`route.fulfill` van de Formward-mock faalt in Firefox en WebKit (10× in de matrixrun van 30 november 2026) | een Playwright-beperking van de engine, geen site-gedrag; de site post het formulier en de mock redirectt — de observable landing op `bedankt.html` is in élke engine gelijk na de fix | `playwright/fixtures/formward.mock.ts` (200 + `location.replace`), `TEST-SUITE-STATUS.md` §1 en §2, `TESTPLAN.md` §6.3 |
+| De letterlijke Tab-reeks vanaf de body: in WebKit bereikt Tab de links niet en in Firefox verschuift de form-control-ring (5 mislukkingen in de matrixrun) | het tab-model is engine-gedrag; de site-markup is in élke engine dezelfde — de markupvolgorde van de focusbaren en de `:focus-visible`-outline-token (2px/3px) zijn gemeten gelijk | `AccessibilityPage.expectFocusableOrder()` in élke engine, `expectKeyboardTrail()` chromium-only met conditional skip, `TESTPLAN.md` §6.3 en `TEST-SUITE-STATUS.md` §4.2 |
 
 ## 5. Stand van de open defects
 
@@ -77,12 +79,16 @@ eerste CI-run na de deploy van de 157-suite met de submit-guard — is binnen in
 `suiteTests` 157, `flaky` 0, `passRate` 100) — de nightly na die eerste bewijsrun. Runs 77
 (157/157) en 76 (152/152, `suiteTests` 152) zijn de voorgangers. De JSON telt 30 entries
 met vijf `suiteTests`-waarden: 148, 152, 157, 157 en 165.
-De open punten uit `TEST-SUITE-STATUS.md` §6 stap 8 (cross-browser, Lighthouse en
-visual baselines) zijn besluiten, geen defecten. De pre-deploy gate (stap 7) is op
+De open punten uit `TEST-SUITE-STATUS.md` §6 stap 8 zijn besluiten, geen defecten:
+**cross-browser is gebouwd op 30 november 2026** (drie engineprojecten in beide configs,
+`COMP-01` in `TESTPLAN.md` §8.4) en de 15 matrix-mislukkingen zijn getrieerd als
+engine-annames, niet als site-defect (zie §4 hierboven). Open blijven de besluiten over
+Lighthouse (PERF-01) en visual baselines (VIS-01). De pre-deploy gate (stap 7) is op
 29 november 2026 gebouwd op de kwaliteitspoorten en in de CI bewezen in runs 79 en 80 — de
 eerste twee pushes naar `main` na de gate-commit, met het `gate`-job op `success` en het
 `test`-job op `skipped`. Open bewijspunten blijven het CI-bewijs van de
-failure-artefacten tot de eerste rode CI-run; het CI-bewijs van de 165-suite is binnen in run 81
+failure-artefacten tot de eerste rode CI-run, en het CI-bewijs van de **470-opbouw** tot de
+eerste run na de matrix-commit; het CI-bewijs van de 165-suite is binnen in run 81
    (29 november 2026, `workflow_dispatch`, 165/165, `suiteTests` 165, `flaky` 0), en het
    `gate`-job draaide in die run mee op `success` vóór de suite; dat zijn geen defecten.
 
