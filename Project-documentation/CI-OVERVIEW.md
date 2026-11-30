@@ -388,7 +388,7 @@ met het besluit en `TEST-SUITE-STATUS.md` §6 stap 7. Het CI-bewijs van de gate 
 binnen: in runs 79 en 80, de eerste twee pushes naar `main` na de gate-commit, draaide
 het gate-job op success met alle acht stappen en stond het test-job op skipped, en in run 81
    (`workflow_dispatch`, 29 november 2026) draaide het gate-job mee op success vóór de eerste
-   groene 165-suite-run — precies
+   groene 165-suite-run, en in run 84 (30 november 2026) draaide het gate-job mee op success vóór de eerste CI-run van de 470-opbouw — precies
 wat de `if` op `github.event_name` voorschrijft.
 
 ## 8. Wat er mis kan gaan, en hoe het afgevangen wordt
@@ -501,7 +501,7 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    de eerste CI-run van de 157-suite: 157/157, `suiteTests` 157; de nightly in run 78
    bevestigde die stand (157/157, `suiteTests` 157, `flaky` 0), en run 81
     (`workflow_dispatch` op 29 november 2026 om 20:49 UTC) is de eerste CI-run van de 165-suite:
-    165/165, `suiteTests` 165, `flaky` 0, `passRate` 100, jobduur 1 m 18 s.
+    165/165, `suiteTests` 165, `flaky` 0, `passRate` 100, jobduur 1 m 18 s; de nightly in run 82 (30 november 2026) bevestigde die 165-opbouw (165/165, `suiteTests` 165, `flaky` 0), en **run 84 (30 november 2026, `workflow_dispatch` om 13:49 UTC op commit `e23b513`) is de eerste CI-run van de 470-opbouw: 464 geslaagd, 6 conditional skips in `firefox` en `webkit`, 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, jobduur 5 m 58 s op 1 worker.**
    `accessibility/` is gevuld (24 tests, inclusief CIH-08a…e) en
     `unit/` met de datasuites CIH-06/07 (9) en CIH-09 (8), 17 tests zonder browser. De
     datasuite-poort draaide
@@ -520,7 +520,7 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    schreef de eerste entry met `suiteTests` (148), run 76 de eerste entry van de
    152-suite (`suiteTests` 152) en run 77 de eerste entry van de 157-suite
    (`suiteTests` 157); de nightly in run 78 schreef de vierde entry met `suiteTests` (157) en
-    run 81 de vijfde, met `suiteTests` **165** — de eerste producerwaarde van de 165-suite op de
+    run 81 de vijfde met `suiteTests` **165**, run 82 de zesde (165, de nightly) en run 84 de zevende met `suiteTests` **470** — de eerste producerwaarde van de matrix-opbouw op de
     kaart.
    De kaart op `automation.html` leest dus de
    producer-waarde, niet de valback.
@@ -535,9 +535,9 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    `Running 139 tests` in run 72 en 152 tests in run 76, en de history-records op
    `main` bevatten die runs — run 72 met 135 geslaagd en 4 faalden, run 73 met 139
    geslaagd, 0 faalden en `passRate` 100, run 75 met `suiteTests` 148, run 76 met
-   `suiteTests` 152, run 77 met `suiteTests` 157, run 78 met `suiteTests` 157 en run 81 met `suiteTests` 165 —
+   `suiteTests` 152, run 77 met `suiteTests` 157, run 78 met `suiteTests` 157, run 81 met `suiteTests` 165, run 82 met `suiteTests` 165 (nightly) en run 84 met `suiteTests` **470** —
     de eerste CI-run van de 165-suite (165/165, `flaky` 0, `passRate` 100, `workflow_dispatch` op
-    29 november 2026).
+    29 november 2026), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`).
 7. **De suite draait tegen de live site.** Nieuwe UI-tests slagen pas ná deploy plus
    de cache-periode uit §11. Voor lokaal werk aan `docs/` staat er een vaste
    hulpm-config in de repo: `playwright.local.config.ts` (`npm run test:local`,
@@ -555,12 +555,14 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    test-job overgeslagen) en run 80 (`… CIH-06/07/09`, `success` in 1 m 2 s, test-job
    overgeslagen) — draaiden het `gate`-job op `main`. In run 81 (`workflow_dispatch`,
     29 november 2026) draaide de gate mee op `success` vóór de eerste groene 165-suite-run
-    (165/165), en de upload-stap voor de failure-artefacten stond op `skipped` omdat die run groen
+    (165/165) en in run 84 (30 november 2026, dispatch om 13:49 UTC op commit `e23b513`) vóór de eerste CI-run van de 470-opbouw (464 geslaagd + 6 conditional skips, `suiteTests` 470, `passRate` 100), en de upload-stap voor de failure-artefacten stond op `skipped` omdat die run groen
     was.
    De browserinstall is **drie engines** (`--with-deps chromium firefox webkit`), want de
    configs definiëren de projecten `chromium`, `firefox` en `webkit` — de
    compatibiliteitsmatrix van `TESTPLAN.md` §6.3, gebouwd 30 november 2026. In runs 72 t/m
-   81 was de install Chromium-only, zoals de tabellen hierboven meten.
+   81 en 82 was de install Chromium-only, zoals de tabellen hierboven meten; in run 84 installeerde
+   de runner de drie matrix-engines, en de `skipped`-6 van de letterlijke Tab-reeks in `firefox`
+   en `webkit` werden toen voor het eerst in de CI geteld.
 9. **De runner heeft bredere system-fonts dan de lokale machine.** De
    responsive-check "geen horizontale scroll" meet documentbreedte, en die is
    font-metric-afhankelijk. In run 72 faalden vier RESP-01-cases op de smalle viewports,
