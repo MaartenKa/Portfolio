@@ -1,5 +1,6 @@
 // Portfolio — playwright.config.ts
-// Standaardconfig: de suite draait tegen de live GitHub Pages-site.
+// Standaardconfig: de suite draait tegen de live GitHub Pages-site, in drie
+// browserprojecten (chromium, firefox, webkit) plus het browserloze `unit`-project.
 
 import { defineConfig, devices } from "@playwright/test";
 
@@ -35,16 +36,36 @@ export default defineConfig({
     video: "retain-on-failure",
   },
 
+  // De compatibiliteitsmatrix uit TESTPLAN.md §5.4 (Compatibility, ⭐⭐⭐⭐) en §6.3:
+  // élke browser-test draait in drie engines. De suites zelf zijn onveranderd — de
+  // matrix is config, niet extra testcode. `devices["Desktop Safari"]` is de
+  // WebKit-descriptor (defaultBrowserType `webkit`), de officiële Playwright-
+  // conventie voor het WebKit-project.
+  // De datasuite in `tests/unit` draait in het browserloze `unit`-project; de drie
+  // browserprojecten lopen die map dus over.
   projects: [
     {
       name: "chromium",
-
-      // De datasuite in `tests/unit` draait in het browserloze `unit`-project;
-      // dit project loopt die map dus over.
       testIgnore: "**/tests/unit/**",
 
       use: {
         ...devices["Desktop Chrome"],
+      },
+    },
+    {
+      name: "firefox",
+      testIgnore: "**/tests/unit/**",
+
+      use: {
+        ...devices["Desktop Firefox"],
+      },
+    },
+    {
+      name: "webkit",
+      testIgnore: "**/tests/unit/**",
+
+      use: {
+        ...devices["Desktop Safari"],
       },
     },
     {
