@@ -399,9 +399,10 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
   trace en screenshot van **élke** run, headed browser en open HTML-rapport.
   Standaard (`npm run test:local`) blijft de lichte retain-on-failure-stand.
 - `fullyParallel: true`; CI: 2 retries + 1 worker + `forbidOnly`
-- Projecten: **chromium** (Desktop Chrome) en **unit** (CIH-06/07). Het `unit`-project is
-  een niet-browser project zonder `devices`-use en zonder `page`-fixture; het heeft een
-  eigen `testDir` `./playwright/tests/unit`, en het chromium-project negeert die map met
+- Projecten: **chromium** (Desktop Chrome), **firefox** (Desktop Firefox), **webkit**
+  (`devices["Desktop Safari"]`) en **unit** (CIH-06/07/09). Het `unit`-project is een
+  niet-browser project zonder `devices`-use en zonder `page`-fixture; het heeft een
+  eigen `testDir` `./playwright/tests/unit`, en élk browserproject negeert die map met
   `testIgnore: "**/tests/unit/**"`, zodat geen spec twee keer draait.
 - Gate-config `playwright.unit.config.ts`: de CI-poort draait ermee
   (`npm run test:ci-summary`) met `reporter: [["list"]]`, een eigen
