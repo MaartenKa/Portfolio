@@ -72,14 +72,15 @@ zijn dekingspunten, geen defecten.
 Er is **geen open bewijs meer** voor de opgeheven defecten: het CI-bewijs van D-08 — de
 eerste CI-run na de deploy van de 157-suite met de submit-guard — is binnen in **run 77**
 (28 november 2026, `workflow_dispatch` op commit `2bcd50a`, 157/157, `suiteTests` 157,
-`flaky` 0, `passRate` 100). De laatste CI-record in `docs/data/playwright-history.json` is **run 81**
+`flaky` 0, `passRate` 100). De laatste CI-record in `docs/data/playwright-history.json` is **run 84** (30 november 2026 om 13:49 UTC, `event: workflow_dispatch`, commit `e23b513`: 464 geslaagd, **6 conditional skips** in `firefox` en `webkit`, 0 faalden, `flaky` 0, `suiteTests` **470**, `passRate` 100, jobduur 5 m 58 s op 1 worker, `gate` mee op `success`) — de eerste CI-run van de 470-opbouw. De records ervoor zijn de nightly in **run 82** (30 november 2026 om 00:10 UTC, commit `6f668ca`, 165/165, `suiteTests` 165, `flaky` 0) en **run 81**
    (29 november 2026 om 20:53 UTC, `event: workflow_dispatch`, 165/165, `suiteTests` 165,
    `flaky` 0, `passRate` 100, jobduur 1 m 18 s) — de eerste CI-run van de 165-suite, gestart als
    opvang van de gemiste nightly. De vorige record is
 **run 78** (28 november 2026 om 23:41 UTC, `event: schedule`, commit `2df3710`, 157/157,
 `suiteTests` 157, `flaky` 0, `passRate` 100) — de nightly na die eerste bewijsrun. Runs 77
 (157/157) en 76 (152/152, `suiteTests` 152) zijn de voorgangers. De JSON telt 30 entries
-met vijf `suiteTests`-waarden: 148, 152, 157, 157 en 165.
+met zeven `suiteTests`-waarden: 148, 152, 157, 157, 165, 165 en 470; de oudste entry in de
+`--max=30`-kap is run 51.
 De open punten uit `TEST-SUITE-STATUS.md` §6 stap 8 zijn besluiten, geen defecten:
 **cross-browser is gebouwd op 30 november 2026** (drie engineprojecten in beide configs,
 `COMP-01` in `TESTPLAN.md` §8.4) en de 15 matrix-mislukkingen zijn getrieerd als
@@ -88,10 +89,14 @@ Lighthouse (PERF-01) en visual baselines (VIS-01). De pre-deploy gate (stap 7) i
 29 november 2026 gebouwd op de kwaliteitspoorten en in de CI bewezen in runs 79 en 80 — de
 eerste twee pushes naar `main` na de gate-commit, met het `gate`-job op `success` en het
 `test`-job op `skipped`. Open bewijspunten blijven het CI-bewijs van de
-failure-artefacten tot de eerste rode CI-run, en het CI-bewijs van de **470-opbouw** tot de
-eerste run na de matrix-commit; het CI-bewijs van de 165-suite is binnen in run 81
-   (29 november 2026, `workflow_dispatch`, 165/165, `suiteTests` 165, `flaky` 0), en het
-   `gate`-job draaide in die run mee op `success` vóór de suite; dat zijn geen defecten.
+failure-artefacten tot de eerste rode CI-run, en de 5-groene-runs-metric van `TESTPLAN.md` §11
+op de **470-opbouw** — die staat op 1 van 5. Het CI-bewijs van de **470-opbouw** is binnen in
+**run 84** (30 november 2026 om 13:49 UTC, `workflow_dispatch`: 464 geslaagd + 6 conditional
+skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker), en het
+CI-bewijs van de 165-suite is binnen in run 81
+   (29 november 2026, `workflow_dispatch`, 165/165, `suiteTests` 165, `flaky` 0) en in de nightly
+   in run 82 (30 november 2026, 165/165, `suiteTests` 165, `flaky` 0); het `gate`-job draaide in
+   beide runs mee op `success` vóór de suite, en in run 84 eveneens — dat zijn geen defecten.
 
 ## 6. Conventies voor nieuwe records
 
