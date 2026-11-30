@@ -283,9 +283,68 @@ export class AccessibilityPage extends BasePage {
     ).not.toContain("field-honeypot");
   }
 
-  /** A11Y-01: de focus-indicator op het element dat met het toetsenbord is bereikt. */
+  /**
+   * A11Y-01: de focusbare elementen in markupvolgorde — de engine-neutrale kern
+   * van het tabcontract.
+   *
+   * De tabvolgorde is de documentvolgorde van de focusbare elementen zonder
+   * `tabindex`, en die volgorde is in élke engine gelijk. Het Tab-toetsen-gedrag
+   * zelf is niet engine-neutraal: in WebKit bereikt Tab vanaf de body de links
+   * niet (full-keyboard-access staat uit), en in Firefox vormen de form controls
+   * een eigen tab-ring. De letterlijke Tab-reeks wordt daarom in het chromium-
+   * project getest (`expectKeyboardTrail`); deze assert bewijst het contract in
+   * alle drie de engines (BESTPRACTICES §17 en §22).
+   *
+   * @param expected - De verwachte testid-reeks uit `test-data.ts`.
+   */
+  async expectFocusableOrder(expected: readonly string[]): Promise<void> {
+    const markers = await this.page.evaluate(() => {
+      const nodes = Array.from(
+        document.querySelectorAll<HTMLElement>(
+          'a[href], button, input, textarea, [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+
+      // Een `display:none`-element is niet focusbaar, dus buiten de reeks.
+      return nodes
+        .filter((element) => element.offsetParent !== null)
+        .map((element) => {
+          const testId = element.getAttribute("data-testid");
+          if (testId) return testId;
+          if (element.classList.contains("skip-link")) return "skip-link";
+          if (element.classList.contains("logo")) return "logo";
+          return element.tagName.toLowerCase();
+        });
+    });
+
+    expect(
+      markers[0],
+      "De focusbare elementen beginnen niet bij de skip-link",
+    ).toBe("skip-link");
+    expect(
+      markers[1],
+      "De focusbare elementen gaan niet door de logo-link",
+    ).toBe("logo");
+
+    const ids = markers.filter((marker) => expected.includes(marker));
+    expect(
+      ids,
+      "De focusbare elementen van de testids wijken af van het testcontract",
+    ).toEqual([...expected]);
+    expect(
+      ids,
+      "Het honeypot-veld mag niet focusbaar zijn via het toetsenbord",
+    ).not.toContain("field-honeypot");
+  }
+
+  /**
+   * A11Y-01: de focus-indicator is zichtbaar op het element dat met het
+   * toetsenbord is bereikt. De skip-link is het eerste focusbare element, dus
+   * de focus wordt daar gezet — dat is engine-neutraal, terwijl Tab vanaf de
+   * body in WebKit de pagina niet in gaat.
+   */
   async expectVisibleFocusIndicator(): Promise<void> {
-    await this.page.keyboard.press("Tab");
+    await this.skipLink.focus();
 
     const outline = await this.page.evaluate(() => {
       const active = document.activeElement as HTMLElement;
@@ -601,6 +660,30 @@ export class AccessibilityPage extends BasePage {
     expect(
       trail,
       `De toetsenbordvolgorde langs de run-links is ${trail.join(", ")}`,
+    ).toEqual([...names]);
+  }
+
+  /**
+   * CIH-08: de run-links in de geschiedenis staan in de volgorde van de rijen.
+   * De markupvolgorde is de bron van de tabvolgorde en is engine-neutraal; de
+   * letterlijke Tab-reeks langs de links staat in het chromium-project
+   * (`expectRunLinksInTabOrder`), omdat Tab-vanaf-link in WebKit de pagina
+   * verlaat en in Firefox door de form-control-ring verschuift.
+   *
+   * @param names - De runnamen in rijvolgorde, bijvoorbeeld `Run 74`.
+   */
+  async expectRunLinksInMarkupOrder(names: readonly string[]): Promise<void> {
+    const texts = await this.page.evaluate(() => {
+      const body = document.querySelector('[data-testid="ci-history-body"]');
+
+      return Array.from(body?.querySelectorAll("a") ?? []).map(
+        (link) => link.textContent?.trim() ?? "",
+      );
+    });
+
+    expect(
+      texts,
+      `De run-links staan niet in rijvolgorde in de markup: ${texts.join(", ")}`,
     ).toEqual([...names]);
   }
 }

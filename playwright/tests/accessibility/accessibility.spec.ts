@@ -36,18 +36,22 @@ test.describe("Accessibility test – Structuur per pagina (A11Y-02, A11Y-03)", 
 });
 
 test.describe("Accessibility test – Toetsenbordnavigatie (A11Y-01)", () => {
-  test("A11Y-01: het toetsenbord loopt de contractvolgorde over de homepage", async ({
+  // De engine-neutrale kern van het tabcontract: de markupvolgorde van de
+  // focusbare elementen is in élke engine gelijk, en dat is wat de site moet
+  // halen. De focus-indicator wordt op de skip-link gemeten, dus op een element
+  // dat in élke engine focuikbaar is.
+  test("A11Y-01: de focusbare elementen volgen de markupvolgorde op de homepage", async ({
     a11yPage,
   }) => {
     await a11yPage.navigateTo("index.html");
-    await a11yPage.expectKeyboardTrail(HOME_TAB_TRAIL);
+    await a11yPage.expectFocusableOrder(HOME_TAB_TRAIL);
   });
 
-  test("A11Y-01: het toetsenbord laat het honeypot-veld in het contactformulier overslaan", async ({
+  test("A11Y-01: de focusbare elementen volgen de markupvolgorde in het contactformulier", async ({
     a11yPage,
   }) => {
     await a11yPage.navigateTo("contact.html");
-    await a11yPage.expectKeyboardTrail(CONTACT_TAB_TRAIL);
+    await a11yPage.expectFocusableOrder(CONTACT_TAB_TRAIL);
   });
 
   test("A11Y-01: de focus-indicator is zichtbaar bij toetsenbordnavigatie", async ({
@@ -55,6 +59,31 @@ test.describe("Accessibility test – Toetsenbordnavigatie (A11Y-01)", () => {
   }) => {
     await a11yPage.navigateTo("index.html");
     await a11yPage.expectVisibleFocusIndicator();
+  });
+
+  // De letterlijke Tab-reeks vanaf de body is engine-gevoelig, niet site-
+  // defect: in WebKit bereikt Tab vanaf de body de links niet (full-keyboard-
+  // access staat in die build uit) en in Firefox vormen de form controls een
+  // eigen tab-ring. De matrixrun van november 2026 mat beide. De markupvolgorde-
+  // asserts hierboven dekken het contract in alle drie de engines; dit
+  // describe-blok bewijst de letterlijke toetsenbordreeks in het chromium-
+  // project (BESTPRACTICES §17 en §22, TESTPLAN.md §6.3).
+  test.describe("letterlijke Tab-reeks (chromium)", () => {
+    test.skip(({ browserName }) => browserName !== "chromium");
+
+    test("A11Y-01: het toetsenbord loopt de contractvolgorde over de homepage", async ({
+      a11yPage,
+    }) => {
+      await a11yPage.navigateTo("index.html");
+      await a11yPage.expectKeyboardTrail(HOME_TAB_TRAIL);
+    });
+
+    test("A11Y-01: het toetsenbord laat het honeypot-veld in het contactformulier overslaan", async ({
+      a11yPage,
+    }) => {
+      await a11yPage.navigateTo("contact.html");
+      await a11yPage.expectKeyboardTrail(CONTACT_TAB_TRAIL);
+    });
   });
 });
 
@@ -183,7 +212,7 @@ test.describe("Accessibility test – CI-sectie van automation.html (CIH-08)", (
     await a11yPage.expectRowShape(1, CI_TABLE_COLUMNS.length);
   });
 
-  test("CIH-08d: de CI-kaarten blijven leesbaar en de run-links zijn toetsenbordbereikbaar in rijvolgorde", async ({
+  test("CIH-08d: de CI-kaarten blijven leesbaar en de run-links staan in rijvolgorde", async ({
     a11yPage,
     ciHistoryPage,
   }) => {
@@ -195,9 +224,28 @@ test.describe("Accessibility test – CI-sectie van automation.html (CIH-08)", (
       CI_STATUS_BADGE_LABEL,
       CI_STATUS_BADGE_ALT,
     );
-    await a11yPage.expectRunLinksInTabOrder(
-      CI_STATUS_BADGE_LABEL,
-      CI_SECTION_RUN_NAMES,
-    );
+    // De rijvolgorde van de run-links is de markupvolgorde: engine-neutraal. De
+    // letterlijke Tab-reeks langs die links staat in het volgende describe-blok.
+    await a11yPage.expectRunLinksInMarkupOrder(CI_SECTION_RUN_NAMES);
+  });
+
+  // In WebKit verlaat Tab-vanaf-link de pagina en in Firefox schuift de form-
+  // control-ring de reeks: de letterlijke tabvolgorde langs de run-links is een
+  // chromium-contract, niet een site-defect (matrixrun november 2026).
+  test.describe("run-links in tabvolgorde (chromium)", () => {
+    test.skip(({ browserName }) => browserName !== "chromium");
+
+    test("CIH-08e: de run-links zijn toetsenbordbereikbaar in tabvolgorde", async ({
+      a11yPage,
+      ciHistoryPage,
+    }) => {
+      await ciHistoryPage.mockHistory(CI_SECTION_RUNS);
+      await a11yPage.navigateTo("automation.html");
+
+      await a11yPage.expectRunLinksInTabOrder(
+        CI_STATUS_BADGE_LABEL,
+        CI_SECTION_RUN_NAMES,
+      );
+    });
   });
 });
