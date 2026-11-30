@@ -443,11 +443,13 @@ npx playwright test
 
 Installeer alleen browsers die de pipeline daadwerkelijk nodig heeft.
 
-> **Projectstatus:** `playwright.yml` installeert alleen Chromium
-> (`npx playwright install --with-deps chromium`), want er is één `chromium`-project
-> in `playwright.config.ts` en `playwright.local.config.ts`. De vroegere beperking —
-> alle engines bij één project — is opgelost en in de CI bevestigd. Zie `TESTPLAN.md` §10.1
-> en §10.3 punt 3.
+> **Projectstatus:** `playwright.yml` installeert de drie engines die de configs als project
+> definiëren — `npx playwright install --with-deps chromium firefox webkit` — omdat
+> `playwright.config.ts` en `playwright.local.config.ts` de projecten `chromium`, `firefox`
+> en `webkit` kennen (compatibiliteitsmatrix, `TESTPLAN.md` §6.3 en §8.4 COMP-01, gebouwd
+> 30 november 2026). De vroegere beperking — alle engines bij één project — is opgelost; de
+> rule "installeer alleen wat de pipeline nodig heeft" is damit onveranderd, want de matrix
+> is nu de deckingsvereiste van Compatibility. Zie `TESTPLAN.md` §10.1 en §10.3 punt 3.
 
 De runner is niet de lokale machine: de system-uitvalfont is er breder. Een layout-assert
 op documentbreedte ("geen horizontale scroll") is environment-gevoelig, dus een groene

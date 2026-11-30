@@ -34,7 +34,8 @@
 ## 3. Trace testcase ↔ defect
 
 De kolom **Locatie** is het bewijs dat de testcase in de suite staat; de tellingen zijn
-gemeten met `npx playwright test --list` (165 tests in 13 files).
+gemeten met `npx playwright test --list` (**470 tests in 13 files** — 151 browser-cases in
+élke van de drie engineprojecten + 17 datasuite, meting 30 november 2026).
 
 | Defect | Testcase-ID | Locatie van de testcase | Wat de testcase na de fix bewijst |
 | --- | --- | --- | --- |

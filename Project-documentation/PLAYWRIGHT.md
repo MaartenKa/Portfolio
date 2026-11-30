@@ -86,7 +86,7 @@ network mocking, CI-ready configuratie).
 │       ├── functional/mobile-menu-functional.spec.ts
 │       ├── functional/ci-history-functional.spec.ts
 │       ├── functional/footer-functional.spec.ts
-│       ├── accessibility/accessibility.spec.ts  # A11Y-01…A11Y-04 + CIH-08 (21 tests)
+│       ├── accessibility/accessibility.spec.ts  # A11Y-01…A11Y-04 + CIH-08a…e (24 tests)
 │       ├── content-integrity/content-integrity.spec.ts # LINK-01, LINK-02, IMG-01 (11 tests)
 │       ├── seo/seo.spec.ts   # SEO-01…SEO-04 (32 tests)
 │       ├── responsive/responsive.spec.ts # RESP-01 (8 tests op 7 viewports)
