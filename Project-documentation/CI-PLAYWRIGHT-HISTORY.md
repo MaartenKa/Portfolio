@@ -263,8 +263,9 @@ De relevante CI-stappen:
 - **Vier poorten en de browserinstall vóór de suite** — `npm run typecheck`, `npm run lint`,
   `npm run test:ci-summary` (CIH-06/07/09: de datasuite van 17 tests in
   het browserloze `unit`-project, via `playwright.unit.config.ts`), dan de preflight
-  hieronder, dan `npx playwright install --with-deps chromium`: alleen Chromium, want de
-  configs kennen één `chromium`-project. De datasuite draait dus vóór de browserinstall,
+  hieronder, dan `npx playwright install --with-deps chromium firefox webkit`: de drie
+  engines die de configs als project definiëren (`chromium`, `firefox`, `webkit` —
+  compatibiliteitsmatrix, `TESTPLAN.md` §6.3). De datasuite draait dus vóór de browserinstall,
   met een eigen `outputDir` zodat de suite-rapporten voor `ci-summary.mjs` schoon blijven.
 
 0. **Check live site availability** — `npm run check:site` (`scripts/site-check.mjs`)
@@ -905,8 +906,9 @@ De uitvoeringsvorm van CIH-06/07/09 is november 2026 **gebouwd**: de Playwright-
 `playwright/tests/unit/site-check.spec.ts` (9 + 8 tests), geen `devices`-use, geen
 `page`-fixture, met `npm run test:ci-summary` als CI-poort
 vóór de browserinstall en de gate-config `playwright.unit.config.ts` (eigen `outputDir`,
-`list`-reporter, `retries: 0`). De suite telt 165 tests in 13 spec-bestanden (148 browser
-+ 17 datasuite, inclusief de zes E2E-flows, de vier CIH-08-tests en de vijf F8-tests);
+`list`-reporter, `retries: 0`). De suite telt **470 tests in 13 spec-bestanden** (151
+browser-cases in élke van de drie engineprojecten `chromium`, `firefox` en `webkit`
++ 17 datasuite, inclusief de zes E2E-flows, de vijf CIH-08-tests en de vijf F8-tests);
 project en
 poort staan in `playwright.config.ts`, `playwright.local.config.ts` en `package.json`.
 Run 72 heeft de poort in de CI gezet, met de datasuite vóór de browserinstall en een

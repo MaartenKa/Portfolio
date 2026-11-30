@@ -82,9 +82,10 @@ bijhouden" én "site publiceren".
    tests. De
    poort staat na `validate:html` en vóór `check:site` en de browserinstall, dus een
    rekenfout faalt zonder downloadkosten.
-8. **Browser** — `npx playwright install --with-deps chromium`: Chromium plus de
-   Linux-bibliotheken die Chromium nodig heeft. Alleen Chromium, want de configs
-   kennen én `chromium`-project.
+8. **Browsers** — `npx playwright install --with-deps chromium firefox webkit`: de drie
+   engines plus de Linux-bibliotheken die ze nodig hebben. Alleen de engines die de
+   configs kennen: `chromium`, `firefox` en `webkit` (compatibiliteitsmatrix,
+   `TESTPLAN.md` §6.3 en §8.4 COMP-01).
 9. **Tests** — `npm run test` → `playwright test`. De suite gaat naar
    `https://maartenka.github.io/Portfolio/`, dus de live site en niet lokaal.
 10. **Rapporten ontstaan** — `playwright/playwright-report/` (HTML) en
@@ -149,8 +150,9 @@ en **met welke rechten**.
   `validate:html` → `test:ci-summary`. Geen browserinstall, geen suite,
   `timeout-minutes: 10`.
 - Job `test` (`needs: gate`, `if: github.event_name != 'push'`): checkout →
-  setup-node → `npm ci` → `check:site` → Chromium installeren
-  (`--with-deps chromium`, want er is één `chromium`-project) → `npm run test` →
+  setup-node → `npm ci` → `check:site` → de drie engines installeren
+  (`--with-deps chromium firefox webkit`, want de configs definiëren de projecten
+  `chromium`, `firefox` en `webkit`) → `npm run test` →
   vier artifact-uploads (de vierde alleen bij een failure) → history-script → commit/push. De suite draait dus op
   nightly en dispatch, niet op een push: die test de live site, en die site
   staat pas na de Pages-deploy van de commit.
@@ -275,10 +277,10 @@ Twee dingen die opvallen:
 | `playwright/pages/responsive.page.ts` | Page object `ResponsivePage`: geen horizontale scroll, nav-contract per viewport, compacte layout (full-width knoppen, gestapelde hero-knoppen), hero-tilt, en `expectViewportContract()` met de viewport-vertakking in het page object |
 | `playwright/tests/responsive/responsive.spec.ts` | Responsive-suite (RESP-01, 8 tests) op 7 viewports uit `RESPONSIVE_VIEWPORTS`, alle 10 pagina's per viewport, inclusief de CSS-grenzen 850/849 en 500/499 |
 | `playwright/tests/unit/ci-summary.spec.ts` | **gebouwd (CIH-06/07)**: 9 datasuite-tests op `scripts/ci-summary.mjs` in het niet-browser `unit`-project — formules uit `stats`, `passRate`-afronding, `total = 0` en getalnormalisatie, `no-report`, `CI_SUMMARY_STATUS`, dedup op `runId`, `--max`-kappen en de CLI-args met de run-URL. Telling: 165 tests in 13 files |
-| `playwright/tests/unit/site-check.spec.ts` | **gebouwd (CIH-09, 30 november 2026)**: 8 datasuite-tests op de preflight `scripts/site-check.mjs` in het niet-browser `unit`-project — HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder retry, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding |
+| `playwright/tests/unit/site-check.spec.ts` | **gebouwd (CIH-09, 30 november 2026)**: 8 datasuite-tests op de preflight `scripts/site-check.mjs` in het niet-browser `unit`-project — HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder retry, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. Telling: **470 tests in 13 files** (151 browser-cases × 3 engines + 17 datasuite) |
 | `playwright/pages/flows.page.ts` | Page object `FlowPage`: journey-continuity voor de E2E-flows — landing op URL én `h1`, footerstate, run-link-contract en de 404-herstelroute |
 | `playwright/tests/e2e/e2e.spec.ts` | **gebouwd**: E2E-gebruikersflows (E2E-01…E2E-06, scenarios S1–S6) — navigatietour, contactjourney, mobiel menu, CI-dashboard, footerreis en 404-herstel. De pyramide-kern uit `TESTPLAN.md` §4 en §8.6 |
-| `playwright/tests/compatibility/`, `regression/` | Nu lege mappen: de plek waar cross-browser (fase 7) en een latere integriteitssuite komen. De gebruikersflows staan inmiddels in `e2e/`, de content-integriteit (LINK/IMG) en SEO in eigen mappen |
+| `playwright/tests/compatibility/`, `regression/` | Nu lege, gereserveerde mappen. **Cross-browser is gebouwd als config** (30 november 2026): de projecten `chromium`, `firefox` en `webkit` in beide playwright-configs, en de browserinstall van die drie engines in `playwright.yml` — dus de matrix heeft geen eigen spec-bestand. De gebruikersflows staan in `e2e/`, de content-integriteit (LINK/IMG) en SEO in eigen mappen |
 | `Project-documentation/` | `PLAYWRIGHT.md`, `TESTPLAN.md`, `TEST-SUITE-STATUS.md`, `BESTPRACTICES.md`, `CI-PLAYWRIGHT-HISTORY.md`, `DEFECT-LOG.md`, `EXPLORATORY-LOG.md` en dit bestand |
 
 Waarom `base.page.ts` zo belangrijk is voor de CI: de runtime-error check betekent
@@ -484,9 +486,10 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    `responsive/` (8 tests), en lokaal groen. Voor cross-browser staat fase 7 in het plan.
    **`e2e/` is gevuld:** de zes gebruikersflows S1–S6 (E2E-01…E2E-06) draaien in
    `playwright/tests/e2e/e2e.spec.ts` met page object `flows.page.ts`; doel G14, de
-   cases en de traceability staan in `TESTPLAN.md` §2, §8.6 en §15. De suite telt 165
-   tests in 13 spec-bestanden (148 browser + 17 datasuite, sinds de CIH-09-bouw van
-   30 november 2026). De CI-cijfers van run 72 toonden de 139-suite op de
+   cases en de traceability staan in `TESTPLAN.md` §2, §8.6 en §15. De suite telt **470**
+   tests in 13 spec-bestanden (151 browser-cases in élke van de drie engineprojecten
+   `chromium`, `firefox` en `webkit` + 17 datasuite, sinds de matrix van 30 november 2026).
+   De CI-cijfers van run 72 toonden de 139-suite op de
    runner met 135 geslaagd en 4 faalden — de RESP-01 op de smalle viewports (500, 499, 390
    en 320), door de bredere runner-uitvalfont; na de CSS-fix is dat in run 73 omgezet naar
    139 geslaagd en 0 faalden. Run 75 is de eerste CI-run met een `suiteTests`-entry (148/148)
@@ -495,7 +498,7 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    bevestigde die stand (157/157, `suiteTests` 157, `flaky` 0), en run 81
     (`workflow_dispatch` op 29 november 2026 om 20:49 UTC) is de eerste CI-run van de 165-suite:
     165/165, `suiteTests` 165, `flaky` 0, `passRate` 100, jobduur 1 m 18 s.
-   `accessibility/` is gevuld (21 tests) en
+   `accessibility/` is gevuld (24 tests, inclusief CIH-08a…e) en
     `unit/` met de datasuites CIH-06/07 (9) en CIH-09 (8), 17 tests zonder browser. De
     datasuite-poort draaide
    in runs 72 en 73 vóór de browserinstall; de CIH-07-stand met schema v2 is bewezen in
@@ -550,8 +553,10 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
     29 november 2026) draaide de gate mee op `success` vóór de eerste groene 165-suite-run
     (165/165), en de upload-stap voor de failure-artefacten stond op `skipped` omdat die run groen
     was.
-   De browserinstall is teruggebracht naar **Chromium alleen**
-   (`--with-deps chromium`), omdat de configs én `chromium`-project definiëren.
+   De browserinstall is **drie engines** (`--with-deps chromium firefox webkit`), want de
+   configs definiëren de projecten `chromium`, `firefox` en `webkit` — de
+   compatibiliteitsmatrix van `TESTPLAN.md` §6.3, gebouwd 30 november 2026. In runs 72 t/m
+   81 was de install Chromium-only, zoals de tabellen hierboven meten.
 9. **De runner heeft bredere system-fonts dan de lokale machine.** De
    responsive-check "geen horizontale scroll" meet documentbreedte, en die is
    font-metric-afhankelijk. In run 72 faalden vier RESP-01-cases op de smalle viewports,

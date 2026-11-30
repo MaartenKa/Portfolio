@@ -403,6 +403,18 @@ Test bewust op de browser engines die relevant zijn:
 
 Gebruik meerdere browser projects wanneer cross-browser gedrag onderdeel van het risico is.
 
+> **Projectstatus:** `playwright.config.ts` en `playwright.local.config.ts` definiëren sinds
+> 30 november 2026 drie projecten — `chromium` (`devices["Desktop Chrome"]`), `firefox`
+> (`devices["Desktop Firefox"]`) en `webkit` (`devices["Desktop Safari"]`, de descriptor met
+> `defaultBrowserType: "webkit"`). De 151 browser-cases draaien in élke engine, dus
+> 151 × 3 + 17 datasuite = 470 tests, en `playwright.yml` installeert precies die drie
+> engines. De matrix leverde drie engine-tekens op die niet als site-defect zijn getrieerd:
+> een 302-`route.fulfill` is Chromium-only (de Formward-mock redirectt nu via een
+> 200-response met `location.replace`), in WebKit bereikt Tab vanaf de body de links niet,
+> en in Firefox vormen de form controls een eigen tab-ring. De engine-neutrale assert is de
+> markupvolgorde van de focusbare elementen; de letterlijke Tab-reeks is chromium-only met
+> conditional skip (`TESTPLAN.md` §6.3 en §8.4 COMP-01, `TEST-SUITE-STATUS.md` §2).
+
 ## 18. CI
 
 CI moet minimaal:
