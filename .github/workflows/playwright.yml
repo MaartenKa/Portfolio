@@ -42,8 +42,16 @@ on:
       - 'docs/js/ts/**'
       - '.github/workflows/playwright.yml'
 
-  # Handmatig starten via GitHub Actions.
+  # Handmatig starten via GitHub Actions, met de vlag voor de VIS-01-baselines.
+  # De nightly schrijft nooit een baseline: de baseline-stand is een expliciete,
+  # bewuste handeling op de runner, waar de uitvalfont de maat is (`TESTPLAN.md`
+  # §8.4 en §6.3). Zie de stap `Regenerate VIS-01 baselines` in het `test`-job.
   workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: "VIS-01-baselines op de runner herbouwen en commiten"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -119,8 +127,11 @@ jobs:
     runs-on: ubuntu-latest
 
     # Beschermt tegen een run die door een haperende browserdownload of een
-    # vastgelopen suite tegen de 60-minutenlimiet van GitHub aanloopt.
-    timeout-minutes: 20
+    # vastgelopen suite tegen de 60-minutenlimiet van GitHub aanloopt. De LHCI-meting
+    # (PERF-01, tien pagina's) komt boven de suite uit, dus de limiet is op 25 gezet;
+    # de suite zelf heeft zijn eigen `globalTimeout` van 10 minuten in
+    # `playwright.config.ts`.
+    timeout-minutes: 25
 
     env:
       CI: "1"
@@ -161,8 +172,45 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit
 
+      # VIS-01: de baselines moeten op de runner ontstaan, want de uitvalfont van
+      # `ubuntu-latest` is de maat — niet de lokale "Segoe UI". De vier RESP-01-cases
+      # van run 72 faalden op de runner vóór de CSS-fix: de omgeving is de variabele,
+      # niet de markup (`TESTPLAN.md` §6.3). Alleen op een expliciete dispatch met de
+      # vlag aan; de nightly schrijft nooit een baseline.
+      - name: Regenerate VIS-01 baselines
+        if: ${{ github.event.inputs.update_baselines == 'true' }}
+        run: npx playwright test -c playwright.config.ts --project=visual --update-snapshots
+
+      # De nieuwe baselines gaan vóór de suite naar `main`, zodat de suite in dezelfde
+      # run tegen de runner-legte baselines vergelijkt. De commit eindigt op `[skip ci]`,
+      # dus de bot-push triggert geen tweede run (het bestaande anti-recursiepatroon).
+      - name: Commit VIS-01 baselines
+        if: ${{ github.event.inputs.update_baselines == 'true' && github.ref == 'refs/heads/main' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase --autostash origin ${{ github.ref }}
+          git add playwright/tests/visual/visual.spec.ts-snapshots
+          git diff --cached --quiet || git commit -m "chore(visual): update VIS-01 baselines [skip ci]"
+          git push origin HEAD:${{ github.ref }}
+
       - name: Run Playwright tests
         run: npm run test
+
+      # PERF-01: de Lighthouse-drempels uit `TESTPLAN.md` §5.2 — Performance ≥ 90,
+      # Accessibility ≥ 95, Best Practices ≥ 90, LCP < 2,5 s, CLS < 0,1 en TBT < 200 ms,
+      # plus de SEO-asserts per audit — op de tien live pagina's, niet-blokkerend zoals
+      # §10 fase 5 voorschrijft. De SEO-**category**-score is expliciet buiten de assert:
+      # de site is niet indexeerbaar (`noindex, nofollow` + `Disallow: /`), dus Lighthouse's
+      # `is-crawlable`-audit faalt en die category zakt naar 66 — een bewuste keus, vastgelegd
+      # als niet-defect in `DEFECT-LOG.md` §4. De meting is een target op een shared runner
+      # met simulatie-throttling, geen regressie-contract: een rode assert laat het `test`-job
+      # groen en de history-record intact, en de Lighthouse-rapporten staan als artifact.
+      # `ubuntu-latest` heeft Google Chrome, dus de runner heeft geen extra browser-
+      # download voor LHCI (BESTPRACTICES §18: installeer alleen wat nodig is).
+      - name: Run Lighthouse CI assertions
+        continue-on-error: true
+        run: npm run perf
 
       - name: Upload Playwright HTML report
         uses: actions/upload-artifact@v7
@@ -202,6 +250,17 @@ jobs:
         with:
           name: playwright-json-report
           path: playwright/test-results/report.json
+          retention-days: 30
+
+      # De Lighthouse-rapporten van PERF-01: de `.lighthouseci/`-map van LHCI is
+      # artifactgebied (`.gitignore`), niet de baseline. De artifact is de bewijsplek
+      # van de meetwaarden, want de assert op de drempel is niet-blokkerend.
+      - name: Upload Lighthouse reports
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && hashFiles('.lighthouseci/**') != '' }}
+        with:
+          name: lhci-reports
+          path: .lighthouseci/
           retention-days: 30
 
       - name: Upload Playwright history
