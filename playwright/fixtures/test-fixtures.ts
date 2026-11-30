@@ -12,6 +12,7 @@ import { NavigationPage } from "../pages/mobile.page";
 import { ResponsivePage } from "../pages/responsive.page";
 import { SeoPage } from "../pages/seo.page";
 import { FlowPage } from "../pages/flows.page";
+import { VisualPage } from "../pages/visual.page";
 
 /**
  * Getypeerde Playwright-fixtures voor de portfolio-suite.
@@ -32,6 +33,7 @@ type Fixtures = {
   seoPage: SeoPage;
   responsivePage: ResponsivePage;
   flowPage: FlowPage;
+  visualPage: VisualPage;
   formwardMock: FormwardMock;
 };
 
@@ -94,6 +96,12 @@ export const test = base.extend<Fixtures>({
   flowPage: async ({ page }, use) => {
     // De E2E-flows navigeren zelf per stap; de fixture levert de journey-asserts.
     await use(new FlowPage(page));
+  },
+
+  visualPage: async ({ page }, use) => {
+    // De visual-suite navigeert zelf per pagina × viewport; de fixture levert de
+    // snapshot-assert. De CI-sectie wordt door `ciHistoryPage` gemockt.
+    await use(new VisualPage(page));
   },
 });
 

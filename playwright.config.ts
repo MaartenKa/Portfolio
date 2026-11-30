@@ -46,7 +46,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: "**/tests/unit/**",
+      testIgnore: ["**/tests/unit/**", "**/tests/visual/**"],
 
       use: {
         ...devices["Desktop Chrome"],
@@ -54,7 +54,7 @@ export default defineConfig({
     },
     {
       name: "firefox",
-      testIgnore: "**/tests/unit/**",
+      testIgnore: ["**/tests/unit/**", "**/tests/visual/**"],
 
       use: {
         ...devices["Desktop Firefox"],
@@ -62,7 +62,7 @@ export default defineConfig({
     },
     {
       name: "webkit",
-      testIgnore: "**/tests/unit/**",
+      testIgnore: ["**/tests/unit/**", "**/tests/visual/**"],
 
       use: {
         ...devices["Desktop Safari"],
@@ -73,6 +73,21 @@ export default defineConfig({
       // start dit project geen browser, want de tests zijn Node-computatie.
       name: "unit",
       testDir: "./playwright/tests/unit",
+    },
+    {
+      // VIS-01: de visuele baselines. Chromium-only, want de baseline wordt op de
+      // runner met vaste fonts gelegd (`TESTPLAN.md` §8.4) en de engines renderen
+      // `backdrop-filter` verschillend (§6.3). De map is een eigen project, zodat
+      // de compatibiliteitsmatrix deze tests niet driemaal draait: de pixel-
+      // vergelijking is één contract, niet drie. De matrix blijft de dekking van
+      // Compatibility; de engine-neutraliteit van de site bewijst RESP-01 en de
+      // a11y-suite in élke engine.
+      name: "visual",
+      testMatch: "**/tests/visual/**/*.spec.ts",
+
+      use: {
+        ...devices["Desktop Chrome"],
+      },
     },
   ]
 
