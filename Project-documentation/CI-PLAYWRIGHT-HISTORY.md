@@ -641,8 +641,8 @@ echte CI-cijfers tonen.
    nightly daarna en run 81 met `suiteTests` 165 in de eerste CI-run van de 165-suite
    (`workflow_dispatch`, 29 november 2026, 165/165, `flaky` 0, `passRate` 100) — de CI-bewijsrun
    van de site-JS
-  nightly daarna — de CI-bewijsrun van de site-JS
-  (de submit-guard, als D-08 in `DEFECT-LOG.md`) is damit binnen.
+  met de nightly in run 82 die de 165-opbouw bevestigde (165/165, `suiteTests` 165, `flaky` 0), en met run 84, dat de eerste `suiteTests`-waarde van de **470-opbouw** schreef: **470** met 464 geslaagd en 6 conditional skips in `firefox` en `webkit` — de producer telt `suiteTests = total + skipped`, dus de `passRate` blijft 100
+  (de submit-guard, als D-08 in `DEFECT-LOG.md`) is damit binnen; de runs 82 en 84 zijn de CI-bewijzen van de 165- en van de 470-opbouw — zie §15.9 en §15.10.
   Zie `PLAN-CI-HISTORY-TESTS.md` §7 en `TEST-SUITE-STATUS.md` §2.
 - De gepubliceerde HTML bevat altijd de placeholders; de cijfers ontstaan pas in
   de DOM na de fetch. "Bron bekijken" is daarom nooit een bewijs van de cijfers.
@@ -745,8 +745,8 @@ Twee kanttekeningen bij dit record:
    de eerste entry met `suiteTests`), run 76 (152/152, `suiteTests` 152) en run 77 (157/157,
    `suiteTests` 157 — de eerste CI-run van de 157-suite). De nightly in run 78
    (`suiteTests` 157) bevestigde de 157-suite daarna, en de `workflow_dispatch` in run 81
-   (`suiteTests` 165) schreef de eerste producerwaarde van de 165-suite. Zie §15.4 t/m §15.7 en
-   §15.9, en
+   (`suiteTests` 165) schreef de eerste producerwaarde van de 165-suite, de nightly in run 82 bevestigde die opbouw (165/165, `suiteTests` 165, `flaky` 0), en run 84 schreef de eerste producerwaarde van de 470-opbouw (`suiteTests` 470, met 6 conditional skips). Zie §15.4 t/m §15.7, §15.9 en §15.10
+   en
    `PLAN-CI-HISTORY-TESTS.md` §9 met de conclusie 2 van dit hoofdstuk over de
    `schedule`-trigger.
 
@@ -785,10 +785,11 @@ Run 76 is de eerste CI-run van de volledige 152-suite, handmatig gestart op comm
 
 Daarmee is laag C — de keten — bewezen voor schema v2 én voor de a11y van de CI-sectie: de
 JSON die `main` en de Pages-site dragen, is door de producer zelf geschreven. De history-JSON
-is de bron van waarheid: 30 entries met `runNumber 81` als nieuwste; de `--max`-kap 30 laat
-   run 49 als oudste (runs 46 t/m 48 zijn uit de kap gevallen).
-En `suiteTests` staat in de entries van runs 75, 76, 77, 78 en 81, met de waarden 148, 152,
-   157, 157 en 165.
+is de bron van waarheid: 30 entries met `runNumber 84` als nieuwste; de `--max`-kap 30 laat
+   run 51 als oudste (runs 46 t/m 50 zijn uit de kap gevallen).
+En `suiteTests` staat in zeven entries — runs 75 (148), 76 (152), 77 (157), 78 (157), 81 (165),
+   82 (165) en 84 (470). De kaart "Suite omvang" op `automation.html` leest 470 uit de nieuwste
+   entry, en niet de `max(total)`-valback.
 
 ### 15.6 De 157-suite-run (run 77, `workflow_dispatch`)
 
@@ -856,15 +857,19 @@ pushes naar `main` na de gate-commit leverden het CI-bewijs van de pre-deploy ga
 
 Daarmee is de G12-claim "vóór deploy gevalideerd op de poorten" in de CI bewezen, en de
 `paths`-filter is gemeten zoals ontworpen: de documentatie-commits tussen de gate-commit en
-run 79 triggerden géén gate-run. De laatste CI-record op `main` is run 81 (165/165,
+run 79 triggerden géén gate-run. De laatste CI-record op `main` is run 84 (464 geslaagd + 6 conditional skips, `suiteTests` 470, §15.10); de nieuwste 165-suite-records zijn runs 82 en 81 (165/165,
    `suiteTests` 165), en run 78 (157/157,
 `suiteTests` 157) blijft de nieuwste 157-suite-record. Het CI-bewijs van de 165-suite is binnen
-   in run 81 (§15.9); het CI-bewijs
+   in runs 81 en 82 (§15.9), en het CI-bewijs van de 470-opbouw is binnen in run 84 (§15.10); het CI-bewijs
 van de failure-artefacten staat open. De nightly van 29 november (cron 18:17 UTC) werd niet
 uitgevoerd — de best-effort-scheduler, voor het eerst gemeten als gemiste dag — dus de eerste
 suite-run van de 165-suite was een handmatige `workflow_dispatch` — en die leverde
    run 81 (29 november 2026 om 20:49 UTC, 165/165, `suiteTests` 165, `flaky` 0, `passRate` 100,
    jobduur 1 m 18 s), waarin het `gate`-job mee draaide op `success`: zie §15.9.
+    De matrix-opbouw werd daarna handmatig gestart op 30 november 2026 om 13:49 UTC als run 84:
+    464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100,
+    5 m 58 s op 1 worker, met het `gate`-job mee op `success` — zie §15.10.
+
 
 ### 15.9 De eerste 165-suite-run (run 81, `workflow_dispatch`)
 
@@ -888,6 +893,35 @@ Daarmee is het CI-bewijs van de 165-suite binnen, en run 81 is de eerste groene 
 165-suite-opbouw in AC-05 van `TESTPLAN.md` §15.2 — vier groene runs van dezelfde opbouw volgen,
 per nightly of `workflow_dispatch`. Het CI-bewijs van de failure-artefacten staat open tot de
 eerste rode run.
+
+### 15.10 De eerste 470-suite-run (run 84, `workflow_dispatch`)
+
+Run 84 is de handmatige start van 30 november 2026 om 13:49 UTC op commit `e23b513` — de eerste
+CI-run op de matrix-opbouw van **470 tests in 13 spec-bestanden** (151 browser-cases × 3 engines
++ 17 datasuite). Per schakel, uit het record in `docs/data/playwright-history.json` en de
+jobstructuur van `playwright.yml`:
+
+| Schakel | Bewijsbron | Waarde |
+| ------- | ---------- | ------ |
+| Trigger | `event` | `workflow_dispatch` op `main` |
+| `gate`-job | `conclusion` | `success` — het `test`-job heeft `needs: gate`, dus de vier poorten draaiden vóór de suite |
+| Preflight | stap `Check live site availability` | `success` vóór de browserinstall |
+| Browserinstall | stap `Install Playwright browsers` | `npx playwright install --with-deps chromium firefox webkit` — de drie engines van de matrix, geen andere |
+| Tests | history-record | `total` **464**, `passed` **464**, `failed` 0, `flaky` 0, `skipped` **6** — 453 browser-cases (151 per engine), min de 3 chromium-only Tab-reeks-tests in `firefox` en `webkit`, plus de 17 datasuite-tests |
+| History-record | JSON op `main` | `runNumber` **84**, `runId` 46430694097, `suiteTests` **470**, `passRate` **100**, `flaky` 0, `durationMs` 358395 (5 m 58 s), `event` `workflow_dispatch`, `commit` `e23b513`, 1 worker op de runner |
+| Artefacten | artifactlijst van de run | `playwright-report`, `playwright-json-report` en `playwright-history`; de upload-stap voor de failure-artefacten stond op `skipped` omdat de run groen was |
+| Bot-commit en Pages | git-log en de Pages-build | `chore(ci): update Playwright history [skip ci]` op commit `6273f34` (de HEAD van de werkbom), daarna de Pages-deploy — de kaart "Suite omvang" op `automation.html` toont 470 uit `suiteTests` |
+
+De zes skips zijn het CI-bewijs van de chromium-only conventie: de letterlijke Tab-reeks vanaf de
+body is een contract dat in één engine geldt (`TESTPLAN.md` §6.3 en §8.4 COMP-01), en de
+engine-neutrale markupvolgorde-asserts dragen in élke engine. Playwright telt een conditional
+skip niet als failure, en de producer telt `suiteTests = total + skipped`, dus de `passRate` is
+100 en de kaart leest 470.
+
+Voor AC-05 van `TESTPLAN.md` §15.2 is dit de eerste groene run van 5 op deze opbouw; vier runs op
+dezelfde opbouw volgen, per nightly (cron `17 18 * * *`) of dispatch. De jobduur steeg van
+1 m 18 s (run 81, 165-suite) naar 5 m 58 s — binnen de `timeout-minutes: 20` van het `test`-job
+en de `globalTimeout` van 10 min in `playwright.config.ts`, met `workers: 1` in CI.
 
 ## 16. Testsoort en vervolgplan
 
@@ -919,4 +953,4 @@ suite groen: 139 geslaagd, 0 faalden en `passRate` 100. De 152-suite met schema 
 de eerste 157-suite-run, met de vijf F8-tests mee) en de nightly in run 78 (157/157,
 `suiteTests` 157, `flaky` 0), en run 81 (`workflow_dispatch`, 29 november 2026) met 165/165,
    `suiteTests` 165, `flaky` 0 en `passRate` 100 — de eerste CI-run van de 165-suite, met de
-   17 datasuite-tests en het `gate`-job mee op `success`. Zie §15.4 t/m §15.7 en §15.9.
+   17 datasuite-tests en het `gate`-job mee op `success`; de nightly in run 82 bevestigde die 165-opbouw (165/165, `suiteTests` 165, `flaky` 0), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`, de drie engines geïnstalleerd). Zie §15.4 t/m §15.7, §15.9 en §15.10.
