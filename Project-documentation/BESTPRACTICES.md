@@ -407,8 +407,9 @@ Gebruik meerdere browser projects wanneer cross-browser gedrag onderdeel van het
 > 30 november 2026 drie projecten — `chromium` (`devices["Desktop Chrome"]`), `firefox`
 > (`devices["Desktop Firefox"]`) en `webkit` (`devices["Desktop Safari"]`, de descriptor met
 > `defaultBrowserType: "webkit"`). De 151 browser-cases draaien in élke engine, dus
-> 151 × 3 + 17 datasuite = 470 tests, en `playwright.yml` installeert precies die drie
-> engines. De matrix leverde drie engine-tekens op die niet als site-defect zijn getrieerd:
+> 151 × 3 + 20 visual + 17 datasuite = 490 tests, en `playwright.yml` installeert precies die drie
+> engines — de visual-suite (VIS-01) draait chromium-only in een eigen project, omdat de
+> baseline één contract in één engine is (§37). De matrix leverde drie engine-tekens op die niet als site-defect zijn getrieerd:
 > een 302-`route.fulfill` is Chromium-only (de Formward-mock redirectt nu via een
 > 200-response met `location.replace`), in WebKit bereikt Tab vanaf de body de links niet,
 > en in Firefox vormen de form controls een eigen tab-ring. De engine-neutrale assert is de
@@ -1047,6 +1048,33 @@ Een comment is klaar wanneer hij:
 - bij een publieke API de juiste JSDoc/TSDoc-tags heeft;
 - geen verouderde verwijzing of dode code bevat;
 - in een gegenereerd bestand via de bron is aangepast.
+
+## 37. Visuele baselines en Lighthouse (PERF-01 en VIS-01)
+
+Conventies voor de twee meetbare nicht-functionele practiceen uit fase 5.
+
+- **De baseline is één contract in één engine.** De visual-suite draait in een eigen
+  `visual`-project (chromium), niet in de compatibiliteitsmatrix: de pixelvergelijking
+  heeft geen waarde in drie engines, want `backdrop-filter` en font-rendering zijn daar
+  niet gelijk. De engine-neutraliteit van de site bewijzen RESP-01 en de a11y-suite.
+- **De platform-set is de maat, niet de intentie.** Snapshotnamen dragen het platform
+  (`<naam>-visual-<platform>.png`). De `linux`-set ontstaat op de runner, de `win32`-set
+  lokaal; gemengde sets vergelijken is een klassieke valstrik van `toHaveScreenshot`.
+  De uitvalfont is de omgeving, niet de markup (zie §18 en `TESTPLAN.md` §6.3).
+- **Determinisme vóór de snapshot:** `colorScheme` en `reducedMotion` vastzetten in
+  `test.use`, en `animations: "disabled"` in `toHaveScreenshot`. Een `transition` in de
+  site-CSS mag niet midden in een animatie vastgelegd worden.
+- **Dynamische cijfers mocken:** een pagina met client-side data (de CI-sectie van
+  `automation.html`) heeft een baseline die meebeweegt met de nightly als niet gemockt
+  wordt. Gebruik de bestaande mock-fixture, niet de live data.
+- **De baseline is een binary in de repo:** documenteer de grootte, en verwijs naar de
+  herbouw-stap (`--update-snapshots`) in plaats van de artifactmap te committen.
+- **De Lighthouse-meting is een target, geen regressie-contract:** niet-blokkerend
+  (`continue-on-error`), met de rapporten als artifact. De drempels uit het testplan zijn
+  de assert, niet de Lighthouse-lantern-grenzen. Een category-score die door een
+  bewuste site-keus niet haalbaar is (hier: SEO en `is-crawlable`, omdat de site niet
+  indexeerbaar is), wordt expliciet buiten de assert gezet en in het defectregister
+  als niet-defect vastgelegd — niet als een drempel die "opgeholpen" wordt.
 
 ## Bronnen
 
