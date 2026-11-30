@@ -86,6 +86,9 @@ export default defineConfig({
     headless: !viewMode,
   },
 
+  // De compatibiliteitsmatrix (TESTPLAN.md §5.4 en §6.3): dezelfde drie engines als
+  // de standaardconfig, dus `npm run test:local` meet de live matrix tegen de lokale
+  // `docs/`-map. De datasuite blijft browserloos in het `unit`-project.
   projects: [
     {
       name: "chromium",
@@ -93,6 +96,22 @@ export default defineConfig({
       testIgnore: "**/tests/unit/**",
       use: {
         ...devices["Desktop Chrome"],
+      },
+    },
+    {
+      name: "firefox",
+      testIgnore: "**/tests/unit/**",
+      use: {
+        ...devices["Desktop Firefox"],
+      },
+    },
+    {
+      name: "webkit",
+      testIgnore: "**/tests/unit/**",
+      // De officiële Playwright-conventie: `devices["Desktop Safari"]` is de
+      // WebKit-descriptor met defaultBrowserType `webkit`.
+      use: {
+        ...devices["Desktop Safari"],
       },
     },
     {
