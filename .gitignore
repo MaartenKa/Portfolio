@@ -5,6 +5,10 @@ playwright/playwright-report/
 playwright/test-results/
 playwright/test-results-unit/
 
+# Lighthouse CI: de versamelde rapporten en de LHCI-cache zijn artifactgebied, niet
+# de baseline. De VIS-01-baselines in `*-snapshots/` staan wél in de repo.
+.lighthouseci/
+
 
 .env
 .env.*
