@@ -92,22 +92,23 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      // De datasuite in `tests/unit` hoort bij het browserloze `unit`-project.
-      testIgnore: "**/tests/unit/**",
+      // De datasuite in `tests/unit` en de visual-suite (VIS-01, die in het eigen
+      // `visual`-project hieronder draait) horen niet in de matrix.
+      testIgnore: ["**/tests/unit/**", "**/tests/visual/**"],
       use: {
         ...devices["Desktop Chrome"],
       },
     },
     {
       name: "firefox",
-      testIgnore: "**/tests/unit/**",
+      testIgnore: ["**/tests/unit/**", "**/tests/visual/**"],
       use: {
         ...devices["Desktop Firefox"],
       },
     },
     {
       name: "webkit",
-      testIgnore: "**/tests/unit/**",
+      testIgnore: ["**/tests/unit/**", "**/tests/visual/**"],
       // De officiële Playwright-conventie: `devices["Desktop Safari"]` is de
       // WebKit-descriptor met defaultBrowserType `webkit`.
       use: {
@@ -118,6 +119,19 @@ export default defineConfig({
       // CIH-06: Node-computatie op scripts/ci-summary.mjs, dus zonder browser.
       name: "unit",
       testDir: "./playwright/tests/unit",
+    },
+    {
+      // VIS-01: de visuele baselines, chromium-only — dezelfde rede als in de
+      // standaardconfig: de baseline is één contract in één engine, niet drie.
+      // Lokaal draait deze map met `npm run test:localVisual` (vergelijken) en
+      // `npm run test:localVisual:update` (snapshot lokaal bijwerken, niet voor
+      // de baseline-stand: die ontstaat op de runner).
+      name: "visual",
+      testMatch: "**/tests/visual/**/*.spec.ts",
+
+      use: {
+        ...devices["Desktop Chrome"],
+      },
     },
   ],
 

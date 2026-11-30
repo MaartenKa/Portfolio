@@ -366,3 +366,76 @@ export const CI_CARD_LABELS = [
   "Flaky runs",
   "Gefaalde runs",
 ] as const;
+
+
+/**
+ * VIS-01: de twee viewports voor de visuele baselines (`TESTPLAN.md` §5.2 en §8.4).
+ *
+ * De keus is de nav-uitgangsstand: 1280 staat boven de nav-breakpoint (inline nav),
+ * 390 staat onder de compacte breakpoint (gestapelde knoppen, hero-tilt uit). De
+ * maten zijn de bestaande constanten uit deze reeks, niet nieuwe literals. De
+ * baseline ontstaat op de runner, want de uitvalfont van de runner is de maat
+ * (`TESTPLAN.md` §6.3 en `visual.page.ts`).
+ */
+
+export const VISUAL_VIEWPORTS = [
+
+  { width: 1280, height: 800 },
+
+  { width: 390, height: 844 },
+
+] as const;
+
+
+/**
+ * VIS-01: de pagina's zonder client-side cijfers, dus `ALL_PAGES` zonder
+ * `automation.html`. De CI-sectie van die pagina wordt gemockt, de rest is
+ * statisch. De scheiding staat hier, omdat de Playwright-preset voorwaardes in
+ * een test-lichaam verbiedt (`playwright/no-conditional-in-test`).
+ */
+
+export const STATIC_VISUAL_PAGES = ALL_PAGES.filter(
+  (page) => page !== "automation.html",
+);
+
+
+/**
+ * VIS-01: de vaste history-fixture voor de CI-sectie van `automation.html`.
+ *
+ * De kaarten en de geschiedenis-tabel worden client-side gevuld uit
+ * `docs/data/playwright-history.json`; die JSON schrijft ná élke nightly andere
+ * cijfers. De visual-suite mockt de endpoint met deze twee runs — dezelfde route
+ * en dezelfde fixturevorm als CIH-08a…e — zodat de baseline niet van de nightly
+ * afhangt (`TESTPLAN.md` §6.2: de cijfers van één run zijn snapshot-data, geen
+ * regressie-bewijs). De twee runs zijn de metingen uit `CI-PLAYWRIGHT-HISTORY.md`:
+ * run 73 groen en run 72 met vier faalden, dus de fixture tootsél de statussen.
+ */
+
+export const VISUAL_HISTORY_RUNS = [
+  {
+    runId: 45973424264,
+    runNumber: 73,
+    createdAt: "2026-11-27T18:20:00.000Z",
+    conclusion: "success",
+    total: 139,
+    passed: 139,
+    failed: 0,
+    flaky: 0,
+    passRate: 100,
+    runUrl: "https://github.com/MaartenKa/Portfolio/actions/runs/45973424264",
+    suiteTests: 139,
+  },
+  {
+    runId: 45911057514,
+    runNumber: 72,
+    createdAt: "2026-11-26T18:18:00.000Z",
+    conclusion: "failure",
+    total: 139,
+    passed: 135,
+    failed: 4,
+    flaky: 0,
+    passRate: 97.1,
+    runUrl: "https://github.com/MaartenKa/Portfolio/actions/runs/45911057514",
+    suiteTests: 139,
+  },
+];
