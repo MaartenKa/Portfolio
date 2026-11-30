@@ -49,7 +49,7 @@ gemeten met `npx playwright test --list` (**470 tests in 13 files** — 151 brow
 
 ## 4. Expliciet géén defect
 
-Deze zes bevindingen staan in de documentatie en zijn géén defect. Ze worden hier
+Deze zeven bevindingen staan in de documentatie en zijn géén defect. Ze worden hier
 genoemd, zodat de registerlijst niet als afrekening van de site wordt gelezen.
 
 | Bevinding | Waarom géén defect | Waar gedekt |
@@ -60,6 +60,8 @@ genoemd, zodat de registerlijst niet als afrekening van de site wordt gelezen.
 | Een 5xx/timeout van de live host tijdens een smoke-check | een omgevingsfout, geen site-defect; de preflight en de host-retry vangen het op, en de smoke-set heeft `retries: 0` zodat een blijvende hostfout als failure telt en niet als flaky | `scripts/site-check.mjs`, `BasePage.gotoWithRetry()`, `TESTPLAN.md` §12.1 (run #64: `testing.html` 503) |
 | De 302-`route.fulfill` van de Formward-mock faalt in Firefox en WebKit (10× in de matrixrun van 30 november 2026) | een Playwright-beperking van de engine, geen site-gedrag; de site post het formulier en de mock redirectt — de observable landing op `bedankt.html` is in élke engine gelijk na de fix | `playwright/fixtures/formward.mock.ts` (200 + `location.replace`), `TEST-SUITE-STATUS.md` §1 en §2, `TESTPLAN.md` §6.3 |
 | De letterlijke Tab-reeks vanaf de body: in WebKit bereikt Tab de links niet en in Firefox verschuift de form-control-ring (5 mislukkingen in de matrixrun) | het tab-model is engine-gedrag; de site-markup is in élke engine dezelfde — de markupvolgorde van de focusbaren en de `:focus-visible`-outline-token (2px/3px) zijn gemeten gelijk | `AccessibilityPage.expectFocusableOrder()` in élke engine, `expectKeyboardTrail()` chromium-only met conditional skip, `TESTPLAN.md` §6.3 en `TEST-SUITE-STATUS.md` §4.2 |
+
+| De Lighthouse SEO-category-score 66 op de live pagina's, onder de drempel 90 uit `TESTPLAN.md` §5.2 | een bewuste site-keus: élke pagina draagt `noindex, nofollow` en `robots.txt` sluit indexering uit, dus Lighthouse's `is-crawlable`-audit faalt en de category-score zakt naar 66. De SEO-suite assert de indexatie-keus zelf (SEO-02, SEO-04), en de LHCI-asserts de SEO-per-audits (titel, description, viewport, canonical, linktekst) | `lhci.config.json` (met `is-crawlable` expliciet buiten de assert), `playwright/tests/seo/seo.spec.ts`, `TESTPLAN.md` §8.4 PERF-01 en §15.2 AC-03 |
 
 ## 5. Stand van de open defects
 
@@ -81,11 +83,12 @@ eerste CI-run na de deploy van de 157-suite met de submit-guard — is binnen in
 (157/157) en 76 (152/152, `suiteTests` 152) zijn de voorgangers. De JSON telt 30 entries
 met zeven `suiteTests`-waarden: 148, 152, 157, 157, 165, 165 en 470; de oudste entry in de
 `--max=30`-kap is run 51.
-De open punten uit `TEST-SUITE-STATUS.md` §6 stap 8 zijn besluiten, geen defecten:
-**cross-browser is gebouwd op 30 november 2026** (drie engineprojecten in beide configs,
-`COMP-01` in `TESTPLAN.md` §8.4) en de 15 matrix-mislukkingen zijn getrieerd als
-engine-annames, niet als site-defect (zie §4 hierboven). Open blijven de besluiten over
-Lighthouse (PERF-01) en visual baselines (VIS-01). De pre-deploy gate (stap 7) is op
+De open punten uit `TEST-SUITE-STATUS.md` §6 stap 8 zijn **gebaseerd en gebouwd op 30 november 2026**:
+**cross-browser** (drie engineprojecten in beide configs, `COMP-01` in `TESTPLAN.md` §8.4),
+**visual** (`playwright/tests/visual/visual.spec.ts`, 20 tests, `VIS-01`) en **Lighthouse**
+(`@lhci/cli` + `lhci.config.json`, `PERF-01`). De 15 matrix-mislukkingen zijn getrieerd als
+engine-annames, niet als site-defect (zie §4 hierboven), en de Lighthouse SEO-category-score
+66 is een bewuste keus, geen defect (zesde rij in §4 van dit register: de indexatie-keus). De pre-deploy gate (stap 7) is op
 29 november 2026 gebouwd op de kwaliteitspoorten en in de CI bewezen in runs 79 en 80 — de
 eerste twee pushes naar `main` na de gate-commit, met het `gate`-job op `success` en het
 `test`-job op `skipped`. Open bewijspunten blijven het CI-bewijs van de
@@ -97,6 +100,10 @@ CI-bewijs van de 165-suite is binnen in run 81
    (29 november 2026, `workflow_dispatch`, 165/165, `suiteTests` 165, `flaky` 0) en in de nightly
    in run 82 (30 november 2026, 165/165, `suiteTests` 165, `flaky` 0); het `gate`-job draaide in
    beide runs mee op `success` vóór de suite, en in run 84 eveneens — dat zijn geen defecten.
+   De visual-bouw zet de opbouw op **490 tests in 14 files**, dus de 5-groene-runs-metric
+   herstart voor de nieuwe opbouw: voor de 490-opbouw staat die op **0 van 5**, en de eerste
+   groene CI-run daarvan vereerst de `linux`-baselines op de runner (`update_baselines`).
+   Het CI-bewijs van de failure-artefacten staat nog open tot de eerste rode CI-run.
 
 ## 6. Conventies voor nieuwe records
 

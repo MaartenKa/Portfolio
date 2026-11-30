@@ -21,8 +21,8 @@ opgeeft, en welk automatische deel er al naast staat. De Charter-kolom
 | EX-02 | Het echte Formward-endpoint: éénmalige geldige submit, de redirect en de werkelijke e-mailontvangst | `TESTPLAN.md` §5.3, §6.2, BESTPRACTICES §10 ("mock niet blind alles") | De suite mockt het endpoint voor determinisme; F1 assert één POST en de redirect, F5 assert de Formward-velden in de payload |
 | EX-03 | HTTPS en response-headers op de live-host (CSP, HSTS), en ongewenste navigatie | `TESTPLAN.md` §5.3, §5.4 Security (⭐⭐), §3.2 uit scope voor backend/auth | De honeypot-structuur is gedekt (F5, A11Y-01); er is geen security-ID in de testmatrix en geen security-deliverable in §16 |
 | EX-04 | Screenreader-gedrag (NVDA / VoiceOver) op navigatie, menu, formulier en de CI-tabel | `TESTPLAN.md` §5.2, §5.4 Accessibility, BESTPRACTICES §34 en §22 | De accessibility-suite (24 tests, inclusief CIH-08a…e) bewijst de DOM-/interactiecontracten: tabvolgorde, focus-outline, skip-link-focus, `lang`, landmarks, `alt`, labels, gemeten contrast, `forced-colors` en de CI-sectie (CIH-08); de stemuitvoering is handmatig |
-| EX-05 | Performance-drempels: Lighthouse ≥ 90/95/90/90, LCP < 2,5 s, CLS < 0,1, TBT < 200 ms | `TESTPLAN.md` §5.2, §5.4 Performance (⭐⭐⭐) | PERF-01 is fase 5 en staat open; `package.json` heeft geen Lighthouse-dependency |
-| EX-06 | Visuele baselines met `maxDiffPixelRatio` 0,01 | `TESTPLAN.md` §5.4 Visual | VIS-01 is fase 5 en staat open; er is geen baseline in de repo |
+| EX-05 | Performance-drempels: Lighthouse ≥ 90/95/90/90, LCP < 2,5 s, CLS < 0,1, TBT < 200 ms | `TESTPLAN.md` §5.2, §5.4 Performance (⭐⭐⭐) | **PERF-01 is gebouwd (30 november 2026):** `@lhci/cli` + `lhci.config.json`, 10 live pagina's met de desktop-preset, niet-blokkerend in CI (`npm run perf`). De SEO-category-score (66) is bewust buiten de assert — de site is niet indexeerbaar (`DEFECT-LOG.md` §4). De interpretatie van de cijfers blijft handwerk (SES-09) |
+| EX-06 | Visuele baselines met `maxDiffPixelRatio` 0,01 | `TESTPLAN.md` §5.4 Visual | **VIS-01 is gebouwd (30 november 2026):** `playwright/tests/visual/visual.spec.ts`, 20 tests in het `visual`-project (chromium), met committed PNG-baselines in `visual.spec.ts-snapshots/` en de CI-sectie van `automation.html` gemockt. De eyeball-interpretatie van de set blijft handwerk (SES-08) |
 | EX-07 | De 404-fallback van GitHub Pages op een onbekend pad (live) | `TEST-SUITE-STATUS.md` §3 punt 2, SM-03, `TESTPLAN.md` §8.1 | SM-03 test `docs/404.html` lokaal direct, en E2E-06 de 404-herstelroute; de live-fallback van het pad is handmatig |
 | EX-08 | Usability-handwerk voorbij de automatische asserts: leesbaarheid, focusvolgorde, taalfallback van de iconen en de placeholders | `TESTPLAN.md` §5.4 Usability (⭐⭐⭐), §3.2 uit scope voor i18n | deels gedekt door A11Y-01…A11Y-04; de subjectuele leesbaarheid blijft handmatig |
 
@@ -42,8 +42,8 @@ werd, de bevinding, en de bestemming van die bevinding (defect-ID in
 | SES-05 | open — gepland | EX-08 | desktop Chromium, lokale `docs/`-build en live site | 1 h | leesbaarheid van de placeholders en de iconen, focusvolgorde, taalfallback van de iconen en de leesbaarheid van de CI-kaarten; subjecteel — "geen bevinding" is een geldbare uitkomst | — | — | — |
 | SES-06 | open — gepland | EX-04 | NVDA op Windows, VoiceOver op iOS | 1 h | skip-link-focus, mobiel menu op 390×844, formuliervalidatie en de CI-tabel met de stem; de suite dekt de DOM- en interfacecontracten, niet de stemuitvoering | — | — | — |
 | SES-07 | open — gepland | EX-01 | iOS Safari en Android Chrome, live site | 1 h | menu-toggle, tap-opmaak, `overflow-wrap` op een lang woord en de responsive claims op real devices — de wide-font proxy van SES-03 is een proxy, niet een device | — | — | — |
-| SES-08 | open — geblokkeerd achter het VIS-01-besluit (stap 8 in `TEST-SUITE-STATUS.md` §6) | EX-06 | Chromium met vaste fonts en `maxDiffPixelRatio` 0,01 | 1 h | visuele baselines per pagina × breakpoint; de sessie is de eyeball-check van de baselines, de baseline-config zelf is stap 8 | — | — | — |
-| SES-09 | open — geblokkeerd achter het PERF-01-besluit (stap 8) | EX-05 | Lighthouse in Chromium op de live site | 1 h | de drempels uit `TESTPLAN.md` §5.2 (Perf ≥ 90, A11Y ≥ 95, Best Practices ≥ 90, SEO ≥ 90, LCP < 2,5 s, CLS < 0,1, TBT < 200 ms); in CI vergt dit `@lhci/cli` als nieuwe dependency | — | — | — |
+| SES-08 | open — gepland, **niet meer geblokkeerd** (VIS-01 is gebouwd 30 november 2026) | EX-06 | Chromium met de committed baselines, `maxDiffPixelRatio` 0,01 | 1 h | de eyeball-check van de 20 baselines per pagina × viewport — "klopt dit design"; de pixelvergelijking zelf is geautomatiseerd in `playwright/tests/visual/visual.spec.ts` | — | — | — |
+| SES-09 | open — gepland, **niet meer geblokkeerd** (PERF-01 is gebouwd 30 november 2026) | EX-05 | Lighthouse in Chromium op de live site | 1 h | de meetwaarden en de interpretatie van de drempels uit `TESTPLAN.md` §5.2 (Perf ≥ 90, A11y ≥ 95, Best Practices ≥ 90, LCP < 2,5 s, CLS < 0,1, TBT < 200 ms); de meting draait niet-blokkerend in CI via `npm run perf`, de SEO-category-score is bewust buiten de assert (`DEFECT-LOG.md` §4) | — | — | — |
 
 ### 2.1 Het sessieplan (29 november 2026)
 
@@ -53,8 +53,10 @@ zes sessies met eigen charter, device, time-box en protocol, in de konventie van
 
 - **Volgorde op kostprijs:** SES-04 en SES-05 kosten geen dependency en geen
   device; SES-06 en SES-07 vragen NVDA/VoiceOver en real devices; SES-08 en
-  SES-09 staan achter de besluiten van stap 8 in `TEST-SUITE-STATUS.md` §6, want
-  ze vergen een baseline-config en een Lighthouse-dependency.
+  SES-09 zijn **niet meer geblokkeerd** — de baseline-config (VIS-01) en de
+  Lighthouse-meting (PERF-01) bestaan sinds 30 november 2026, dus deze twee sessies
+  zijn de eyeball-check van de committed baselines en de interpretatie van de
+  Lighthouse-cijfers, niet het bouwen van de config.
 - **Protocol per sessie:** de time-box is de envelope en de tabelrij is de
   notatie — wat onderzocht werd, de bevinding, de defect-ID en de follow-up. Een
   sessie zonder bevinding wordt geregistreerd met "geen bevinding": dat is het
@@ -91,12 +93,15 @@ zes sessies met eigen charter, device, time-box en protocol, in de konventie van
 ## 4. Wat dit register niet oplost
 
 De prioriteiten uit `TESTPLAN.md` §5.4 — Compatibility (⭐⭐⭐⭐), Exploratory
-(⭐⭐⭐⭐), Performance (⭐⭐⭐) en Visual — hebben nog geen testcase in de suite:
-cross-browser is fase 7, Lighthouse en visual baselines zijn fase 5 (PERF-01 en
-VIS-01). Dit register legt de charters en de sessies vast; het bouwt de tests
-niet. De besluiten over die drie testtypes staan als stap 8 in
-`TEST-SUITE-STATUS.md` §6: uitvoeren, of de prioriteiten in §5.4 verlagen naar
-wat de repo dekt; SES-08 en SES-09 zijn daar geblokkeerd achter die besluiten.
+(⭐⭐⭐⭐), Performance (⭐⭐⭐) en Visual — zijn gebouwd: cross-browser draait als
+config (30 november 2026, COMP-01), performance als Lighthouse-meting in de CI
+(`lhci.config.json` + `npm run perf`, niet-blokkerend) en visual als de
+pixelvergelijking in `playwright/tests/visual/` (VIS-01, 20 tests). Dit register
+legt de charters en de sessies vast; het bouwt de tests niet. SES-08 en SES-09
+zijn niet meer geblokkeerd — de baseline-config en de Lighthouse-meting bestaan,
+dus wat reste is de eyeball-check van de set en de interpretatie van de cijfers. De
+SEO-category-score 66 is een bewuste keus (`DEFECT-LOG.md` §4), niet een defect.
+De prioriteiten zelf zijn damit op de repo-realiteit gezet.
 De pre-deploy gate (G12) is op 29 november 2026 besloten en gebouwd op de
 kwaliteitspoorten (`TESTPLAN.md` §10.2) en in de CI bewezen in runs 79 en 80 — `gate` op
 `success`, `test` op `skipped`; de PR-reviewrol uit §13 heeft nog steeds geen PR-workflow.
