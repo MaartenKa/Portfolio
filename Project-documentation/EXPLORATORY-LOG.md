@@ -99,7 +99,9 @@ niet. De besluiten over die drie testtypes staan als stap 8 in
 wat de repo dekt; SES-08 en SES-09 zijn daar geblokkeerd achter die besluiten.
 De pre-deploy gate (G12) is op 29 november 2026 besloten en gebouwd op de
 kwaliteitspoorten (`TESTPLAN.md` §10.2) en in de CI bewezen in runs 79 en 80 — `gate` op
-`success`, `test` op `skipped`; de PR-reviewrol uit §13 heeft nog steeds geen PR-workflow,
-cross-browser (stap 8) is open, en SES-08 en SES-09 blijven geblokkeerd achter de besluiten
-van stap 8.
+`success`, `test` op `skipped`; de PR-reviewrol uit §13 heeft nog steeds geen PR-workflow.
+**Cross-browser is gebouwd op 30 november 2026** — drie engineprojecten in beide configs,
+151 browser-cases × 3 engines (COMP-01 in `TESTPLAN.md` §8.4), dus de engine-dekking is er
+wel; de echte devices niet: SES-04 en SES-05 blijven de device-handwerk. SES-08 en SES-09
+blijven geblokkeerd achter de besluiten van stap 8 (visual en Lighthouse).
 

@@ -269,7 +269,7 @@ Twee dingen die opvallen:
 | `playwright/pages/footer.page.ts` | Page object `FooterPage`: footer-links, externe attributen en actieve footer-link |
 | `playwright/tests/functional/ci-history-functional.spec.ts` | Zeven tests over de CI-resultatensectie: laatste-run kaarten, gepoolde totalen en ratio, én rij per run met run-link, runs zonder noemer, de lege staat, de `suiteTests`-kaart en de schema v1-valback. Testsoort en afbakening: `PLAN-CI-HISTORY-TESTS.md` |
 | `playwright/tests/functional/footer-functional.spec.ts` | Footer-links, veilige externe attributen en actieve footer-links op contact/privacy |
-| `playwright/tests/accessibility/accessibility.spec.ts` | Accessibility-suite (A11Y-01…A11Y-04 + CIH-08, 21 tests): structuur per pagina, tabvolgorde-contracten, skip-link-focus, placeholder-contrast, `forced-colors`-fallback en de a11y van de CI-sectie (caption, kolomkoppen, kaartlabels, run-links) |
+| `playwright/tests/accessibility/accessibility.spec.ts` | Accessibility-suite (A11Y-01…A11Y-04 + CIH-08a…e, 24 tests, in élke van de drie engines): structuur per pagina, de engine-neutrale markupvolgorde van de focusbare elementen, de letterlijke Tab-reeks in chromium, skip-link-focus, placeholder-contrast, `forced-colors`-fallback en de a11y van de CI-sectie (caption, kolomkoppen, kaartlabels, run-links) |
 | `playwright/pages/content.page.ts` | Page object `ContentIntegrityPage`: interne links tegen de set van bekende site-bestanden, in-page anchors, het externe link-contract, `alt`-teksten en asset-referenties — structureel, niet via HTTP-bereikbaarheid |
 | `playwright/tests/content-integrity/content-integrity.spec.ts` | Content-integrity-suite (LINK-01, LINK-02, IMG-01, 11 tests) op alle 10 pagina's |
 | `playwright/pages/seo.page.ts` | Page object `SeoPage`: titel en description, site-wide uniekheid, én `<h1>` en unieke id's, `robots` per pagina, canonical + Open Graph + Twitter card, en `sitemap.xml` + `robots.txt` via de `request`-fixture |
@@ -480,10 +480,14 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
 2. **Comment in `playwright.config.ts` is hersteld:** de regel zegt nu dat het
    HTML-rapport wél gegenereerd wordt als de suite hangt (het was een
    onleesbare zin geworden).
-3. **`compatibility/` en `regression/` zijn lege mappen.** `TESTPLAN.md`
-   beschrijft testcases voor de content-integriteit en SEO (RESP/SEO/LINK/IMG) — die zijn
-   sinds stap 2 gebouwd in `content-integrity/` (11 tests), `seo/` (32 tests) en
-   `responsive/` (8 tests), en lokaal groen. Voor cross-browser staat fase 7 in het plan.
+3. **`compatibility/` en `regression/` zijn lege, gereserveerde mappen.** **Cross-browser is
+   gebouwd als config** (30 november 2026): de projecten `chromium`, `firefox` en `webkit`
+   in `playwright.config.ts` en `playwright.local.config.ts`, en de browserinstall van die
+   drie engines in `playwright.yml` — dus de matrix heeft geen eigen spec-bestand en de map
+   `compatibility/` blijft leeg (`TESTPLAN.md` §6.3 en §8.4 COMP-01). De testcases voor de
+   content-integriteit en SEO (RESP/SEO/LINK/IMG) zijn sinds stap 2 gebouwd in
+   `content-integrity/` (11 tests), `seo/` (32 tests) en `responsive/` (8 tests), en draaien
+   groen in élke engine.
    **`e2e/` is gevuld:** de zes gebruikersflows S1–S6 (E2E-01…E2E-06) draaien in
    `playwright/tests/e2e/e2e.spec.ts` met page object `flows.page.ts`; doel G14, de
    cases en de traceability staan in `TESTPLAN.md` §2, §8.6 en §15. De suite telt **470**

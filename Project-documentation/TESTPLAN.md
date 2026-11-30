@@ -42,8 +42,9 @@ payload- en tabvolgorde-contract) en F8 (submit-guard en de `maxlength`-limieten
 28 november 2026, §7). De P2-accessibility fixes
 op de site (skip-link, decoratieve `aria-hidden`-iconen, Nederlandse
 section-labels, placeholder-contrast en `forced-colors` fallback) zijn sinds
-november 2026 gedekt door de accessibility-suite: 21 tests in
-`accessibility.spec.ts` (A11Y-01…A11Y-04). De resterende gaten liggen op vlak
+november 2026 gedekt door de accessibility-suite: 24 tests in
+`accessibility.spec.ts` (A11Y-01…A11Y-04 + CIH-08a…e), in élke van de drie engineprojecten.
+De resterende gaten liggen op vlak
 **(4)**: responsive, SEO, content-integriteit (LINK/IMG), visual-regression en
 performance ontbreken nog als geautomatiseerde tests.
 
@@ -269,10 +270,12 @@ uitgevoerde UAT.
 - **Accessibility:** keyboard-reikbare navigatie, focus-ordening, skip-link,
   `aria-expanded`, `aria-label`, decoratieve iconen met `aria-hidden`,
   Nederlandse section-labels, contrast, `lang`, afbeelding-`alt` en
-  `forced-colors` fallback. **Bestaand:** de accessibility-suite (21 tests)
-  bewijst dit structureel in Chromium — tabvolgorde-contract per pagina,
-  focus-outline, skip-link-focus op `main`, `lang="nl"`, landmarks, `alt`-teksten,
-  section-labels, gemeten placeholder-contrast en de `forced-colors`-fallback.
+  `forced-colors` fallback. **Bestaand:** de accessibility-suite (24 tests)
+  bewijst dit structureel in élke van de drie engines — de markupvolgorde van de focusbare
+  elementen per pagina, de focus-outline op de skip-link, skip-link-focus op `main`,
+  `lang="nl"`, landmarks, `alt`-teksten,
+  section-labels, gemeten placeholder-contrast en de `forced-colors`-fallback. De letterlijke
+  Tab-reeks vanaf de body is een chromium-contract met conditional skip (§6.3).
   axe-core (0 serious/critical violations) en Lighthouse Accessibility ≥ 95 blijven
   een **optioneel doel**: die staan niet in `package.json` en zijn niet opgenomen.
   De handmatige keyboardcheck blijft verplicht, en een kleurassert (zoals A11Y-04)
@@ -710,9 +713,9 @@ impact: eerst de grootste functionele gap, dan non-functioneel, tenslotte polish
 |  1   | Bestaande suite stabiliseren (smoke + navigatie + contact)                                                                      | Alle huidige tests groen, deterministisch, gemockt; geen flaky                                                                                                     |
 |  2   | **Mobiele menu-toggle stabiliseren & uitbreiden** (TC MENU-01…10, bestaand + nieuwe focus/Escape/klik-buiten-cases)             | Suite groen + deterministisch op `DESKTOP_VIEWPORT` (1920×1080) en `MOBILE_VIEWPORT` (390×844); ARIA state-transition, focusbeheer, `Escape`-sluiten en klik-buiten-het-menu gedekt. De extra viewports (850×1024, 360×640) zijn niet toegevoegd — die staan in RESP-01 (fase 4) |
 |  3   | Testdata centraliseren (`utils/test-data.ts`) + F4/F6/F7/F10-cases; F8 blijft gepland | Formulier-testdataset centraal; F-matrix grotendeels gedekt                                                                                                        |
-|  4   | Non-functioneel: responsive, a11y, SEO, links/img checks — **af** (a11y 21 inclusief CIH-08, SEO 32, content-integrity 11, responsive 8) | A11Y-01…04, SEO-01…04, LINK-01/02, IMG-01 en RESP-01 groen op alle 10 pagina's; VIS-01 en PERF-01 zijn fase 5                                                                                             |
+|  4   | Non-functioneel: responsive, a11y, SEO, links/img checks — **af** (a11y 24 inclusief CIH-08a…e, SEO 32, content-integrity 11, responsive 8), en draaien in élke van de drie engines | A11Y-01…04, SEO-01…04, LINK-01/02, IMG-01 en RESP-01 groen op alle 10 pagina's; VIS-01 en PERF-01 zijn fase 5                                                                                             |
 |  5   | Visual regression + Lighthouse-drempels                                                                                         | Baselines + PERF-01 in CI (niet-blokkerend waar zinvol)                                                                                                            |
-|  6   | CI-keten (GitHub Actions, bestaand: `playwright.yml`): npm ci → typecheck → lint → html-validate → datasuite CIH-06 → test → artifacts → history   | Playwright HTML-report, JSON-report en CI-history als artifact; history op `main` gecommit; Chromium-only browserinstall; de history-**data** is gedekt door de datasuite CIH-06 (`npm run test:ci-summary`, 9 tests) vóór de browserinstall — in run 72 met die poort gedraaid (record `total = 139`, 135 geslaagd), en in run 73 groen met 139 geslaagd en `passRate` 100; de 152-suite draaide in run 76 (152/152) en de 157-suite in run 77 (157/157) en in de nightly in run 78, en `suiteTests` is in runs 75, 76, 77, 78 en 81 door de echte producer geschreven; run 81 (`workflow_dispatch`, 29 nov 2026) is de eerste CI-run van de 165-suite (165/165, `suiteTests` 165, `flaky` 0), met de gate-job mee op `success` en de failure-artefactenstap op `skipped`                                |
+|  6   | CI-keten (GitHub Actions, bestaand: `playwright.yml`): npm ci → typecheck → lint → html-validate → datasuite CIH-06/07/09 → test → artifacts → history   | Playwright HTML-report, JSON-report en CI-history als artifact; history op `main` gecommit; de browserinstall is **drie engines** (`--with-deps chromium firefox webkit`) sinds de matrix van 30 november 2026 — in runs 72 t/m 81 was die install Chromium-only, zoals de records meten; de history-**data** is gedekt door de datasuite CIH-06 (`npm run test:ci-summary`, 9 tests) vóór de browserinstall — in run 72 met die poort gedraaid (record `total = 139`, 135 geslaagd), en in run 73 groen met 139 geslaagd en `passRate` 100; de 152-suite draaide in run 76 (152/152) en de 157-suite in run 77 (157/157) en in de nightly in run 78, en `suiteTests` is in runs 75, 76, 77, 78 en 81 door de echte producer geschreven; run 81 (`workflow_dispatch`, 29 nov 2026) is de eerste CI-run van de 165-suite (165/165, `suiteTests` 165, `flaky` 0), met de gate-job mee op `success` en de failure-artefactenstap op `skipped`                                |
 |  7   | **Pre-deploy gate — gebouwd** (29 nov 2026: `gate`-job op de vier poorten, `push`-trigger op `main` met `paths`-filter, suite blijft nightly + dispatch) en **cross-browser — gebouwd** (30 nov 2026: drie engineprojecten `chromium`/`firefox`/`webkit` in beide configs, browserinstall van die drie engines in de CI). De exploratoire device-sessies staan nog open | Het gate-besluit is gesloten in §10.2, en het CI-bewijs is binnen in runs 79 en 80 (29 nov 2026: `gate` op `success`, `test` op `skipped`). De browser-coverage is gebouwd (§6.3, COMP-01 in §8.4): 151 browser-cases × 3 engines + 17 datasuite = 470 tests, lokaal 464 geslaagd + 6 conditional skips + 0 faalden. De handmatige device-sessies staan als SES-04…SES-09 in `EXPLORATORY-LOG.md` §2; het CI-bewijs van de 470-opbouw staat open. |
 | 8  | Showcase-media: video's van de suite op de portfolio-site, wanneer de portfolio-inrichting vastligt | Kijkmodus-artifacten uit §10.4 gekozen, als site-asset opgeslagen en ingebet op automation.html; de site-copy is bijgewerkt |
 | 9  | **E2E-laag: de zes gebruikersflows S1–S6 — af** (november 2026, E2E-01…E2E-06 in `playwright/tests/e2e/e2e.spec.ts`, page object `pages/flows.page.ts`) | Doel G14 in §2, zes cases in §8.6 met een plaats in de §15-traceability, de F-matrix als conditie-actietabel (§7.1), lokaal 6/6 en de suite 148/148 groen. De pyramide-kern (§4) is damit gevuld; het productiebewijs is binnen: run 76 draaide de 152-suite 152/152 in de CI en run 77 de 157-suite 157/157 (28 november 2026) |
@@ -876,7 +879,7 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
    `npm run test:ci-summary`-poort (17 tests in de specs `playwright/tests/unit/ci-summary.spec.ts` en `playwright/tests/unit/site-check.spec.ts` uit
    PLAN-CI-HISTORY-TESTS §7). De
    accessibility-, responsive-, SEO- en content-integriteit-suite zijn bestaand en lokaal
-   groen: A11Y-01…04 + CIH-08 (21), RESP-01 (8), SEO-01…04 (32) en LINK-01/LINK-02/IMG-01 (11).
+   groen in élke van de drie engines: A11Y-01…04 + CIH-08a…e (24), RESP-01 (8), SEO-01…04 (32) en LINK-01/LINK-02/IMG-01 (11).
 
 ### Exit criteria — release-target (na fase 1–7)
 
