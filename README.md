@@ -18,9 +18,9 @@ met pass-rate, groene streaks en de status van de laatste runs.
 
 | Kenmerk                | Waarde                                              |
 | ---------------------- | --------------------------------------------------- |
-| Testsuite              | **165 tests** in 13 spec-bestanden (148 browser + 17 datasuite) |
-| Browser                | Chromium (Desktop Chrome)                           |
-| Laatste gelogde CI-run | **165/165 geslaagd** (run 81, 100% — de handmatige `workflow_dispatch` van 29 november 2026 om 20:49 UTC, op de commit met de gate-bewijsdocumentatie: 148 browser + 17 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **165**, `flaky` 0 en `passRate` 100, jobduur 1 m 18 s). Run 77 was de eerste CI-run van de 157-suite (handmatig via `workflow_dispatch` op commit `2bcd50a`, `suiteTests` 157, jobduur 1 m 16 s) en daarmee het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08). De suite is op 30 november 2026 gegroeid naar **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite) met datasuite CIH-09 op de preflight; het CI-bewijs van die telling is binnen in run 81: de producer schreef de entry met `total` 165, `passed` 165, `suiteTests` 165, `flaky` 0 en `passRate` 100, en de bot-commit en de Pages-deploy volgden direct. De push-gate op de poorten is wél in de CI bewezen: in runs 79 en 80, de eerste twee pushes naar `main` na de gate-commit van 29 november 2026, draaide het `gate`-job op `success` met alle acht stappen groen en stond het `test`-job op `skipped` — in run 80 met de datasuite-stap CIH-06/07/09 |
+| Testsuite              | **470 tests** in 13 spec-bestanden (151 browser-cases × 3 engineprojecten + 17 datasuite) |
+| Browsers               | Chromium (Desktop Chrome), Firefox (Desktop Firefox) en WebKit (descriptor `Desktop Safari`) — de compatibiliteitsmatrix uit het testplan |
+| Laatste gelogde CI-run | **165/165 geslaagd** (run 81, 100% — de handmatige `workflow_dispatch` van 29 november 2026 om 20:49 UTC, op de commit met de gate-bewijsdocumentatie: 148 browser + 17 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **165**, `flaky` 0 en `passRate` 100, jobduur 1 m 18 s). Run 77 was de eerste CI-run van de 157-suite (handmatig via `workflow_dispatch` op commit `2bcd50a`, `suiteTests` 157, jobduur 1 m 16 s) en daarmee het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08). De suite is op 30 november 2026 gegroeid naar **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite) met datasuite CIH-09 op de preflight; het CI-bewijs van die telling is binnen in run 81: de producer schreef de entry met `total` 165, `passed` 165, `suiteTests` 165, `flaky` 0 en `passRate` 100, en de bot-commit en de Pages-deploy volgden direct. De push-gate op de poorten is wél in de CI bewezen: in runs 79 en 80, de eerste twee pushes naar `main` na de gate-commit van 29 november 2026, draaide het `gate`-job op `success` met alle acht stappen groen en stond het `test`-job op `skipped` — in run 80 met de datasuite-stap CIH-06/07/09. **De huidige opbouw is 470 tests** (151 browser-cases in élke van de drie engineprojecten + 17 datasuite), gemeten met `--list` en lokaal 464 geslaagd + 6 conditional skips + 0 faalden; het CI-bewijs van de 470-opbouw staat open tot de eerste run na de matrix-commit |
 | CI                     | GitHub Actions — dagelijks om 18:17 UTC, handmatig, en een push-gate op de vier poorten (`gate`-job in `playwright.yml`) |
 | Kwaliteitspoorten      | `tsc --noEmit`, ESLint 10, html-validate, `test:ci-summary` (CIH-06/07/09) |
 | Stack                  | HTML/CSS, TypeScript, Playwright 1.65, GitHub Pages |
@@ -39,6 +39,10 @@ met pass-rate, groene streaks en de status van de laatste runs.
   contrast), responsive meetbare checks op de echte CSS-grenzen, SEO (canonical,
   Open Graph, Twitter card, sitemap, robots) en content-integriteit van interne links,
   externe link-attributen en asset-referenties.
+- **Cross-browsermatrix** — élke browser-case draait in `chromium`, `firefox` en `webkit`
+  (151 tests × 3 engines). De engine-gevoelige contracten zijn getrieerd: de engine-neutrale
+  assert is de markupvolgorde van de focusbare elementen, de letterlijke Tab-reeks is een
+  chromium-contract met conditional skip (`TESTPLAN.md` §6.3 en §8.4, COMP-01).
 - **CI/CD** — kwaliteitspoorten vóór de suite, daarna artifacts en een
   geautomatiseerde history-update.
 - **Rapportage** — Playwright HTML- en JSON-reports, samengevat tot een CI-dashboard.
@@ -62,13 +66,15 @@ Vereist Node.js **>= 24.8 < 25** (zie `engines.node`; de CI leest dezelfde grens
 
 ```bash
 npm ci                    # dependencies, exact uit package-lock.json
-npx playwright install    # Chromium voor lokale runs
+npx playwright install chromium firefox webkit   # de drie engines van de matrix
 npm run build             # site-JS → docs/js/ts + typecheck van alle TS
-npm run test:local        # suite tegen de lokale docs/ op poort 8080
+npm run test:local        # suite tegen de lokale docs/ op poort 8080, in drie engines
+npm run test:localBrowsers # alleen firefox + webkit, lokaal tegen docs/
 npm run test:localVideo   # dezelfde suite in de kijkmodus: video/trace van élke run
 npm run test:ci-summary   # datasuite op scripts/ci-summary.mjs en site-check.mjs (17 tests, zonder browser)
 npm run check:site        # live pagina's vooraf op HTTP 200 controleren
 npm run test              # suite tegen de live GitHub Pages-site
+npm run test:browsers     # suite in firefox + webkit tegen de live site
 npm run check             # typecheck + lint + HTML-validatie
 ```
 
@@ -104,9 +110,9 @@ playwright/
   fixtures/formward.mock.ts    # Formward-mock + request-registratie
   utils/test-data.ts           # gedeelde constanten + formulierdatasets
   tests/smoke|functional/      # 60 tests (smoke + functioneel)
-  tests/accessibility/accessibility.spec.ts  # A11Y-01…A11Y-04 + CIH-08, 21 tests
+  tests/accessibility/accessibility.spec.ts  # A11Y-01…A11Y-04 + CIH-08a…e, 24 tests
   tests/e2e/e2e.spec.ts                      # E2E-01…E2E-06: de zes gebruikersflows S1–S6
-  tests/compatibility|regression/            # gereserveerd, nog leeg
+  tests/compatibility|regression/            # gereserveerd, nog leeg — de matrix is config in de twee playwright-configs
   tests/unit/ci-summary.spec.ts              # CIH-06/07: 9 datasuite-tests op ci-summary.mjs
   tests/unit/site-check.spec.ts              # CIH-09: 8 datasuite-tests op de preflight
 scripts/ci-summary.mjs         # JSON-report → CI-history
@@ -124,14 +130,20 @@ Project-documentation/         # testplan, CI-documentatie, best practices, verb
 | Mobiel menu      | `playwright/tests/functional/mobile-menu-functional.spec.ts` |     17 |
 | CI-history UI    | `playwright/tests/functional/ci-history-functional.spec.ts`  |      7 |
 | Footer           | `playwright/tests/functional/footer-functional.spec.ts`      |      3 |
-| Accessibility    | `playwright/tests/accessibility/accessibility.spec.ts`       |     21 |
+| Accessibility    | `playwright/tests/accessibility/accessibility.spec.ts`       |     24 |
 | Content-integrity | `playwright/tests/content-integrity/content-integrity.spec.ts` |     11 |
 | SEO              | `playwright/tests/seo/seo.spec.ts`                          |     32 |
 | Responsive       | `playwright/tests/responsive/responsive.spec.ts`            |      8 |
 | E2E-gebruikersflows | `playwright/tests/e2e/e2e.spec.ts` (S1–S6)               |      6 |
 | CIH-06/07 datasuite | `playwright/tests/unit/ci-summary.spec.ts` (zonder browser)  |      9 |
 | CIH-09 preflight datasuite | `playwright/tests/unit/site-check.spec.ts` (zonder browser) |      8 |
-| **Totaal**       | 13 spec-bestanden                                            | **165** |
+| **Totaal**       | 13 spec-bestanden                                            | **470** |
+
+De suites zijn per engine 151 tests (10+12+21+17+7+3+24+11+32+8+6); die 151 draaien in
+`chromium`, `firefox` en `webkit` — 151 × 3 = 453 — plus de 17 browserloze datasuite-tests:
+**470** in de telling van `npx playwright test --list`. De datasuite telt dus één keer, de
+browser-cases per engine. Drie tests (de letterlijke Tab-reeks vanaf de body) zijn
+chromium-only met conditional skip: in `firefox` en `webkit` count dat 6 skips.
 
 ## Kwaliteitspoorten
 
@@ -180,16 +192,30 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   op de runner vóór die fix; na de fix is run 73 groen met **139/139** op dezelfde runner,
  met alle CI-stappen success.
 - **Non-functionele suites zijn nu gebouwd voor responsive, SEO en content-integriteit.**
-  De accessibility-suite (A11Y-01…A11Y-04 + CIH-08, 21 tests), de responsive-suite (RESP-01, 8 tests
+  De accessibility-suite (A11Y-01…A11Y-04 + CIH-08a…e, 24 tests), de responsive-suite (RESP-01, 8 tests
   op 7 viewports, inclusief de CSS-grenzen 850/849 en 500/499), de SEO-suite (SEO-01…04,
   32 tests) en de content-integriteit-suite (LINK-01, LINK-02, IMG-01, 11 tests) draaien in
-  Chromium met eigen DOM-asserts. axe-core en Lighthouse zijn niet opgenomen
-  (`package.json` heeft geen extra dependency), dus screenreader-gedrag en
-  performance-meting blijven handmatig; visual baselines (VIS-01) staan als fase 5 in het
-  testplan. De charters en het sessieregister van die handmatige practice staan in
-  [EXPLORATORY-LOG.md](Project-documentation/EXPLORATORY-LOG.md), de opgeheven defects
-  met ID, ernst en testcase-link in [DEFECT-LOG.md](Project-documentation/DEFECT-LOG.md),
-  en de dekking per acceptatiecriterium in `TESTPLAN.md` §15.2. De E2E-laag is gebouwd (zes flows S1–S6, `playwright/tests/e2e/e2e.spec.ts`);
+  **drie engines** — chromium, firefox en webkit — met eigen DOM-asserts. axe-core en
+  Lighthouse zijn niet opgenomen (`package.json` heeft geen extra dependency), dus
+  screenreader-gedrag en performance-meting blijven handmatig; visual baselines (VIS-01)
+  staan als fase 5 in het testplan. De charters en het sessieregister van die handmatige
+  practice staan in [EXPLORATORY-LOG.md](Project-documentation/EXPLORATORY-LOG.md), de
+  opgeheven defects met ID, ernst en testcase-link in
+  [DEFECT-LOG.md](Project-documentation/DEFECT-LOG.md), en de dekking per acceptatiecriterium
+  in `TESTPLAN.md` §15.2. De E2E-laag is gebouwd (zes flows S1–S6, `playwright/tests/e2e/e2e.spec.ts`);
+- **Cross-browser is gebouwd, met engine-gevoelige contracten die zijn getrieerd.**
+  Sinds 30 november 2026 definiëren `playwright.config.ts` en `playwright.local.config.ts`
+  de projecten `chromium`, `firefox` en `webkit` (descriptor `devices["Desktop Safari"]`),
+  en de CI installeert precies die drie engines. De eerste matrixrun gaf 15 mislukkingen;
+  de triage mat dat de site zelf in élke engine identiek is — de markupvolgorde van de
+  focusbare elementen en de `:focus-visible`-outline-token zijn engine-neutraal — dus er is
+  géén site-defect in `DEFECT-LOG.md` (§4 noemt de engine-annames als niet-defect). Wat is
+  aangepast: de Formward-mock redirectt via een 200-response met `location.replace` (een
+  302-`route.fulfill` wordt door Firefox en WebKit geweigerd), de engine-neutrale assert is
+  de markupvolgorde van de focusbaren, en de letterlijke Tab-reeks vanaf de body is een
+  chromium-contract met conditional skip — in WebKit bereikt Tab vanaf de body de links
+  niet, in Firefox vormen de form controls een eigen tab-ring. Echte devices (iOS/Android)
+  blijven handmatig: charter EX-01 en de sessies SES-04 en SES-05.
   `compatibility/` en `regression/` zijn nog gereserveerd. De accessibility-suite inclusief
   de vier CIH-08-tests en de E2E-laag draaiden groen in de CI: run 76 met 152/152 en run 77
   met 157/157 op de runner, de nightly in run 78 bevestigde die stand, en run 81
