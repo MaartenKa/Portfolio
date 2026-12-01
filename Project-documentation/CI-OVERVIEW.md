@@ -76,11 +76,16 @@ bijhouden" én "site publiceren".
 7a. **Live-site-preflight** — `npm run check:site`: controleert alle live
    pagina's op HTTP 200 met retries. Een 5xx/timeout is een omgevingsfout, geen
    testflake; bij een rode check starten de Playwright-tests niet.
-7b. **Vierde poort** — `npm run test:ci-summary` (de datasuites CIH-06/07 en CIH-09): de datasuite op
-   `scripts/ci-summary.mjs`, gebouwd in `playwright/tests/unit/ci-summary.spec.ts`
-   (9 tests) en de datasuite op de preflight `scripts/site-check.mjs` (8 tests in
-   `playwright/tests/unit/site-check.spec.ts`), draaiend in het browserloze `unit`-project via
-   `playwright.unit.config.ts` (eigen `outputDir`, `list`-reporter, `retries: 0`) - samen 17
+7b. **Vierde poort** — `npm run test:ci-summary` (de datasuites CIH-06/07, CIH-09, CIH-10 en
+   de security-datasuite SEC-02/SEC-04): de datasuite op
+   `scripts/ci-summary.mjs` (9 tests in `playwright/tests/unit/ci-summary.spec.ts`), de
+   datasuite op de preflight `scripts/site-check.mjs` (8 tests in
+   `playwright/tests/unit/site-check.spec.ts`), de datasuite op de kijkmodus-wrapper
+   `scripts/view-tests.mjs` (5 tests in `playwright/tests/unit/view-tests.spec.ts`, met een
+   stub-CLI in een temp-map) en de datasuite op de site-publicatie (2 tests in
+   `playwright/tests/unit/security.spec.ts` — indexatie-uit als bestandscontract en
+   secretscan), draaiend in het browserloze `unit`-project via
+   `playwright.unit.config.ts` (eigen `outputDir`, `list`-reporter, `retries: 0`) - samen **24**
    tests. De
    poort staat na `validate:html` en vóór `check:site` en de browserinstall, dus een
    rekenfout faalt zonder downloadkosten.
@@ -303,7 +308,7 @@ Twee dingen die opvallen:
 | Bestand | Rol |
 | --- | --- |
 | `playwright/pages/base.page.ts` | Basisklasse voor page objects: console- én page-errors worden én keer per `page` geregistreerd, `goto()` wacht op `load` (niet op `networkidle`), `gotoWithRetry()` retryt host-5xx voor de smoke-checks en `expectNoRuntimeErrors()` assert dat de lijst leeg is |
-| `playwright/fixtures/test-fixtures.ts` | Typed fixtures voor `homePage`, `contactPage`, `navPage`, `ciHistoryPage`, `basePage`, `footerPage`, `a11yPage`, `contentPage`, `seoPage`, `responsivePage` en `formwardMock`; specs importeren `test`/`expect` hieruit. `seoPage` krijgt de `request`-fixture voor `sitemap.xml` en `robots.txt` |
+| `playwright/fixtures/test-fixtures.ts` | Typed fixtures voor `homePage`, `contactPage`, `navPage`, `ciHistoryPage`, `basePage`, `footerPage`, `a11yPage`, `contentPage`, `seoPage`, `responsivePage`, `securityPage` en `formwardMock`; specs importeren `test`/`expect` hieruit. `seoPage` en `securityPage` krijgen de `request`-fixture — de eerste voor `sitemap.xml` en `robots.txt`, de tweede voor de response-headers van de live host |
 | `playwright/fixtures/formward.mock.ts` | `FormwardMock`: route-mock met request-registratie; `expectRequestCount` bewijst dat invalid submits geen request veroorzaken |
 | `playwright/pages/home.page.ts` | Page object voor de homepagina (CTA's, navigatie en card-links) |
 | `playwright/pages/contact.page.ts` | Page object voor contact: formuliervelden, validatie-asserts, honeypot en externe links; de Formward-mock staat in `FormwardMock` |
@@ -326,6 +331,11 @@ Twee dingen die opvallen:
 | `playwright/tests/responsive/responsive.spec.ts` | Responsive-suite (RESP-01, 8 tests) op 7 viewports uit `RESPONSIVE_VIEWPORTS`, alle 10 pagina's per viewport, inclusief de CSS-grenzen 850/849 en 500/499 |
 | `playwright/tests/unit/ci-summary.spec.ts` | **gebouwd (CIH-06/07)**: 9 datasuite-tests op `scripts/ci-summary.mjs` in het niet-browser `unit`-project — formules uit `stats`, `passRate`-afronding, `total = 0` en getalnormalisatie, `no-report`, `CI_SUMMARY_STATUS`, dedup op `runId`, `--max`-kappen en de CLI-args met de run-URL. Telling: **490 tests in 14 files** |
 | `playwright/tests/unit/site-check.spec.ts` | **gebouwd (CIH-09, 30 november 2026)**: 8 datasuite-tests op de preflight `scripts/site-check.mjs` in het niet-browser `unit`-project — HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder retry, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. Kappen: **490 tests in 14 files** (151 browser-cases × 3 engines + 20 visual in het `visual`-project + 17 datasuite) |
+| `playwright/pages/security.page.ts` | Page object `SecurityPage`: `expectHstsOnPages()` leest de `Strict-Transport-Security`-header van élke pagina via de `request`-fixture, zonder browserrendering; de ondergrens `max-age ≥ 31 556 920` is de gemeten waarde van de live site |
+| `playwright/tests/security/security.spec.ts` | **gebouwd (SEC-01, 1 december 2026)**: 1 test in élke van de drie engines, met conditional skip als de base URL niet de live host is — de lokale `docs/`-build heeft geen HSTS, dus dat is een contract van de host, niet van de site |
+| `playwright/tests/unit/security.spec.ts` | **gebouwd (SEC-02, SEC-04, 1 december 2026)**: 2 datasuite-tests op de site-publicatie — de indexatie-uit als bestandscontract (élke HTML in `docs/` + `robots.txt`) en de secretscan van HTML, CSS, gebouwde site-JS en `src/ts/main.ts`, met de Formward-form-ID als expliciet toelaatbaar. De suite leest alleen repo-bestanden: geen netwerk, geen browser, geen temp-map |
+| `playwright/tests/unit/view-tests.spec.ts` | **gebouwd (CIH-10, 1 december 2026)**: 5 datasuite-tests op de kijkmodus-wrapper `scripts/view-tests.mjs` — argumenten, omgeving (`PW_VIEW`), exit-code, startfout en import-gard; de module draait in een node-kinderprocess met een stub-CLI in een temp-map, dus er wordt nooit een browser gestart |
+
 | `playwright/pages/flows.page.ts` | Page object `FlowPage`: journey-continuity voor de E2E-flows — landing op URL én `h1`, footerstate, run-link-contract en de 404-herstelroute |
 | `playwright/tests/e2e/e2e.spec.ts` | **gebouwd**: E2E-gebruikersflows (E2E-01…E2E-06, scenarios S1–S6) — navigatietour, contactjourney, mobiel menu, CI-dashboard, footerreis en 404-herstel. De pyramide-kern uit `TESTPLAN.md` §4 en §8.6 |
 | `playwright/pages/visual.page.ts` | Page object `VisualPage`: navigeert met de HTTP-status- en runtime-error-check en assert de snapshot met `toHaveScreenshot` (`maxDiffPixelRatio` 0,01, `animations: "disabled"`, `caret: "hide"`) |
@@ -537,13 +547,17 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    `compatibility/` blijft leeg (`TESTPLAN.md` §6.3 en §8.4 COMP-01). De testcases voor de
    content-integriteit en SEO (RESP/SEO/LINK/IMG) zijn sinds stap 2 gebouwd in
    `content-integrity/` (11 tests), `seo/` (32 tests) en `responsive/` (8 tests), en draaien
-   groen in élke engine.
+   groen in élke engine. **`security/` is gevuld (1 december 2026):** `SEC-01` in
+   `playwright/tests/security/security.spec.ts` — 1 test op de live-host-transport, in élke
+   engine, met conditional skip op de lokale `docs/`-build; de datasuite `SEC-02` en `SEC-04`
+   staat in `playwright/tests/unit/security.spec.ts`.
    **`e2e/` is gevuld:** de zes gebruikersflows S1–S6 (E2E-01…E2E-06) draaien in
    `playwright/tests/e2e/e2e.spec.ts` met page object `flows.page.ts`; doel G14, de
-   cases en de traceability staan in `TESTPLAN.md` §2, §8.6 en §15. De suite telt **490**
-   tests in 14 spec-bestanden (151 browser-cases in élke van de drie engineprojecten
+   cases en de traceability staan in `TESTPLAN.md` §2, §8.6 en §15. De suite telt **500**
+   tests in 17 spec-bestanden (152 browser-cases in élke van de drie engineprojecten
    `chromium`, `firefox` en `webkit` + 20 visual-tests in het eigen `visual`-project
-   + 17 datasuite, sinds de matrix en de visual-bouw van 30 november 2026).
+   + 24 datasuite, sinds de matrix, de visual-bouw van 30 november 2026 en de security- en
+   CIH-10-bouw van 1 december 2026).
    De CI-cijfers van run 72 toonden de 139-suite op de
    runner met 135 geslaagd en 4 faalden — de RESP-01 op de smalle viewports (500, 499, 390
    en 320), door de bredere runner-uitvalfont; na de CSS-fix is dat in run 73 omgezet naar
@@ -576,7 +590,8 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    De kaart op `automation.html` leest dus de
    producer-waarde, niet de valback.
 6. **De producerende kant heeft eigen tests.** `scripts/ci-summary.mjs` draait in de
-   datasuites CIH-06/07/09: 17 tests in `playwright/tests/unit/ci-summary.spec.ts` (9) en
+   datasuites CIH-06/07/09/10 en de security-datasuite: **24 tests** in
+   `playwright/tests/unit/ci-summary.spec.ts` (9),
     `playwright/tests/unit/site-check.spec.ts` (8), in de
    Playwright-runner zonder browser, als CI-poort `npm run test:ci-summary` vóór de
    browserinstall met de gate-config `playwright.unit.config.ts`. De weergavelaag is
@@ -597,7 +612,7 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    push naar `main`.** `npm run typecheck`
    (`tsc --noEmit`), `npm run lint` (ESLint 10 met `eslint.config.mjs`),
    `npm run validate:html` (alle 10 pagina's slagen) en
-   `npm run test:ci-summary` (de datasuites CIH-06/07/09: 17 tests zonder browser via
+   `npm run test:ci-summary` (de datasuites CIH-06/07/09/10 en de security-datasuite: 24 tests zonder browser via
    `playwright.unit.config.ts`). Ze staan in een eigen job vóór het `test`-job,
    zonder browserinstall, zodat een rode poort de run direct en goedkoop stop. Zie
    `TESTPLAN.md` §11 (entry-criteria) en §10.2 (het gate-besluit). **Het CI-bewijs van de gate is binnen**
