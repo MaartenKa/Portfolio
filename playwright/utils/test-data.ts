@@ -441,3 +441,50 @@ export const VISUAL_HISTORY_RUNS = [
     suiteTests: 139,
   },
 ];
+
+/**
+ * SEC-01: de host van de live site — de basis voor de conditional skip van de
+ * transportbeveiliging. HSTS is een contract van GitHub Pages zelf; de lokale
+ * `docs/`-build op `http://127.0.0.1:8080` (`playwright.local.config.ts`) heeft geen
+ * HSTS, dus die run mag de assert niet laten falen. De skip is expliciet en
+ * onderbouwd, dezelfde conventie als de chromium-only Tab-reeks (`BESTPRACTICES` §17,
+ * `eslint.config.mjs` met `allowConditional: { skip: true }`).
+ */
+export const LIVE_HOST = "maartenka.github.io";
+
+/**
+ * SEC-01: de header en de ondergrens van de transportbeveiliging, gemeten op de live
+ * site: `Strict-Transport-Security: max-age=31556952` op `index.html`
+ * (1 december 2026, `HEAD`-request). De ondergrens is die gemeten waarde afgerond naar
+ * beneden (een jaar), niet een verzonnen drempel.
+ */
+export const HSTS_HEADER = "strict-transport-security";
+export const HSTS_MIN_MAX_AGE = 31_556_920;
+
+/**
+ * SEC-04: de patronen die niet in de site-publicatie mogen staan. De scan is de
+ * pyramide-basis van de publicatie (`TESTPLAN.md` §4): de site is statisch en heeft
+ * géén backend, dus er zijn geen sleutels te verbergen — wél kan een token in de
+ * markup of in de site-JS belanden. De set is bewust klein en specifiek: generieke
+ * woorden als `key` of `token` in de eigen CSS en teksten zijn geen secret.
+ */
+export const SECRET_PATTERNS = [
+  "-----BEGIN ",
+  "ghp_",
+  "github_pat_",
+  "AKIA",
+  "xoxb-",
+  "xoxp-",
+  "npm_",
+  "sk-",
+  "Authorization: ",
+  "password=",
+] as const;
+
+/**
+ * SEC-04: de site-constanten die wél in de publicatie staan en geen secret zijn. De
+ * Formward-form-ID is een publiek endpoint-identificator (de mock in F1…F10 en de
+ * live submit gebruiken dezelfde waarde), het e-mailadres en de profiel-links zijn
+ * zichtbaar op de pagina's.
+ */
+export const SECRET_ALLOWLIST = [FORMWARD_URL, EMAIL, GITHUB_URL, LINKEDIN_URL] as const;

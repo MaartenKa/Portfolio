@@ -11,6 +11,7 @@ import { HomePage } from "../pages/home.page";
 import { NavigationPage } from "../pages/mobile.page";
 import { ResponsivePage } from "../pages/responsive.page";
 import { SeoPage } from "../pages/seo.page";
+import { SecurityPage } from "../pages/security.page";
 import { FlowPage } from "../pages/flows.page";
 import { VisualPage } from "../pages/visual.page";
 
@@ -31,6 +32,7 @@ type Fixtures = {
   a11yPage: AccessibilityPage;
   contentPage: ContentIntegrityPage;
   seoPage: SeoPage;
+  securityPage: SecurityPage;
   responsivePage: ResponsivePage;
   flowPage: FlowPage;
   visualPage: VisualPage;
@@ -86,6 +88,12 @@ export const test = base.extend<Fixtures>({
     // De suite leest de DOM van de pagina's en de sitemap/robots via de
     // request-fixture, zonder browserrendering voor die twee bestanden.
     await use(new SeoPage(page, request));
+  },
+
+  securityPage: async ({ page, request }, use) => {
+    // De security-suite leest de response-headers via de request-fixture, zonder
+    // browserrendering: de header is het contract, niet de DOM (`TESTPLAN.md` §5.4).
+    await use(new SecurityPage(page, request));
   },
 
   responsivePage: async ({ page }, use) => {
