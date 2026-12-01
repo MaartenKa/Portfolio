@@ -112,9 +112,14 @@ CI-bewijs van de 165-suite is binnen in run 81
    in run 82 (30 november 2026, 165/165, `suiteTests` 165, `flaky` 0); het `gate`-job draaide in
    beide runs mee op `success` vóór de suite, en in run 84 eveneens — dat zijn geen defecten.
    De visual-bouw zet de opbouw op **490 tests in 14 files**, dus de 5-groene-runs-metric
-   herstart voor de nieuwe opbouw: voor de 490-opbouw staat die op **0 van 5**, en de eerste
-   groene CI-run daarvan vereerst de `linux`-baselines op de runner (`update_baselines`).
-   Het CI-bewijs van de failure-artefacten staat nog open tot de eerste rode CI-run.
+   herstart voor de nieuwe opbouw: **run 89 is de eerste groene CI-run van de 490-opbouw** —
+   `workflow_dispatch` met `update_baselines` op 1 december 2026, na de `linux`-baselines op de
+   runner te hebben gelegd — dus die opbouw staat op **1 van 5** en er volgen vier runs.
+   Het CI-bewijs van de failure-artefacten is aangebroken met de rode runs 87 en 88, en staat
+   open tot de artifactlijst van de upload-stap is nagelopen. De runner-tabel van de
+   Lighthouse-meting staat open: `npm run perf:report` (`scripts/perf-report.mjs`) print die
+   tabel sinds 1 december 2026 in het `test`-job, en de eerste runner-tabel in een CI-log is
+   het bewijs.
 
 ## 6. Conventies voor nieuwe records
 
