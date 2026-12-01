@@ -73,6 +73,7 @@ npm run test:localBrowsers # alleen firefox + webkit, lokaal tegen docs/
 npm run test:localVisual   # VIS-01: de visual-suite tegen docs/ (chromium, 20 tests)
 npm run test:localVisual:update # de lokale baseline-set bijwerken (win32; de linux-set op de runner)
 npm run perf               # PERF-01: Lighthouse CI op de 10 live pagina's, asserts uit §5.2
+npm run perf:report         # het Lighthouse-rapport op de console: environment, tabel per pagina, asserts
 npm run test:localVideo   # dezelfde suite in de kijkmodus: video/trace van élke run
 npm run test:ci-summary   # datasuite op scripts/ci-summary.mjs en site-check.mjs (17 tests, zonder browser)
 npm run check:site        # live pagina's vooraf op HTTP 200 controleren
@@ -122,6 +123,7 @@ playwright/
   tests/visual/visual.spec.ts-snapshots/     # de committed PNG-baselines, per platform-set
 scripts/ci-summary.mjs         # JSON-report → CI-history
 scripts/site-check.mjs         # live-site-preflight vóór de tests
+scripts/perf-report.mjs        # PERF-01: de Lighthouse-rapporten → leesbare tabel op de console
 lhci.config.json               # PERF-01: de Lighthouse-asserts (drempels uit TESTPLAN §5.2)
 Project-documentation/         # testplan, CI-documentatie, best practices, verbeterplan
 ```
@@ -317,9 +319,16 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   Perf **99-100**, A11y **98-100**, Best Practices **100**, LCP **622-744 ms**, CLS **0**,
   TBT **0 ms**; de asserts zijn groen op alle 10 pagina's en `assertion-results.json` is
   leeg. Kwaliteit van die meetrun: élke van de 10 rapporten draagt de
-  Lighthouse-waarschuwing "The page loaded too slowly to finish within the time limit", dus
-  de cijfers zijn een lokale target met een trage paginalading — de CI-meting op
-  `ubuntu-latest` is nog niet gemeten. De LHCI-boom brengt advisories mee (27 bij `npm audit`,
+  Lighthouse-waarschuwing "The page loaded too slowly to finish within the time limit" in
+  `runWarnings` van élk rapport, dus de cijfers zijn een lokale target met een trage
+  paginalading. De runner-meetbasis is damit leesbaar gemaakt: `scripts/perf-report.mjs`
+  (`npm run perf:report`) print de environment (formFactor uit `configSettings`,
+  Lighthouse-versie, gatherMode, benchmarkIndex, host-user-agent), de tabel per pagina met
+  Perf/A11y/BP/SEO/LCP/CLS/TBT en de asserts, en de stap staat in het `test`-job direct ná
+  de niet-blokkerende assert-stap van `playwright.yml`. Lokaal gemeten met die script: exact
+  de bovenstaande cijfers en `assertion-results.json` leeg. **De runner-cijfers zelf zijn nog
+  niet gemeten** — de tabel van de volgende `workflow_dispatch` is het CI-bewijs van de
+  Lighthouse-meting op `ubuntu-latest`. De LHCI-boom brengt advisories mee (27 bij `npm audit`,
   30 november 2026, uit de transitieve tree): de repo heeft geen Dependabot en `npm audit` is geen
   poort, dus dit is de expliciet gekochte trade-off.
 

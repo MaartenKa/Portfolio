@@ -985,7 +985,13 @@ snapshot-tests in één worker, binnen de `timeout-minutes: 25` van het `test`-j
 Voor AC-05 van `TESTPLAN.md` §15.2 is dit de eerste groene run van 5 op de 490-opbouw; vier runs
 op dezelfde opbouw volgen, per nightly (cron `17 18 * * *`) of dispatch. De twee rode runs 87 en
 88 blijven het CI-bewijs van de uitval in §15.11. De Lighthouse-meting van PERF-01 draaide in deze
-run als niet-blokkerende stap; de asserts uit de `lhci-reports`-artifact zijn nog niet nagelopen.
+run als niet-blokkerende stap, en de asserts uit de `lhci-reports`-artifact zijn nog niet
+nagelopen. Sinds 1 december 2026 is de meetwaarde zelf leesbaar in de log: het `test`-job print
+direct ná de assert-stap `npm run perf:report` (`scripts/perf-report.mjs`) — de
+environment-regel (formFactor, Lighthouse-versie, gatherMode, benchmarkIndex, host-user-agent),
+de tabel per pagina en de assert-uitval. De eerste runner-tabel in een CI-log is damit het open
+bewijs van de Lighthouse-meting op `ubuntu-latest`; de lokale meetrun is wél gemeten en
+`npm run perf:report` bevestigt die cijfers op de committed rapporten.
 
 ## 16. Testsoort en vervolgplan
 
