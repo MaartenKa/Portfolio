@@ -212,6 +212,15 @@ jobs:
         continue-on-error: true
         run: npm run perf
 
+      # PERF-01-bewijs: de meetwaarden zelf worden op de log gezet, zodat de runner-
+      # meting leesbaar is in de CI-log en niet alleen in de artifact `lhci-reports`
+      # staat. De assert-stap hierboven is niet-blokkerend, dus dit rapport is bewijs
+      # zonder gate — en de `hashFiles`-check houdt de stap stil als er geen rapporten
+      # zijn (bijvoorbeeld bij een abort van de collect).
+      - name: Report Lighthouse metrics on the runner
+        if: ${{ !cancelled() && hashFiles('.lighthouseci/lhr-*.json') != '' }}
+        run: npm run perf:report
+
       - name: Upload Playwright HTML report
         uses: actions/upload-artifact@v7
         if: ${{ !cancelled() && hashFiles('playwright/playwright-report/**') != '' }}
