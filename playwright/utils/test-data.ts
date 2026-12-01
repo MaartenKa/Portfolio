@@ -373,7 +373,9 @@ export const CI_CARD_LABELS = [
  *
  * De keus is de nav-uitgangsstand: 1280 staat boven de nav-breakpoint (inline nav),
  * 390 staat onder de compacte breakpoint (gestapelde knoppen, hero-tilt uit). De
- * maten zijn de bestaande constanten uit deze reeks, niet nieuwe literals. De
+ * maten zijn de nav-standen uit de responsive-reeks: `1280×800` staat in
+ * `RESPONSIVE_VIEWPORTS` en `390×844` is `MOBILE_VIEWPORT`. Hier staan ze als eigen
+ * set opgeschreven, omdat de visual-suite één pixelcontract per viewport is. De
  * baseline ontstaat op de runner, want de uitvalfont van de runner is de maat
  * (`TESTPLAN.md` §6.3 en `visual.page.ts`).
  */
@@ -408,7 +410,7 @@ export const STATIC_VISUAL_PAGES = ALL_PAGES.filter(
  * en dezelfde fixturevorm als CIH-08a…e — zodat de baseline niet van de nightly
  * afhangt (`TESTPLAN.md` §6.2: de cijfers van één run zijn snapshot-data, geen
  * regressie-bewijs). De twee runs zijn de metingen uit `CI-PLAYWRIGHT-HISTORY.md`:
- * run 73 groen en run 72 met vier faalden, dus de fixture tootsél de statussen.
+ * run 73 groen en run 72 met vier faalden, dus de fixture toont beide statussen.
  */
 
 export const VISUAL_HISTORY_RUNS = [
