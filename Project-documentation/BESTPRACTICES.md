@@ -406,8 +406,8 @@ Gebruik meerdere browser projects wanneer cross-browser gedrag onderdeel van het
 > **Projectstatus:** `playwright.config.ts` en `playwright.local.config.ts` definiëren sinds
 > 30 november 2026 drie projecten — `chromium` (`devices["Desktop Chrome"]`), `firefox`
 > (`devices["Desktop Firefox"]`) en `webkit` (`devices["Desktop Safari"]`, de descriptor met
-> `defaultBrowserType: "webkit"`). De 151 browser-cases draaien in élke engine, dus
-> 151 × 3 + 20 visual + 17 datasuite = 490 tests, en `playwright.yml` installeert precies die drie
+> `defaultBrowserType: "webkit"`). De 152 browser-cases draaien in élke engine, dus
+> 152 × 3 + 20 visual + 24 datasuite = 500 tests, en `playwright.yml` installeert precies die drie
 > engines — de visual-suite (VIS-01) draait chromium-only in een eigen project, omdat de
 > baseline één contract in één engine is (§37). De matrix leverde drie engine-tekens op die niet als site-defect zijn getrieerd:
 > een 302-`route.fulfill` is Chromium-only (de Formward-mock redirectt nu via een
@@ -415,6 +415,13 @@ Gebruik meerdere browser projects wanneer cross-browser gedrag onderdeel van het
 > en in Firefox vormen de form controls een eigen tab-ring. De engine-neutrale assert is de
 > markupvolgorde van de focusbare elementen; de letterlijke Tab-reeks is chromium-only met
 > conditional skip (`TESTPLAN.md` §6.3 en §8.4 COMP-01, `TEST-SUITE-STATUS.md` §2).
+> **Dezelfde conventie op de host, niet op de engine (1 december 2026):** een contract dat
+> alleen op de live host bestaat, krijgt een conditional skip op de base URL. SEC-01 asserteert
+> `Strict-Transport-Security` van GitHub Pages in élke engine, met
+> `test.skip(({ baseURL }) => !baseURL?.includes(LIVE_HOST), …)` — de lokale `docs/`-build op
+> poort 8080 heeft geen HSTS, dus een lokale run mag niet falen op een host-contract. De skip is
+> expliciet en onderbouwd, met `allowConditional: { skip: true }` in `eslint.config.mjs`; de
+> telling telt die skip als `skipped` (1 test × 3 engines), niet als failure.
 
 ## 18. CI
 
