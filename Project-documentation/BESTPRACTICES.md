@@ -1060,7 +1060,11 @@ Conventies voor de twee meetbare nicht-functionele practiceen uit fase 5.
 - **De platform-set is de maat, niet de intentie.** Snapshotnamen dragen het platform
   (`<naam>-visual-<platform>.png`). De `linux`-set ontstaat op de runner, de `win32`-set
   lokaal; gemengde sets vergelijken is een klassieke valstrik van `toHaveScreenshot`.
-  De uitvalfont is de omgeving, niet de markup (zie §18 en `TESTPLAN.md` §6.3).
+  De uitvalfont is de omgeving, niet de markup (zie §18 en `TESTPLAN.md` §6.3). De valstrik is
+  gemeten: de eerste suite-run op de 490-opbouw viel uit op élke van de 20 visual-tests met `A
+  snapshot doesn't exist … writing actual` op de ontbrekende `linux`-set, terwijl dezelfde 20
+  lokaal groen draaiden. Leg élke set op het platform waar hij gaat vergelijken — de runner-set
+  op de runner, de lokale set lokaal.
 - **Determinisme vóór de snapshot:** `colorScheme` en `reducedMotion` vastzetten in
   `test.use`, en `animations: "disabled"` in `toHaveScreenshot`. Een `transition` in de
   site-CSS mag niet midden in een animatie vastgelegd worden.
