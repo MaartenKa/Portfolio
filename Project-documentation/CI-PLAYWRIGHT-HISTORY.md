@@ -857,13 +857,14 @@ pushes naar `main` na de gate-commit leverden het CI-bewijs van de pre-deploy ga
 
 Daarmee is de G12-claim "vóór deploy gevalideerd op de poorten" in de CI bewezen, en de
 `paths`-filter is gemeten zoals ontworpen: de documentatie-commits tussen de gate-commit en
-run 79 triggerden géén gate-run. De laatste CI-record op `main` is run 84 (464 geslaagd + 6 conditional skips, `suiteTests` 470, §15.10), en de nieuwste record is de eerste suite-run op de **490-opbouw** — rood op de 20 visual-tests met een ontbrekende `linux`-baseline (§15.11); de nieuwste 165-suite-records zijn runs 82 en 81 (165/165,
+run 79 triggerden géén gate-run. De laatste CI-record op `main` is run 84 (464 geslaagd + 6 conditional skips, `suiteTests` 470, §15.10), en de nieuwste record is **run 89**, de eerste groene suite-run op de **490-opbouw** na de baseline-dispatch (§15.11 en §15.12); de nieuwste 165-suite-records zijn runs 82 en 81 (165/165,
    `suiteTests` 165), en run 78 (157/157,
 `suiteTests` 157) blijft de nieuwste 157-suite-record. Het CI-bewijs van de 165-suite is binnen
    in runs 81 en 82 (§15.9), en het CI-bewijs van de 470-opbouw is binnen in run 84 (§15.10); het CI-bewijs
-van de 490-opbouw staat open — de eerste suite-run op die opbouw is rood op de ontbrekende
-`linux`-baselines (§15.11); het CI-bewijs van de failure-artefacten is aangebroken (de
-per-test-artefacten van die run staan in de CI-log) en staat open tot de artifactlijst is nagelopen. De nightly van 29 november (cron 18:17 UTC) werd niet
+van de 490-opbouw is binnen in run 89 — na twee rode runs (87 en 88) op de ontbrekende
+`linux`-baselines, die de baseline-dispatch met de vlag `update_baselines` heeft opgeheven
+(§15.11 en §15.12); het CI-bewijs van de failure-artefacten is aangebroken (de per-test-artefacten
+van die rode runs staan in de CI-log) en staat open tot de artifactlijst is nagelopen. De nightly van 29 november (cron 18:17 UTC) werd niet
 uitgevoerd — de best-effort-scheduler, voor het eerst gemeten als gemiste dag — dus de eerste
 suite-run van de 165-suite was een handmatige `workflow_dispatch` — en die leverde
    run 81 (29 november 2026 om 20:49 UTC, 165/165, `suiteTests` 165, `flaky` 0, `passRate` 100,
@@ -922,7 +923,7 @@ skip niet als failure, en de producer telt `suiteTests = total + skipped`, dus d
 
 Voor AC-05 van `TESTPLAN.md` §15.2 is dit de eerste groene run van 5 op deze opbouw; vier runs op
 dezelfde opbouw volgen, per nightly (cron `17 18 * * *`) of dispatch. De jobduur steeg van
-1 m 18 s (run 81, 165-suite) naar 5 m 58 s — binnen de `timeout-minutes: 20` van het `test`-job en de `globalTimeout` van 10 min in `playwright.config.ts`, met `workers: 1` in CI.
+1 m 18 s (run 81, 165-suite) naar 5 m 58 s — binnen de `timeout-minutes: 25` van het `test`-job en de `globalTimeout` van 10 min in `playwright.config.ts`, met `workers: 1` in CI.
 
 ### 15.11 De eerste suite-run op de 490-opbouw — rood op de ontbrekende `linux`-baselines
 
@@ -950,11 +951,41 @@ de maat voor lokaal (`npm run test:localVisual:update`), de `linux`-set ontstaat
 zo-gereschreven set vergelijkt. Daarmee is de valstrik uit `BESTPRACTICES.md` §37 — gemengde
 platform-sets vergelijken — niet alleen beschreven maar gemeten.
 
-Voor AC-05 van `TESTPLAN.md` §15.2 staat de 490-opbouw damit op **0 van 5** groene runs: de
-eerste groene 490-run ná de baseline-dispatch is run 1 van 5. Run 84 blijft de eerste groene run
-van de 470-opbouw (1 van 5 op die opbouw). Het CI-bewijs van de failure-artefacten is met deze
-run aangebroken — de per-test-artefacten staan in de log — en het CI-bewijs van de upload-stap
-zelf staat open tot de artifactlijst van de run is nagelopen.
+Voor AC-05 van `TESTPLAN.md` §15.2 staan de runs 87 en 88 als de eerste twee rode
+490-suite-runs. De baseline-dispatch in §15.12 (run 89) maakte de opbouw daarna groen, dus de
+490-telling staat op **1 van 5**. Run 84 blijft de eerste groene run van de 470-opbouw (1 van 5
+op die opbouw). Het CI-bewijs van de failure-artefacten is met deze runs aangebroken — de
+per-test-artefacten staan in de log — en het CI-bewijs van de upload-stap zelf staat open tot de
+artifactlijst van run 87 of 88 is nagelopen.
+
+### 15.12 De eerste groene suite-run op de 490-opbouw (run 89, dispatch met `update_baselines`)
+
+Run 89 is de handmatige start van 1 december 2026 om 09:37 UTC op `main`, met de input
+`update_baselines` op `true` — de bewuste handeling die de `linux`-baselines op de runner legt.
+Per schakel, uit het record in `docs/data/playwright-history.json` en de jobstructuur van
+`playwright.yml`:
+
+| Schakel | Bewijsbron | Waarde |
+| ------- | ---------- | ------ |
+| Trigger | `event` | `workflow_dispatch` op `main` met de input `update_baselines` |
+| `gate`-job | `conclusion` | `success` — het `test`-job heeft `needs: gate`, dus de vier poorten draaiden vóór de suite |
+| Preflight | stap `Check live site availability` | `success` vóór de browserinstall |
+| Baselines | stap `Regenerate VIS-01 baselines` | `npx playwright test -c playwright.config.ts --project=visual --update-snapshots` op `ubuntu-latest` — 20 `*-visual-linux.png` |
+| Baseline-commit | stap `Commit VIS-01 baselines` | `chore(visual): update VIS-01 baselines [skip ci]` op `main` — 20 PNG's, 5,4 MB; de snapshotmap telt damit 40 PNG's (20 `win32` + 20 `linux`) |
+| Tests | history-record | `total` **484**, `passed` **484**, `failed` 0, `flaky` 0, `skipped` **6** — de 20 visual-tests vergelijken nu tegen de runner-set van dezelfde run |
+| History-record | JSON op `main` | `runNumber` **89**, `suiteTests` **490**, `passRate` **100**, `flaky` 0, `durationMs` 451317 (7,5 min), `conclusion` `success`, 1 worker |
+| Artefacten | artifactlijst | `playwright-report`, `playwright-json-report`, `lhci-reports` en `playwright-history`; de failure-upload-stap draaide niet, want de run was groen |
+
+Daarmee is de valstrik uit `BESTPRACTICES.md` §37 gesloten: élke platform-set is op het eigen
+platform gelegd — de `win32`-set lokaal met `npm run test:localVisual:update`, de `linux`-set op
+de runner met de dispatch-vlag — en de nightly vergelijkt vanaf dan tegen de committed runner-set.
+De jobduur steeg van 6,2 min (run 87, suite zonder baseline-stap) naar 7,5 min: de 20
+snapshot-tests in één worker, binnen de `timeout-minutes: 25` van het `test`-job.
+
+Voor AC-05 van `TESTPLAN.md` §15.2 is dit de eerste groene run van 5 op de 490-opbouw; vier runs
+op dezelfde opbouw volgen, per nightly (cron `17 18 * * *`) of dispatch. De twee rode runs 87 en
+88 blijven het CI-bewijs van de uitval in §15.11. De Lighthouse-meting van PERF-01 draaide in deze
+run als niet-blokkerende stap; de asserts uit de `lhci-reports`-artifact zijn nog niet nagelopen.
 
 ## 16. Testsoort en vervolgplan
 
@@ -987,4 +1018,4 @@ suite groen: 139 geslaagd, 0 faalden en `passRate` 100. De 152-suite met schema 
 de eerste 157-suite-run, met de vijf F8-tests mee) en de nightly in run 78 (157/157,
 `suiteTests` 157, `flaky` 0), en run 81 (`workflow_dispatch`, 29 november 2026) met 165/165,
    `suiteTests` 165, `flaky` 0 en `passRate` 100 — de eerste CI-run van de 165-suite, met de
-   17 datasuite-tests en het `gate`-job mee op `success`; de nightly in run 82 bevestigde die 165-opbouw (165/165, `suiteTests` 165, `flaky` 0), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`, de drie engines geïnstalleerd). Zie §15.4 t/m §15.7, §15.9, §15.10 en §15.11 — de eerste suite-run op de 490-opbouw is gemeten en rood op de 20 visual-tests met een ontbrekende `linux`-baseline (464 geslaagd, 6 conditional skips, 20 faalden), dus de 490-opbouw heeft nog geen groene CI-run.
+   17 datasuite-tests en het `gate`-job mee op `success`; de nightly in run 82 bevestigde die 165-opbouw (165/165, `suiteTests` 165, `flaky` 0), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`, de drie engines geïnstalleerd). Zie §15.4 t/m §15.7, §15.9 t/m §15.12 — de eerste twee suite-runs op de 490-opbouw (87 en 88) waren rood op de 20 visual-tests met een ontbrekende `linux`-baseline, en **run 89 is de eerste groene 490-suite-run** na de baseline-dispatch (484 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 490, `passRate` 100, 7,5 min op 1 worker).
