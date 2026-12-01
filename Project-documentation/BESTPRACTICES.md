@@ -1082,6 +1082,17 @@ Conventies voor de twee meetbare nicht-functionele practiceen uit fase 5.
   indexeerbaar is), wordt expliciet buiten de assert gezet en in het defectregister
   als niet-defect vastgelegd — niet als een drempel die "opgeholpen" wordt.
 
+- **Een niet-blokkerende meting is pas bewijs als de meetwaarden in de log staan.** De
+  assert-status alleen (`continue-on-error`) bewijst dat de drempel is getest, niet wat er is
+  gemeten: de getallen zitten in de artifact. Print de meetwaarden daarom in de log — hier
+  `scripts/perf-report.mjs` (`npm run perf:report`), als stap direct ná de assert-stap in het
+  `test`-job: de environment-regel (formFactor uit `configSettings`, Lighthouse-versie,
+  gatherMode, benchmarkIndex, host-user-agent), de tabel per pagina en de assert-uitval. De
+  preset van de meting staat in `configSettings.formFactor`, en de meetkwaliteit staat in
+  `runWarnings` — in Lighthouse v12 niet in `warnings`. De runner en de lokale machine zijn twee
+  omgevingen, dus de environment-regel is deel van het bewijs.
+
+
 ## Bronnen
 
 - Playwright — Best Practices: <https://playwright.dev/docs/best-practices>

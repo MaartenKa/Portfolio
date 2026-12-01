@@ -109,6 +109,19 @@ bijhouden" én "site publiceren".
     (`TESTPLAN.md` §10 fase 5, `BESTPRACTICES.md` §37). De SEO-category-score is buiten de
     assert, omdat de site niet indexeerbaar is (`DEFECT-LOG.md` §4). De runner heeft al
     Google Chrome, dus er is geen extra browser-download.
+ 10b. **Leesrapport** — `npm run perf:report` (`scripts/perf-report.mjs`), direct ná de
+     assert-stap: de tien LHR's uit `.lighthouseci/` worden met de environment-regel
+     (formFactor uit `configSettings`, Lighthouse-versie, gatherMode, benchmarkIndex,
+     host-user-agent), de tabel per pagina (Perf, A11y, BP, SEO, LCP, CLS, TBT en het aantal
+     `runWarnings`) en de assert-uitval op de console gezet. De stap staat
+     `if: !cancelled() && hashFiles('.lighthouseci/lhr-*.json') != ''` in het `test`-job en
+     exit 0: een rapport, geen gate. Zonder deze stap staan de runner-getallen uitsluitend in
+     de artifact `lhci-reports` — dan is de runner-meting niet bewijsbaar in de log. Lokaal
+     gemeten: de tabel geeft exact de documented cijfers (Perf 99-100, A11y 98-100, BP 100,
+     SEO 66, LCP 622-744 ms, CLS 0.00, TBT 0 ms, `assertion-results.json` leeg) en élk rapport
+     draagt één `runWarning` over de te trage paginalading. De runner-cijfers zelf zijn nog
+     niet gemeten; de tabel van de volgende dispatch is het CI-bewijs.
+
 12. **Dagboekje vullen** — `node scripts/ci-summary.mjs`, met
     `CI_SUMMARY_STATUS: ${{ job.status }}` in de environment.
 13. **Terugsturen** — de bot commit `chore(ci): update Playwright history [skip ci]`
@@ -143,7 +156,7 @@ Paden zijn relatief aan de repo-root (`Portfolio/`).
 | `playwright.unit.config.ts` | De gate-config van de datasuite CIH-06/07: browserloos project `unit`, `list`-reporter, eigen `outputDir` en `retries: 0` | `npm run test:ci-summary` is de vierde poort vóór de browserinstall; de suite-rapporten blijven erdoor schoon | `outputDir` of reporter veranderen → `ci-summary.mjs` leest een ander rapport dan de suite |
 | `AGENTS.md` | Wijsplaatje naar de relevante documentatie | Verwijst naar de docs in `Project-documentation/` | — |
 
-### 5.2 De CI-kern: vier bestanden
+### 5.2 De CI-kern: vijf bestanden
 
 #### `.github/workflows/playwright.yml` — de werkbeschrijving
 
@@ -244,6 +257,24 @@ tussen de CI en de site.
   `durationMs`, `runUrl`.
 - Publiek, en alleen CI-metagegevens: geen testschermen, console logs, screenshots
   of video's.
+
+#### `scripts/perf-report.mjs` — de leesbare meting
+
+Dit script maakt de Lighthouse-meting leesbaar: het is de bewijsbron van PERF-01 in de CI-log.
+
+- Leest de `lhr-*.json` uit `.lighthouseci/` (de artifactmap van LHCI, gitignore-gebied) in
+  capturevolgorde, en `assertion-results.json`.
+- Print de environment-regel uit de LHR zelf: `configSettings.formFactor` (de preset uit
+  `lhci.config.json`), `lighthouseVersion`, `gatherMode`, `environment.benchmarkIndex` en de
+  host-user-agent. De runner en de lokale machine zijn twee omgevingen, dus dit is de meetbasis.
+- Print één rij per pagina: Perf, A11y, BP en SEO als percentages, LCP en TBT in ms, CLS met
+  twee decimalen, en het aantal `runWarnings` van die meting — Lighthouse vult in v12 het veld
+  `runWarnings`, niet `warnings` (gemeten: élk van de 10 rapporten draagt er één).
+- Print de asserts: LHCI schrijft alleen uitval, dus een lege array is het bewijs dat elke
+  pagina aan elke drempel voldoet.
+- Exit 0: dit is een rapport, niet de gate — de assert-stap blijft `continue-on-error`.
+- De `SEO`-koloom staat in de tabel, maar niet in de assert: de site is niet indexeerbaar
+  (`DEFECT-LOG.md` §4), dus die score is context, geen drempel.
 
 ### 5.3 De site-kant (wat de cijfers toont)
 
@@ -590,6 +621,18 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    lange woorden en URLs (`overflow-wrap: break-word` op `body`) — de regel staat op
    `main`, en de hertest draaide lokaal met een wide-font proxy op de lokale
    `docs/`-build. Run 73 bevestigt de groene CI-stand: 139/139 op de runner.
+10. **De Lighthouse-meetwaarden zijn nu leesbaar in de CI-log.** De assert-stap alleen
+    (`npm run perf`, `continue-on-error`) toont de status; de getallen zelf stonden
+    uitsluitend in de artifact `lhci-reports`, dus was de runner-meting niet bewijsbaar. Sinds
+    1 december 2026 print het `test`-job direct daarna `npm run perf:report`
+    (`scripts/perf-report.mjs`): de environment-regel, de tabel per pagina (Perf, A11y, BP,
+    SEO, LCP, CLS, TBT, `runWarnings`) en de assert-uitval. Lokaal gemeten: die tabel geeft
+    exact de gedocumenteerde cijfers (Perf 99-100, A11y 98-100, BP 100, SEO 66, LCP 622-744 ms,
+    CLS 0.00, TBT 0 ms, `assertion-results.json` leeg) met één `runWarning` per rapport.
+    **Open bewijs:** de runner-cijfers zelf zijn nog niet gemeten — de eerste tabel in een
+    CI-log is het CI-bewijs van de Lighthouse-meting op `ubuntu-latest` (zie
+    `CI-PLAYWRIGHT-HISTORY.md` §15.12, `TESTPLAN.md` §5.2 en `README.md`).
+
 
 
 
