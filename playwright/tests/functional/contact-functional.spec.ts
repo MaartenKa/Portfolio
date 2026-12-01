@@ -65,6 +65,13 @@ test.describe("Contactpagina - functionele tests", () => {
       await contactPage.submitForm();
       await contactPage.expectRedirectToThankYouPage();
       await formwardMock.expectRequestCount(1);
+
+      // De equivalence-partitie van `TESTPLAN.md` §5.5 is hiermee compleet: F5
+      // asserteert de partitie "honeypot gevuld", dit is de partitie "honeypot leeg
+      // bij een geldige submit". De honeypot blijft een gele fieldslot in de POST
+      // met een lege waarde, dus de spamfilter is geen lege payload-structuur.
+      await formwardMock.expectPostedFieldNames(FORM_POST_FIELDS);
+      await formwardMock.expectPostedValue("_gotcha", "");
     });
 
     test("formulier zonder verplichte velden redirect niet", async ({
