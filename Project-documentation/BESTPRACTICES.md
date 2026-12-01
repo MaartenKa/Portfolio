@@ -1064,7 +1064,9 @@ Conventies voor de twee meetbare nicht-functionele practiceen uit fase 5.
   gemeten: de eerste suite-run op de 490-opbouw viel uit op élke van de 20 visual-tests met `A
   snapshot doesn't exist … writing actual` op de ontbrekende `linux`-set, terwijl dezelfde 20
   lokaal groen draaiden. Leg élke set op het platform waar hij gaat vergelijken — de runner-set
-  op de runner, de lokale set lokaal.
+  op de runner, de lokale set lokaal — en is damit gesloten: run 89 (1 december 2026,
+  dispatch-vlag `update_baselines`) legde de `linux`-set op de runner, en de suite vergelijkt
+  sindsdien groen in CI (484 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 490).
 - **Determinisme vóór de snapshot:** `colorScheme` en `reducedMotion` vastzetten in
   `test.use`, en `animations: "disabled"` in `toHaveScreenshot`. Een `transition` in de
   site-CSS mag niet midden in een animatie vastgelegd worden.

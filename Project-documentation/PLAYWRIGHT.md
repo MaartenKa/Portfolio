@@ -396,7 +396,12 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
     pagina's in een eigen describe (`STATIC_VISUAL_PAGES`). De baselines zijn
     platform-specifiek: `linux` op de runner via de dispatch-vlag `update_baselines`, `win32`
     met `npm run test:localVisual:update`. Conventies: `BESTPRACTICES.md` §37; planbesluit:
-    `TESTPLAN.md` §5.2 en §8.4. Gemeten op de runner (1 december 2026): de eerste suite-run op de 490-opbouw is rood op élke van de 20 visual-tests met `A snapshot doesn't exist … writing actual` op de ontbrekende `linux`-set, terwijl dezelfde 20 lokaal groen zijn (`npm run test:localVisual`, 20/20 in 14,0 s). De `linux`-set is dus nog niet gelegd — de uitval is de omgeving, niet de site.
+    `TESTPLAN.md` §5.2 en §8.4. Gemeten op de runner (1 december 2026): de eerste twee suite-runs
+    op de 490-opbouw (87, 88) vielen uit op élke van de 20 visual-tests met `A snapshot doesn't
+    exist … writing actual` op de ontbrekende `linux`-set, terwijl dezelfde 20 lokaal groen waren
+    (`npm run test:localVisual`, 20/20 in 14,0 s). De `linux`-set is gelegd in run 89 (1 december
+    2026, dispatch-vlag `update_baselines`), en die run is groen op de runner: 484 geslaagd, 6
+    conditional skips, 0 faalden, `suiteTests` 490, `passRate` 100. De snapshotmap telt 40 PNG's.
 
 ### Config (playwright.config.ts)
 
