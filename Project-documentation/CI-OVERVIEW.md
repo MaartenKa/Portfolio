@@ -64,7 +64,12 @@ bijhouden" én "site publiceren".
    `main` die de `gate`-job op de poorten start.
 2. **Repo pakken** — `actions/checkout@v7`: een verse kopie op een lege machine.
 3. **Node.js neerzetten** — `actions/setup-node@v7` met
-   `node-version-file: package.json`: de range uit `engines.node` (>=24.8, <25).
+   `node-version-file: package.json`: de range uit `engines.node` (>=24.8, <25). In de
+   `gate`-job staat ook `cache: npm` op `package-lock.json`, met `continue-on-error: true`
+   als vangnet: een egress-quaota-faal van de cache-service is een omgevingsfact, geen
+   poortfaal. In het `test`-job staat géén cache — daar is de suite 7,6 min en de `npm ci`
+   7 s, dus de cache wint daar niets en de restore is er wél een hard-failure-stap
+   (`CI-PLAYWRIGHT-HISTORY.md` §17).
 4. **Dependencies** — `npm ci`: exact uit `package-lock.json`, geen verrassingen.
 5. **Type-check** — `npm run typecheck` (`tsc --noEmit`): tests én site-JS in én
   poort, vóórdat er een browser wordt gedownload.
@@ -523,6 +528,15 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
 - **De live host kan tijdelijk 5xx/timeout geven.** `npm run check:site` controleert
   vooraf alle pagina's; een hostfout stopt de job als infrastructuurprobleem en
   wordt niet als testflake geteld. Run #64 (`testing.html` 503) is zo'n geval.
+- **De runner-quota is de omgeving, niet de repo.** De cache-restore van `setup-node` telt als
+  egress: de documenteerde plafonden zijn 10 GB cache-opslag per repo, 200 uploads en 1500
+  downloads per minute, met de egress-vrijstelling per privéstake (1 GiB per maand). Op
+  1 december 2026 gaf de restore in het `test`-job `Failed to restore: Egress is over the
+  account limit`; die melding is een omgevingsfact en geen site-defect
+  (`DEFECT-LOG.md` §4). De triagelijst met de letterlijke loglijnen staat in
+  `CI-PLAYWRIGHT-HISTORY.md` §17, de sessie in `EXPLORATORY-LOG.md` SES-10. De badge toont de
+  laatste run en de kaarten tonen de history: een cancelled run maakt de badge rood en laat
+  géén entry na, dus de dashboardcijfers blijven.
 - Nieuwe cijfers zijn pas na enkele minuten zichtbaar. Gemeten: de Pages-deploy
   zelf duurt rond de minuut, en GitHub Pages serveert met `max-age=600`, dus de
   JSON, de site-JS en de HTML kunnen tot tien minuten oud zijn. `cache: "no-store"`
