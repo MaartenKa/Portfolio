@@ -830,12 +830,19 @@ samenvatting uit het geheugen.
   en committed, de snapshotmap telt 40 PNG's (20 `win32` + 20 `linux`), en de 490-opbouw is in
   diezelfde run groen op de runner — 484 geslaagd, 6 conditional skips, 0 faalden, `suiteTests`
   490, `flaky` 0, dus de stabiliteitsmetriek staat op **1 van 5** op de 490-opbouw (runs 87 en
-  88 waren daarvóór rood op de ontbrekende set). **Wat nog open is:** de vier volgende groene
-  runs op de 490-opbouw, de artifactlijst van de failure-artefacten in runs 87/88, en de
-  runner-tabel van de Lighthouse-meting — de rapportstap `npm run perf:report` staat sinds
-  1 december 2026 in het `test`-job, en de eerste runner-tabel in een CI-log is het bewijs. De
-  LHCI-boom brengt 27 advisories mee bij `npm audit` — de
-  gekochte trade-off van een perf-meting in een repo zonder Dependabot.
+  88 waren daarvóór rood op de ontbrekende set). De 500-opbouw is in `workflow_dispatch` run 94
+  (1 december 2026 om 19:44 UTC op merge-commit `96435dc`) voor het eerst groen op de runner:
+  494 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 500, `flaky` 0, jobduur 456 761 ms,
+  dus de stabiliteitsmetriek van §11 staat op **1 van 5** op de 500-opbouw. **Wat nog open is:**
+  de vier volgende groene runs op de 500-opbouw en de artifactlijst van de failure-artefacten in
+  runs 87/88. **Binnen:** de runner-tabel van de Lighthouse-meting — in run 94 concludeerden de
+  assert-stap (120 s) en de rapportstap `npm run perf:report` (1 s) op `success` op
+  `ubuntu-latest`, en de meetwaarden per pagina staan in de CI-log van die run. De LHCI-boom
+  brengt **28** advisories mee bij `npm audit` (gemeten 1 december 2026 in de werkbom: 1 critical
+  `cross-spawn`, 14 high in de LHCI/puppeteer-tree, 11 moderate in de ESLint-tree, 2 low) — de
+  gekochte trade-off van een perf-meting in een repo zonder Dependabot. Run 93 (1 december 2026,
+  afgebroken in `Setup Node.js` met `Failed to restore: Egress is over the account limit`, 2 min
+  43 s in die stap) laat géén entry na; de triagelijst staat in `CI-PLAYWRIGHT-HISTORY.md` §17.
 - **De dekingsgaten (1 december 2026, in de werkbom gecommit):** het security-type (§5.4)
   heeft ID's en testcases — `playwright/pages/security.page.ts`,
   `playwright/tests/security/security.spec.ts` (SEC-01, HSTS op élke pagina van de live host
@@ -851,8 +858,10 @@ samenvatting uit het geheugen.
   `retries: 0`), `npx playwright test --list` **500 tests in 17 files**, en de security-suite
   tegen de live host **1/1 groen** (chromium, 3,2 s). De niet-gedekte security-rest (vijf
   headers die GitHub Pages niet stuurt) is gemeten en documentair vastgelegd in
-  `TESTPLAN.md` §3.2 en §8.4. De opbouw is veranderd, dus de
-  5-groene-runs-metric van §11 staat op **0 van 5** op de 500-opbouw.
+  `TESTPLAN.md` §3.2 en §8.4. De opbouw is veranderd, en de eerste groene run van die opbouw is
+  binnen in run 94 (1 december 2026 om 19:44 UTC, `workflow_dispatch`: 494 geslaagd +
+  6 conditional skips + 0 faalden, `suiteTests` 500, `passRate` 100, `flaky` 0, 456 761 ms). De
+  5-groene-runs-metric van §11 staat op **1 van 5** op de 500-opbouw.
 
 
 ### Lessons learned (november 2026)
