@@ -18,11 +18,11 @@ met pass-rate, groene streaks en de status van de laatste runs.
 
 | Kenmerk                | Waarde                                              |
 | ---------------------- | --------------------------------------------------- |
-| Testsuite              | **490 tests** in 14 spec-bestanden (151 browser-cases × 3 engineprojecten + 20 visual-baselines in chromium + 17 datasuite) |
+| Testsuite              | **500 tests** in 17 spec-bestanden (152 browser-cases × 3 engineprojecten + 20 visual-baselines in chromium + 24 datasuite) |
 | Browsers               | Chromium (Desktop Chrome), Firefox (Desktop Firefox) en WebKit (descriptor `Desktop Safari`) — de compatibiliteitsmatrix uit het testplan |
 | Laatste gelogde CI-run | **484 geslaagd, 6 conditional skips, 0 faalden** (run 89, `passRate` **100** — de `workflow_dispatch` van 1 december 2026 om 09:37 UTC, de eerste groene suite-run op de **490-opbouw**: 14 spec-bestanden, `suiteTests` **490**, `flaky` 0, jobduur 7,5 min op 1 worker, gate en preflight `success`, gestart met de input `update_baselines` zodat de `linux`-baseline-set op `ubuntu-latest` werd gelegd en committed als `chore(visual): update VIS-01 baselines [skip ci]`). De twee runs ervoor op de 490-opbouw waren rood op élke van de 20 VIS-01-tests: run 87 (`workflow_dispatch`, commit `8f3ac69`, 464 geslaagd + 6 conditional skips + 20 faalden, 6,2 min) en run 88 (nightly, dezelfde telling, 6,1 min), telkens met de melding `A snapshot doesn't exist at …/visual.spec.ts-snapshots/<naam>-visual-linux.png, writing actual` op `playwright/pages/visual.page.ts:50` — de runner-set ontbrak toen in de repo, de `win32`-set was lokaal 20/20 groen. De 464 overige tests (151 × 3 engines min de 6 conditional skips, plus 17 datasuite) bleven in élke van die runs groen. **De eerste groene CI-run op de 470-opbouw is run 84**, met **464 geslaagd, 6 conditional skips, 0 faalden** (run 84, `passRate` **100** — de handmatige `workflow_dispatch` van 30 november 2026 om 13:49 UTC op commit `e23b513`, de eerste CI-run van de 470-opbouw: 151 browser-cases in élke van de drie engines + 17 datasuite, `suiteTests` **470**, `flaky` 0, jobduur 5 m 58 s op 1 worker, met het `gate`-job mee op `success`; de 6 skips zijn de documenteerde chromium-only Tab-reeks-tests in `firefox` en `webkit`). De twee runs ervoor waren de 165-opbouw: run 82 (nightly, 30 november 2026, 165/165, `suiteTests` 165, `flaky` 0) en run 81 (`workflow_dispatch`, 29 november 2026 om 20:49 UTC, op de commit met de gate-bewijsdocumentatie: 148 browser + 17 datasuite, met de vijf F8-tests, de vier CIH-08-tests en de zes E2E-flows mee; het history-record bevat `suiteTests` **165**, `flaky` 0 en `passRate` 100, jobduur 1 m 18 s). Run 77 was de eerste CI-run van de 157-suite (handmatig via `workflow_dispatch` op commit `2bcd50a`, `suiteTests` 157, jobduur 1 m 16 s) en daarmee het CI-bewijs van de submit-guard en de `maxlength`-limieten van het contactformulier. Run 76 was de eerste CI-run van de 152-suite (152/152, `suiteTests` 152) en run 75 de eerste entry met `suiteTests` (148/148, de stand vóór CIH-08). De suite is op 30 november 2026 gegroeid naar **165 tests in 13 spec-bestanden** (148 browser + 17 datasuite) met datasuite CIH-09 op de preflight; het CI-bewijs van die telling is binnen in run 81: de producer schreef de entry met `total` 165, `passed` 165, `suiteTests` 165, `flaky` 0 en `passRate` 100, en de bot-commit en de Pages-deploy volgden direct. De push-gate op de poorten is wél in de CI bewezen: in runs 79 en 80, de eerste twee pushes naar `main` na de gate-commit van 29 november 2026, draaide het `gate`-job op `success` met alle acht stappen groen en stond het `test`-job op `skipped` — in run 80 met de datasuite-stap CIH-06/07/09. **De huidige opbouw is 490 tests in 14 spec-bestanden** (151 browser-cases in élke van de drie engineprojecten + 20 visual-tests in het `visual`-project + 17 datasuite), gemeten met `--list` en lokaal 484 geslaagd + 6 conditional skips + 0 faalden; **het CI-bewijs van de 470-opbouw is binnen in run 84** — de producer schreef de entry met `suiteTests` 470, `flaky` 0 en `passRate` 100, en de kaart "Suite omvang" op `automation.html` leest 470. De stabiliteitsmetriek uit het testplan (5 groene runs op dezelfde opbouw) staat op 1 van 5 voor de 470-opbouw, en op **1 van 5** voor de **490-opbouw** — run 89 is de eerste groene 490-suite-run, vier runs op die opbouw volgen |
-| CI                     | GitHub Actions — dagelijks om 18:17 UTC, handmatig (met de input `update_baselines` voor de VIS-01-baselines), en een push-gate op de vier poorten (`gate`-job in `playwright.yml`); de Lighthouse-meting van PERF-01 draait als niet-blokkerende stap |
-| Kwaliteitspoorten      | `tsc --noEmit`, ESLint 10, html-validate, `test:ci-summary` (CIH-06/07/09) — de Lighthouse-meting (`npm run perf`) draait in CI als niet-blokkerende stap, niet als poort |
+| CI                     | GitHub Actions — dagelijks om 18:17 UTC, handmatig (met de input `update_baselines` voor de VIS-01-baselines), en een push-gate op de vier poorten (`gate`-job in `playwright.yml`); de Lighthouse-meting van PERF-01 draait als niet-blokkerende stap, direct gevolgd door het leesrapport `npm run perf:report` in de CI-log |
+| Kwaliteitspoorten      | `tsc --noEmit`, ESLint 10, html-validate, `test:ci-summary` (CIH-06/07, CIH-09, CIH-10 en de security-datasuite: 24 tests) — de Lighthouse-meting (`npm run perf`) draait in CI als niet-blokkerende stap, niet als poort |
 | Stack                  | HTML/CSS, TypeScript, Playwright 1.65, GitHub Pages |
 | Licentie               | MIT                                                 |
 
@@ -75,7 +75,7 @@ npm run test:localVisual:update # de lokale baseline-set bijwerken (win32; de li
 npm run perf               # PERF-01: Lighthouse CI op de 10 live pagina's, asserts uit §5.2
 npm run perf:report         # het Lighthouse-rapport op de console: environment, tabel per pagina, asserts
 npm run test:localVideo   # dezelfde suite in de kijkmodus: video/trace van élke run
-npm run test:ci-summary   # datasuite op scripts/ci-summary.mjs en site-check.mjs (17 tests, zonder browser)
+npm run test:ci-summary   # datasuite op scripts/ci-summary.mjs, site-check.mjs, view-tests.mjs en de security-publicatie (24 tests, zonder browser)
 npm run check:site        # live pagina's vooraf op HTTP 200 controleren
 npm run test              # suite tegen de live GitHub Pages-site
 npm run test:browsers     # suite in firefox + webkit tegen de live site
@@ -146,12 +146,15 @@ Project-documentation/         # testplan, CI-documentatie, best practices, verb
 | E2E-gebruikersflows | `playwright/tests/e2e/e2e.spec.ts` (S1–S6)               |      6 |
 | CIH-06/07 datasuite | `playwright/tests/unit/ci-summary.spec.ts` (zonder browser)  |      9 |
 | CIH-09 preflight datasuite | `playwright/tests/unit/site-check.spec.ts` (zonder browser) |      8 |
-| **Totaal**       | 14 spec-bestanden                                            | **490** |
+| CIH-10 kijkmodus-wrapper | `playwright/tests/unit/view-tests.spec.ts` (zonder browser) |      5 |
+| Security (SEC-01) | `playwright/tests/security/security.spec.ts` (live host, conditional skip op de lokale build) |      1 |
+| Security datasuite (SEC-02, SEC-04) | `playwright/tests/unit/security.spec.ts` (zonder browser) |      2 |
+| **Totaal**       | 17 spec-bestanden                                            | **500** |
 
-De suites zijn per engine 151 tests (10+12+21+17+7+3+24+11+32+8+6); die 151 draaien in
-`chromium`, `firefox` en `webkit` — 151 × 3 = 453 — plus de 17 browserloze datasuite-tests
-en de 20 visual-tests in het eigen `visual`-project: **490** in de telling van
-`npx playwright test --list`. De datasuite en de visual-suite tellen dus één keer, de
+De suites zijn per engine 152 tests (10+12+21+17+7+3+24+11+32+8+1+6); die 152 draaien in
+`chromium`, `firefox` en `webkit` — 152 × 3 = 456 — plus de 24 browserloze datasuite-tests
+en de 20 visual-tests in het eigen `visual`-project: **500** in de telling van
+`npx playwright test --list` (gemeten 1 december 2026). De datasuite en de visual-suite tellen dus één keer, de
 browser-cases per engine — de visual-suite is één pixelcontract in één engine, niet drie
 (`visual` is chromium, want de baseline wordt op de runner met vaste fonts gelegd). Drie
 tests (de letterlijke Tab-reeks vanaf de body) zijn chromium-only met conditional skip: in
@@ -166,10 +169,11 @@ tests (de letterlijke Tab-reeks vanaf de body) zijn chromium-only met conditiona
 | `npm run lint`          | ESLint 10 inclusief `eslint-plugin-playwright`, `--max-warnings=0` |
 | `npm run validate:html` | html-validate over `docs/**/*.html`                                |
 | `npm run check`         | de drie hierboven achter elkaar                                    |
-| `npm run test:ci-summary` | datasuite CIH-06/07/09 op `scripts/ci-summary.mjs` en `scripts/site-check.mjs` (17 tests, zonder browser) |
+| `npm run test:ci-summary` | datasuite CIH-06/07, CIH-09, CIH-10 en de security-datasuite (SEC-02, SEC-04) op `scripts/ci-summary.mjs`, `scripts/site-check.mjs`, `scripts/view-tests.mjs` en de site-publicatie (24 tests, zonder browser) |
 
 De poorten draaien in `playwright.yml` vóór de browserinstall en de tests: de drie
-checks uit `npm run check`, dan de datasuite van CIH-06/07/09. Een rode poort stopt de
+checks uit `npm run check`, dan de datasuite van CIH-06/07, CIH-09, CIH-10 en de
+security-datasuite (24 tests). Een rode poort stopt de
 suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
 
 ## Documentatie
@@ -267,7 +271,10 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   browserinstall. De preflight `scripts/site-check.mjs` is op 30 november 2026 óók eigen
   getest (CIH-09: 8 tests in `playwright/tests/unit/site-check.spec.ts` op de statussen, de
   retry-reeks, de paginediscovery uit `docs/` en de base-URL-normalisatie), in dezelfde
-  poort — 17 datasuite-tests. De weergavelaag is gedekt door zeven UI-tests met gemockte
+  poort — **24 datasuite-tests**: CIH-06/07 (9), CIH-09 (8), CIH-10 op de kijkmodus-wrapper
+  `scripts/view-tests.mjs` (5 — argumenten, omgeving, exit-code, startfout en import-gard,
+  met een stub-CLI in een temp-map, dus zonder browser) en de security-datasuite SEC-02/SEC-04
+  (2 — indexatie-uit als bestandscontract en secretscan van de publicatie). De weergavelaag is gedekt door zeven UI-tests met gemockte
   data. De
   kaart "Suite omvang" gebruikt `suiteTests` uit schema v2 van de JSON-report, met
   `max(total)` als valback voor schema v1-entries zonder `suiteTests` (CIH-07). Schema v2 is
@@ -303,6 +310,28 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   `win32`-set op 1 december 2026, met `npm run check` groen en `npx playwright test --list` op 490
   tests in 14 files. De uitval was dus de omgeving, en de dispatch-vlag `update_baselines` is de
   actie geweest: in run 89 legde de runner de 20 `linux`-baselines en committete ze
+- **De security-laag is gebouwd (SEC-01…SEC-05, 1 december 2026) — met de rest expliciet niet
+  gedekt.** `playwright/tests/security/security.spec.ts` met page object
+  `pages/security.page.ts` asserteert `Strict-Transport-Security` met `max-age ≥ 31 556 920`
+  op de response van alle 10 pagina's van de live host, via de `request`-fixture — één test
+  in élke engine, met conditional skip op de lokale `docs/`-build (HSTS is een contract van
+  de host, niet van de lokale build). De datasuite `playwright/tests/unit/security.spec.ts`
+  asserteert de indexatie-uit als bestandscontract (SEC-02: élke HTML-pagina in `docs/` +
+  `robots.txt`) en de secretscan van de publicatie (SEC-04: HTML, CSS, gebouwde site-JS,
+  `src/ts/main.ts`, `robots.txt` en `sitemap.xml`, met de Formward-form-ID, het e-mailadres
+  en de profiel-links als expliciet toelaatbare set). SEC-03 (honeypot) en SEC-05 (de
+  `rel` van externe links) zijn sporen naar F5/A11Y-01 en LINK-02 — geen duplicaat. Wat niet
+  gedekt is en ook niet getest kan worden: de server-hardening die GitHub Pages niet stuurt.
+  Gemeten met een `HEAD`-request op de live site (1 december 2026): wél
+  `Strict-Transport-Security`, `Access-Control-Allow-Origin` en `Cache-Control`, géén
+  `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`
+  of `Permissions-Policy`. Meten is de methode: een assert op een header die de host niet
+  stuurt is geen site-contract, dus de vijf staan als niet-gedekt in `TESTPLAN.md` §3.2 en
+  §8.4, met charter EX-03 als handmatige rondgang. Gemeten: datasuite 24/24, `npm run check`
+  groen, de security-suite tegen de live host 1/1 groen (chromium), lokaal 491 geslaagd +
+  9 conditional skips + 0 faalden, en `--list` **500 tests in 17 files**. De opbouw is daarmee
+  veranderd, dus de 5-groene-runs-metric van §11 staat op **0 van 5** op de 500-opbouw.
+
   (`chore(visual): update VIS-01 baselines [skip ci]`), en de suite vergelijkte in dezelfde run
   tegen die set — **484 geslaagd, 6 conditional skips, 0 faalden**, `suiteTests` 490, `passRate`
   100, `flaky` 0, 7,5 min op 1 worker.
