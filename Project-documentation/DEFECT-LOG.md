@@ -63,7 +63,7 @@ genoemd, zodat de registerlijst niet als afrekening van de site wordt gelezen.
 | De letterlijke Tab-reeks vanaf de body: in WebKit bereikt Tab de links niet en in Firefox verschuift de form-control-ring (5 mislukkingen in de matrixrun) | het tab-model is engine-gedrag; de site-markup is in élke engine dezelfde — de markupvolgorde van de focusbaren en de `:focus-visible`-outline-token (2px/3px) zijn gemeten gelijk | `AccessibilityPage.expectFocusableOrder()` in élke engine, `expectKeyboardTrail()` chromium-only met conditional skip, `TESTPLAN.md` §6.3 en `TEST-SUITE-STATUS.md` §4.2 |
 
 | De Lighthouse SEO-category-score 66 op de live pagina's, onder de drempel 90 uit `TESTPLAN.md` §5.2 | een bewuste site-keus: élke pagina draagt `noindex, nofollow` en `robots.txt` sluit indexering uit, dus Lighthouse's `is-crawlable`-audit faalt en de category-score zakt naar 66. De SEO-suite assert de indexatie-keus zelf (SEO-02, SEO-04), en de LHCI-asserts de SEO-per-audits (titel, description, viewport, canonical, linktekst) | `lhci.config.json` (met `is-crawlable` expliciet buiten de assert), `playwright/tests/seo/seo.spec.ts`, `TESTPLAN.md` §8.4 PERF-01 en §15.2 AC-03 |
-| De 20 VIS-01-tests vallen in de CI uit met `A snapshot doesn't exist … writing actual` op `visual.spec.ts-snapshots/<naam>-visual-linux.png` (de eerste suite-run op de 490-opbouw: 464 geslaagd, 6 conditional skips, 20 faalden, 6,2 min op 1 worker) | de baseline-set is platform-specifiek en de runner-set ontbreekt in de repo, dus Playwright vergelijkt met een niet-bestaande baseline en schrijft de `actual` in de artifactmap. Er is géén pixelverschil gemeten en de site is in de CI niet veranderd: élke van de 20 tests is wél groen lokaal tegen de committed `win32`-set (20/20 in 14,0 s op 1 december 2026, `npm run test:localVisual`). De uitval is een ontbrekend testartefact op de runner, geen site-gedrag | `playwright/pages/visual.page.ts` (de baseline ontstaat op de runner), `BESTPRACTICES.md` §37, de dispatch-vlag `update_baselines` met de stappen `Regenerate VIS-01 baselines` en `Commit VIS-01 baselines` in `.github/workflows/playwright.yml`, `TESTPLAN.md` §8.4 VIS-01 |
+| De 20 VIS-01-tests vielen in de CI uit met `A snapshot doesn't exist … writing actual` op `visual.spec.ts-snapshots/<naam>-visual-linux.png` (de eerste twee suite-runs op de 490-opbouw, runs 87 en 88 op 1 december 2026: 464 geslaagd, 6 conditional skips, 20 faalden, 6,2 en 6,1 min op 1 worker) | de baseline-set is platform-specifiek en de runner-set ontbrak in de repo, dus Playwright vergeleek met een niet-bestaande baseline en schreef de `actual` in de artifactmap. De runner-set is gelegd en committed in run 89 (1 december 2026, dispatch-vlag `update_baselines`): de snapshotmap telt 40 PNG's en de suite is groen op de runner. Er is géén pixelverschil gemeten en de site is in de CI niet veranderd: élke van de 20 tests is wél groen lokaal tegen de committed `win32`-set (20/20 in 14,0 s op 1 december 2026, `npm run test:localVisual`). De uitval is een ontbrekend testartefact op de runner, geen site-gedrag | `playwright/pages/visual.page.ts` (de baseline ontstaat op de runner), `BESTPRACTICES.md` §37, de dispatch-vlag `update_baselines` met de stappen `Regenerate VIS-01 baselines` en `Commit VIS-01 baselines` in `.github/workflows/playwright.yml`, `TESTPLAN.md` §8.4 VIS-01 |
 
 ## 5. Stand van de open defects
 
@@ -76,9 +76,11 @@ zijn dekingspunten, geen defecten.
 Er is **geen open bewijs meer** voor de opgeheven defecten: het CI-bewijs van D-08 — de
 eerste CI-run na de deploy van de 157-suite met de submit-guard — is binnen in **run 77**
 (28 november 2026, `workflow_dispatch` op commit `2bcd50a`, 157/157, `suiteTests` 157,
-`flaky` 0, `passRate` 100). De nieuwste CI-record op `main` is de eerste suite-run op de
-**490-opbouw** — rood met 464 geslaagd, 6 conditional skips en 20 faalden, élke uitval een
-VIS-01-test op de ontbrekende `linux`-baseline — en de laatste groene CI-record in
+`flaky` 0, `passRate` 100). De nieuwste CI-record op `main` is **run 89** — de eerste groene suite-run op de
+**490-opbouw** (`workflow_dispatch` met `update_baselines`, 1 december 2026 om 09:37 UTC: 484
+geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 490, `passRate` 100, `flaky` 0, 7,5 min op
+1 worker) — en de rode runs 87 en 88 op die opbouw (464 geslaagd, 20 faalden op de ontbrekende
+`linux`-baseline) staan er vóór. De eerste groene record van de 470-opbouw in
 `docs/data/playwright-history.json` is **run 84** (30 november 2026 om 13:49 UTC, `event: workflow_dispatch`, commit `e23b513`: 464 geslaagd, **6 conditional skips** in `firefox` en `webkit`, 0 faalden, `flaky` 0, `suiteTests` **470**, `passRate` 100, jobduur 5 m 58 s op 1 worker, `gate` mee op `success`) — de eerste CI-run van de 470-opbouw. De records ervoor zijn de nightly in **run 82** (30 november 2026 om 00:10 UTC, commit `6f668ca`, 165/165, `suiteTests` 165, `flaky` 0) en **run 81**
    (29 november 2026 om 20:53 UTC, `event: workflow_dispatch`, 165/165, `suiteTests` 165,
    `flaky` 0, `passRate` 100, jobduur 1 m 18 s) — de eerste CI-run van de 165-suite, gestart als
@@ -86,23 +88,23 @@ VIS-01-test op de ontbrekende `linux`-baseline — en de laatste groene CI-recor
 **run 78** (28 november 2026 om 23:41 UTC, `event: schedule`, commit `2df3710`, 157/157,
 `suiteTests` 157, `flaky` 0, `passRate` 100) — de nightly na die eerste bewijsrun. Runs 77
 (157/157) en 76 (152/152, `suiteTests` 152) zijn de voorgangers. De JSON telt 30 entries
-met zeven `suiteTests`-waarden: 148, 152, 157, 157, 165, 165 en 470; de oudste entry in de
-`--max=30`-kap is run 51.
+met tien `suiteTests`-waarden: 148, 152, 157, 157, 165, 165, 470 en driemaal 490 (runs 87, 88
+en 89 op de 490-opbouw); de oudste entry in de `--max=30`-kap is run 51.
 De open punten uit `TEST-SUITE-STATUS.md` §6 stap 8 zijn **gebaseerd en gebouwd op 30 november 2026**:
 **cross-browser** (drie engineprojecten in beide configs, `COMP-01` in `TESTPLAN.md` §8.4),
 **visual** (`playwright/tests/visual/visual.spec.ts`, 20 tests, `VIS-01`) en **Lighthouse**
 (`@lhci/cli` + `lhci.config.json`, `PERF-01`). De 15 matrix-mislukkingen zijn getrieerd als
 engine-annames, niet als site-defect (zie §4 hierboven), en de Lighthouse SEO-category-score
-66 is een bewuste keus, geen defect (zesde rij in §4 van dit register: de indexatie-keus). De visual-baselines zijn platform-specifiek: de `win32`-set staat in de repo, de `linux`-set is nog niet gelegd, en de eerste suite-run op de 490-opbouw is rood op precies die 20 tests met `A snapshot doesn't exist … writing actual` — de site zelf bleef in die run groen (464 geslaagd) en de committed set is lokaal 20/20 groen. De uitval is het ontbrekende runner-artefact, in §4 als niet-defect opgenomen. De pre-deploy gate (stap 7) is op
+66 is een bewuste keus, geen defect (zesde rij in §4 van dit register: de indexatie-keus). De visual-baselines zijn platform-specifiek: de `win32`-set staat in de repo en de `linux`-set is in run 89 (1 december 2026) op de runner gelegd, 40 PNG's in totaal. De eerste twee suite-runs op de 490-opbouw (87, 88) waren rood op precies die 20 tests met `A snapshot doesn't exist … writing actual` — de site zelf bleef in die runs groen (464 geslaagd) en de committed set was lokaal 20/20 groen. De uitval was het ontbrekende runner-artefact, in §4 als niet-defect opgenomen. De pre-deploy gate (stap 7) is op
 29 november 2026 gebouwd op de kwaliteitspoorten en in de CI bewezen in runs 79 en 80 — de
 eerste twee pushes naar `main` na de gate-commit, met het `gate`-job op `success` en het
 `test`-job op `skipped`. Open bewijspunten blijven het CI-bewijs van de
-failure-artefacten: de eerste rode CI-run is binnen — de suite-run op de 490-opbouw, waarvan de
-per-test-artefacten (`actual`-PNG, `test-failed-1.png`, `video.webm`, `error-context.md`) in de
-CI-log staan; de artifactlijst van de upload-stap is nog niet nagelopen. De
-5-groene-runs-metric van `TESTPLAN.md` §11
-op de **470-opbouw** — die staat op 1 van 5 — en op de **490-opbouw** op 0 van 5, want de eerste
-suite-run op die opbouw is rood op de ontbrekende `linux`-baselines. Het CI-bewijs van de **470-opbouw** is binnen in
+failure-artefacten: de eerste rode CI-runs zijn binnen — de suite-runs 87 en 88 op de 490-opbouw,
+waarvan de per-test-artefacten (`actual`-PNG, `test-failed-1.png`, `video.webm`,
+`error-context.md`) in de CI-log staan; de artifactlijst van de upload-stap is nog niet nagelopen.
+De 5-groene-runs-metric van `TESTPLAN.md` §11
+op de **470-opbouw** — die staat op 1 van 5 — en op de **490-opbouw** op **1 van 5**, want run 89
+is de eerste groene 490-suite-run na de baseline-dispatch. Het CI-bewijs van de **470-opbouw** is binnen in
 **run 84** (30 november 2026 om 13:49 UTC, `workflow_dispatch`: 464 geslaagd + 6 conditional
 skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker), en het
 CI-bewijs van de 165-suite is binnen in run 81
