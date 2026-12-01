@@ -261,7 +261,7 @@ concurrency:
 De relevante CI-stappen:
 
 - **Vier poorten en de browserinstall vóór de suite** — `npm run typecheck`, `npm run lint`,
-  `npm run test:ci-summary` (CIH-06/07/09: de datasuite van 17 tests in
+  `npm run test:ci-summary` (CIH-06/07/09/10 + de security-datasuite: de datasuite van 24 tests in
   het browserloze `unit`-project, via `playwright.unit.config.ts`), dan de preflight
   hieronder, dan `npx playwright install --with-deps chromium firefox webkit`: de drie
   engines die de configs als project definiëren (`chromium`, `firefox`, `webkit` —
@@ -508,7 +508,7 @@ Exacte commando's:
 
 ```bash
 npm run test:local   # = playwright test -c playwright.local.config.ts (webServer start automatisch)
-npm run test:ci-summary  # = playwright test -c playwright.unit.config.ts (datasuites CIH-06/07/09, zonder webServer en browser)
+npm run test:ci-summary  # = playwright test -c playwright.unit.config.ts (datasuites CIH-06/07/09/10 en de security-datasuite, zonder webServer en browser)
 node scripts/ci-summary.mjs --report=playwright/test-results/report.json --history=playwright/test-results/local-history.json --max=30
 ```
 
@@ -1005,15 +1005,17 @@ geautomatiseerde test, en §15 is daarvan het handmatige bewijs.
 De indeling per laag, de testcase-IDs (CIH-01…CIH-08), de koppeling
 aan `TESTPLAN.md` en de roadmap staan in `PLAN-CI-HISTORY-TESTS.md`.
 
-De uitvoeringsvorm van CIH-06/07/09 is november 2026 **gebouwd**: de Playwright-runner in het
-**niet-browser project** `unit` (`playwright/tests/unit/ci-summary.spec.ts` en
-`playwright/tests/unit/site-check.spec.ts` (9 + 8 tests), geen `devices`-use, geen
+De uitvoeringsvorm van de datasuites CIH-06/07/09/10 en de security-datasuite is **gebouwd**:
+de Playwright-runner in het
+**niet-browser project** `unit` (`playwright/tests/unit/ci-summary.spec.ts`,
+`playwright/tests/unit/site-check.spec.ts`, `playwright/tests/unit/view-tests.spec.ts` en
+`playwright/tests/unit/security.spec.ts` — 9 + 8 + 5 + 2 = **24 tests**), geen `devices`-use, geen
 `page`-fixture, met `npm run test:ci-summary` als CI-poort
 vóór de browserinstall en de gate-config `playwright.unit.config.ts` (eigen `outputDir`,
-`list`-reporter, `retries: 0`). De suite telt **490 tests in 14 spec-bestanden** (151
+`list`-reporter, `retries: 0`). De suite telt **500 tests in 17 spec-bestanden** (152
 browser-cases in élke van de drie engineprojecten `chromium`, `firefox` en `webkit`
-+ 20 visual-tests in het eigen `visual`-project + 17 datasuite, inclusief de zes E2E-flows,
-de vijf CIH-08-tests en de vijf F8-tests);
++ 20 visual-tests in het eigen `visual`-project + 24 datasuite, inclusief de zes E2E-flows,
+de vijf CIH-08-tests, de vijf F8-tests en de security-suite `SEC-01` in de browserprojecten);
 project en
 poort staan in `playwright.config.ts`, `playwright.local.config.ts` en `package.json`.
 Run 72 heeft de poort in de CI gezet, met de datasuite vóór de browserinstall en een
@@ -1024,4 +1026,4 @@ suite groen: 139 geslaagd, 0 faalden en `passRate` 100. De 152-suite met schema 
 de eerste 157-suite-run, met de vijf F8-tests mee) en de nightly in run 78 (157/157,
 `suiteTests` 157, `flaky` 0), en run 81 (`workflow_dispatch`, 29 november 2026) met 165/165,
    `suiteTests` 165, `flaky` 0 en `passRate` 100 — de eerste CI-run van de 165-suite, met de
-   17 datasuite-tests en het `gate`-job mee op `success`; de nightly in run 82 bevestigde die 165-opbouw (165/165, `suiteTests` 165, `flaky` 0), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`, de drie engines geïnstalleerd). Zie §15.4 t/m §15.7, §15.9 t/m §15.12 — de eerste twee suite-runs op de 490-opbouw (87 en 88) waren rood op de 20 visual-tests met een ontbrekende `linux`-baseline, en **run 89 is de eerste groene 490-suite-run** na de baseline-dispatch (484 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 490, `passRate` 100, 7,5 min op 1 worker).
+   17 datasuite-tests en het `gate`-job mee op `success`; de nightly in run 82 bevestigde die 165-opbouw (165/165, `suiteTests` 165, `flaky` 0), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`, de drie engines geïnstalleerd). Zie §15.4 t/m §15.7, §15.9 t/m §15.12 — de eerste twee suite-runs op de 490-opbouw (87 en 88) waren rood op de 20 visual-tests met een ontbrekende `linux`-baseline, en **run 89 is de eerste groene 490-suite-run** na de baseline-dispatch (484 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 490, `passRate` 100, 7,5 min op 1 worker). **De security- en CIH-10-bouw van 1 december 2026 zet de opbouw op 500 tests in 17 spec-bestanden, dus de 5-groene-runs-metric van `TESTPLAN.md` §11 herstart: er is nog geen CI-run op de 500-opbouw, dus die staat op 0 van 5** — de datasuite-poort telt 24 tests en is lokaal groen, `npm run check` is groen, en de security-suite is lokaal voorwaardelijk geskipped en tegen de live host groen (chromium 1/1).
