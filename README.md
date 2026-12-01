@@ -206,10 +206,12 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   De accessibility-suite (A11Y-01…A11Y-04 + CIH-08a…e, 24 tests), de responsive-suite (RESP-01, 8 tests
   op 7 viewports, inclusief de CSS-grenzen 850/849 en 500/499), de SEO-suite (SEO-01…04,
   32 tests) en de content-integriteit-suite (LINK-01, LINK-02, IMG-01, 11 tests) draaien in
-  **drie engines** — chromium, firefox en webkit — met eigen DOM-asserts. axe-core en
-  Lighthouse zijn niet opgenomen (`package.json` heeft geen extra dependency), dus
-  screenreader-gedrag en performance-meting blijven handmatig; visual baselines (VIS-01)
-  staan als fase 5 in het testplan. De charters en het sessieregister van die handmatige
+  **drie engines** — chromium, firefox en webkit — met eigen DOM-asserts. Lighthouse is
+  opgenomen (`@lhci/cli` als devDependency, `npm run perf`, niet-blokkerend in de CI) en
+  visual regression is gebouwd (VIS-01, 20 pixelvergelijkingen in het eigen
+  `visual`-project, chromium-only). axe-core als eigen dependency staat niet in
+  `package.json` en draait alleen als de ingesloten axe-core 4.14.1 van Lighthouse, dus de
+  screenreader-uitvoering blijft handmatig. De charters en het sessieregister van die handmatige
   practice staan in [EXPLORATORY-LOG.md](Project-documentation/EXPLORATORY-LOG.md), de
   opgeheven defects met ID, ernst en testcase-link in
   [DEFECT-LOG.md](Project-documentation/DEFECT-LOG.md), en de dekking per acceptatiecriterium
@@ -295,9 +297,13 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   `is-crawlable`-audit drukt die category-score naar 66 — een bewuste keus, geen defect
   (`DEFECT-LOG.md` §4). Meten op een shared runner met simulatie-throttling is een target, geen
   regressie-contract, dus de CI-stap is `continue-on-error` en de rapporten zijn een artifact.
-  Gemeten op de live site (meetrun van 10 pagina's, desktop-preset): Perf **99-100**,
-  A11y **98-100**, Best Practices **100**, LCP **622-744 ms**, CLS **0**, TBT **0 ms**; de asserts
-  zijn groen op alle 10 pagina's. De LHCI-boom brengt advisories mee (27 bij `npm audit`,
+  Gemeten op de live site (meetrun van 10 pagina's, desktop-preset op lokale Chromium):
+  Perf **99-100**, A11y **98-100**, Best Practices **100**, LCP **622-744 ms**, CLS **0**,
+  TBT **0 ms**; de asserts zijn groen op alle 10 pagina's en `assertion-results.json` is
+  leeg. Kwaliteit van die meetrun: élke van de 10 rapporten draagt de
+  Lighthouse-waarschuwing "The page loaded too slowly to finish within the time limit", dus
+  de cijfers zijn een lokale target met een trage paginalading — de CI-meting op
+  `ubuntu-latest` is nog niet gemeten. De LHCI-boom brengt advisories mee (27 bij `npm audit`,
   30 november 2026, uit de transitieve tree): de repo heeft geen Dependabot en `npm audit` is geen
   poort, dus dit is de expliciet gekochte trade-off.
 

@@ -22,8 +22,10 @@
 > `playwright.unit.config.ts`. De TESTPLAN-wijzigingen in §6 zijn doorgevoerd. De
 > datasuite is lokaal gemeten: 9/9 groen, `npm run check` groen en de suite telde
 > 152 tests in 12 spec-bestanden (143 browser + 9 datasuite, inclusief de E2E-laag en CIH-08).
-> De huidige telling is 157 (148 browser + 9 datasuite) na de vijf F8-tests van
-> 28 november 2026. Run 72 zette de poort in de CI: de datasuite en de
+> De huidige telling is **490 tests in 14 spec-bestanden** — 151 browser-cases × 3 engineprojecten
+> + 20 visual-tests in het eigen `visual`-project + 17 datasuite — gemeten met `--list` op
+> 30 november 2026; de telling na de vijf F8-tests van 28 november 2026 was 157 (148 browser +
+> 9 datasuite). Run 72 zette de poort in de CI: de datasuite en de
 > Chromium-install concludeerden success vóór de browserinstall, en de teststap gaf
 > `Running 139 tests` met een record van `total = 139` (135 geslaagd, 4 faalden — RESP-01
 > op de runner-fonts, niet de datasuite). Run 73 draaide de volledige suite groen: 139/139

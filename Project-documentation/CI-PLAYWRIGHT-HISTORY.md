@@ -940,9 +940,10 @@ De uitvoeringsvorm van CIH-06/07/09 is november 2026 **gebouwd**: de Playwright-
 `playwright/tests/unit/site-check.spec.ts` (9 + 8 tests), geen `devices`-use, geen
 `page`-fixture, met `npm run test:ci-summary` als CI-poort
 vóór de browserinstall en de gate-config `playwright.unit.config.ts` (eigen `outputDir`,
-`list`-reporter, `retries: 0`). De suite telt **470 tests in 13 spec-bestanden** (151
+`list`-reporter, `retries: 0`). De suite telt **490 tests in 14 spec-bestanden** (151
 browser-cases in élke van de drie engineprojecten `chromium`, `firefox` en `webkit`
-+ 17 datasuite, inclusief de zes E2E-flows, de vijf CIH-08-tests en de vijf F8-tests);
++ 20 visual-tests in het eigen `visual`-project + 17 datasuite, inclusief de zes E2E-flows,
+de vijf CIH-08-tests en de vijf F8-tests);
 project en
 poort staan in `playwright.config.ts`, `playwright.local.config.ts` en `package.json`.
 Run 72 heeft de poort in de CI gezet, met de datasuite vóór de browserinstall en een
