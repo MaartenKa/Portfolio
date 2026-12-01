@@ -993,6 +993,45 @@ de tabel per pagina en de assert-uitval. De eerste runner-tabel in een CI-log is
 bewijs van de Lighthouse-meting op `ubuntu-latest`; de lokale meetrun is wél gemeten en
 `npm run perf:report` bevestigt die cijfers op de committed rapporten.
 
+### 15.13 Run 93 (cancelled) en run 94 (de eerste groene suite-run op de 500-opbouw)
+
+Run 93 was de `workflow_dispatch` van 1 december 2026 om 15:34 UTC op merge-commit
+`96435dc`. Het `gate`-job concludeerde `success` (checkout, setup-node, `npm ci` in 7 s,
+typecheck, lint, html-validate en de datasuite-poort — jobduur ~26 s). Het `test`-job
+werd handmatig afgebroken in stap 3 `Setup Node.js`, die 2 min 43 s liep; élke volgende
+stap stond op `skipped`, en de producer schreef géén history-entry (de stap
+`Generate Playwright history` heeft `if: ${{ !cancelled() }}`). De uitval is de
+cache-restore op de runner-quota, met de melding
+`Failed to restore: Egress is over the account limit` — vastgelegd als niet-defect in
+`DEFECT-LOG.md` §4 en getrieerd via §17. De badge op `automation.html` en `README.md`
+stond op `tests: failing` (de badge toont de laatste run), de dashboardkaarten niet:
+de nieuwste entry bleef run 91 (484/490, `passRate` 100, streak intact).
+
+Run 94 is de `workflow_dispatch` van 1 december 2026 om 19:44 UTC op dezelfde commit,
+zonder de vlag `update_baselines`. Per schakel, uit de jobstaten van de run en het
+record in `docs/data/playwright-history.json`:
+
+| Schakel | Bewijsbron | Waarde |
+| ------- | ---------- | ------ |
+| Trigger | `event` | `workflow_dispatch` op `main`, input `update_baselines` op `false` |
+| `gate`-job | `conclusion` | `success` — Node-setup 3 s, `npm ci` 6 s, vier poorten |
+| Preflight | stap `Check live site availability` | `success`, 1 s, vóór de browserinstall |
+| Node-setup in het `test`-job | stap `Setup Node.js` | `success`, 5 s — in dit job staat géén `cache: npm` |
+| Dependencies | stap `Install dependencies` | `success`, 7 s |
+| Browserinstall | stap `Install Playwright browsers` | `success`, 41 s — de drie matrix-engines |
+| Tests | CI-log en history-record | **494 geslaagd, 6 conditional skips, 0 faalden**, `suiteTests` **500**, `passRate` 100, `flaky` 0, jobduur 456 761 ms (7,6 min op 1 worker) |
+| Lighthouse | stap `Run Lighthouse CI assertions` | `success`, 120 s — niet-blokkerend (`continue-on-error`) |
+| Rapportstap | stap `Report Lighthouse metrics on the runner` | `success`, 1 s — de eerste runner-tabel in de CI-log |
+| History | stappen `Generate Playwright history` en `Commit Playwright history` | entry met `runNumber` 94 en `suiteTests` 500, committed als `chore(ci): update Playwright history [skip ci]` |
+
+De 5-groene-runs-metric van `TESTPLAN.md` §11 op de **500-opbouw** staat damit op
+**1 van 5**. Run 93 telt niet mee (géén entry), en de rode runs 87 en 88 staan in de
+history op de 490-opbouw. De twee open bewijspunten uit §15.12 — de runner-tabel van
+de Lighthouse-meting en de artifactlijst van de failure-artefacten — zijn damit
+respectievelijk binnen (de rapportstap in run 94) en open (de artifactlijst van
+runs 87/88 is nog niet nagelopen).
+
+
 ## 16. Testsoort en vervolgplan
 
 De zeven tests in `playwright/tests/functional/ci-history-functional.spec.ts`
@@ -1026,4 +1065,51 @@ suite groen: 139 geslaagd, 0 faalden en `passRate` 100. De 152-suite met schema 
 de eerste 157-suite-run, met de vijf F8-tests mee) en de nightly in run 78 (157/157,
 `suiteTests` 157, `flaky` 0), en run 81 (`workflow_dispatch`, 29 november 2026) met 165/165,
    `suiteTests` 165, `flaky` 0 en `passRate` 100 — de eerste CI-run van de 165-suite, met de
-   17 datasuite-tests en het `gate`-job mee op `success`; de nightly in run 82 bevestigde die 165-opbouw (165/165, `suiteTests` 165, `flaky` 0), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`, de drie engines geïnstalleerd). Zie §15.4 t/m §15.7, §15.9 t/m §15.12 — de eerste twee suite-runs op de 490-opbouw (87 en 88) waren rood op de 20 visual-tests met een ontbrekende `linux`-baseline, en **run 89 is de eerste groene 490-suite-run** na de baseline-dispatch (484 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 490, `passRate` 100, 7,5 min op 1 worker). **De security- en CIH-10-bouw van 1 december 2026 zet de opbouw op 500 tests in 17 spec-bestanden, dus de 5-groene-runs-metric van `TESTPLAN.md` §11 herstart: er is nog geen CI-run op de 500-opbouw, dus die staat op 0 van 5** — de datasuite-poort telt 24 tests en is lokaal groen, `npm run check` is groen, en de security-suite is lokaal voorwaardelijk geskipped en tegen de live host groen (chromium 1/1).
+   17 datasuite-tests en het `gate`-job mee op `success`; de nightly in run 82 bevestigde die 165-opbouw (165/165, `suiteTests` 165, `flaky` 0), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`, de drie engines geïnstalleerd). Zie §15.4 t/m §15.7, §15.9 t/m §15.12 — de eerste twee suite-runs op de 490-opbouw (87 en 88) waren rood op de 20 visual-tests met een ontbrekende `linux`-baseline, en **run 89 is de eerste groene 490-suite-run** na de baseline-dispatch (484 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 490, `passRate` 100, 7,5 min op 1 worker). **De security- en CIH-10-bouw van 1 december 2026 zet de opbouw op 500 tests in 17 spec-bestanden, en run 94 (`workflow_dispatch` op 1 december 2026 om 19:44 UTC op merge-commit `96435dc`) is de eerste groene CI-run op die opbouw: 494 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 500, `passRate` 100, `flaky` 0, 456 761 ms op 1 worker. De 5-groene-runs-metric van `TESTPLAN.md` §11 staat damit op 1 van 5 op de 500-opbouw** — de datasuite-poort telt 24 tests, `npm run check` is groen, en run 93 (afgebroken in `Setup Node.js`) laat géén entry na: de history-stap heeft `if: !cancelled()`. Zie §15.13 en §17.
+
+## 17. Diagnose bij een omgevingsfaal in de runner (1 december 2026)
+
+De CI-keten heeft twee uitvalrichten die niet uit de repo komen: de live host
+(preflight, §3) en de dependency-cache van de runner. De tweede is op 1 december 2026
+gemeten en damit is de triage een lijst geworden in plaats van een sessie.
+
+**Wat `cache: npm` doet.** `actions/setup-node@v7` cachi de npm-global-cache — de map
+die `npm config get cache` op de runner teruggeeft. De key is exact:
+`node-cache-${RUNNER_OS}-${arch}-npm-${hashFiles(package-lock.json)}`; in v7 zit de
+Node-versie niet in de key. Er zijn geen restore-keys, dus een lockfile-wijziging is
+een miss: er wordt niets gedownload en de post-step `Post Setup Node.js` legt een
+nieuwe cache aan. Bij een hit wordt de cache naar de runner getransferd en `npm ci`
+werkt uit de lokale tarballs. Gemeten in deze repo: `Setup Node.js` 1-2 s en `npm ci`
+4-9 s (runs 87 t/m 92, en run 94: 5 s en 7 s). Van de npm-registry kost dezelfde
+install van 453 packages ~30-60 s. De Playwright-browsers (~150 MB per engine, via de
+Playwright-CDN) zitten niet in deze cache en kosten geen cache-egress.
+
+**De blootstelling.** Élke restore telt als egress bij de cache-service. De actueel
+documenteerde plafonden: 10 GB cache-opslag per repo (met evicting van de
+oudst-benaderde cache bij overschrijding), 200 uploads per minute en 1500 downloads
+per minute per repo; de egress-vrijstelling is per privéstake (1 GiB per maand). Een
+restore die de quota raakt, gooit in `setup-node`: de action vangt die in `run()` met
+`core.setFailed`, dus de stap wordt rood — het is géén waarschuwing die de job laat
+doorlopen. In de `gate` blokkeert een rode stap het `test`-job via `needs`, de badge
+wordt rood, en de history-stap schrijft niets (`if: !cancelled()`). De gate is de
+high-frequency consument (élke push naar `main`), dus daar is de brandprijs het
+hoogst: ~2 runs per dag tegen ~150 MB per restore is ~300 MB per dag.
+
+**De triagelijst.** Letterlijke loglijnen om te zoeken, met betekenis en actie:
+
+| Loglijn of status | Betekenis | Actie |
+| --- | --- | --- |
+| `Cache restored from key: node-cache-Linux-x64-npm-<hash>` | hit, de restore werkte | niets |
+| `npm cache is not found` | miss — eerste run na een lockfile-wijziging | niets; de post-step legt de cache aan, die run is ~1 min langer |
+| `The runner was not able to contact the cache service. Caching will be skipped` | cache-service niet bereikbaar | niets; `npm ci` draait vanaf de registry |
+| `Failed to restore: Egress is over the account limit` | egress-quota van de account/privéstake op | in de `gate` is de stap niet-blokkerend (`continue-on-error`), dus `npm ci` draait vanaf de registry en de gate blijft groen; controleer de quota in Settings → Actions → Usage/Caches |
+| rode `Setup Node.js` in de `gate`, `test` op `skipped` via `needs` | quota-faal zónder vangnet, of een Node-install-faal | de `continue-on-error`-vlag in `playwright.yml` controleren; die stap bevat de cache-restore én de Node-resolutie uit `engines.node` |
+| rode `Setup Node.js` in het `test`-job | die stap draait zonder cache — dus een Node-resolutie- of servicefaal, niet de cache | de log van die stap lezen; de preflight en de suite staan er ná |
+| badge rood, dashboardkaarten groen | de badge toont de **laatste** run, de kaarten tonen de history — een cancelled run schrijft géén entry | dispatch een groene run; de statistiek is niet aangetast |
+
+**De convenctie.** Een uitval van de cache, de host of de runner is een omgevingsfaal
+en geen site-defect (`DEFECT-LOG.md` §4, `TESTPLAN.md` §12.1). Een cancelled run laat
+géén history-entry na, en runs met `total = 0` vallen buiten de gepoolde totalen
+(CIH-04 in `TESTPLAN.md` §8.5), dus de geoefende totalen, de pass-rate en de streak op
+`automation.html` zijn door zo'n run niet veranderd. `EXPLORATORY-LOG.md` SES-10 is de
+geregistreerde sessie van deze observatie.

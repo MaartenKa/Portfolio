@@ -882,6 +882,14 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
   voor de standaardsuite, of `docs/` via `playwright.local.config.ts` voor lokaal werk.
 - **Live-site-preflight:** `npm run check:site` is groen; alle live pagina's geven
   HTTP 200. Een 5xx/timeout is een omgevingsfout en geen testflake.
+- **Runner-omgeving is geen poort:** de cache-restore van `setup-node` in de `gate`-job draait
+  met `continue-on-error: true`. Een egress-quaota-faal van de cache-service
+  (`Failed to restore: Egress is over the account limit`) degradeert dan tot een waarschuwing en
+  `npm ci` draait vanaf de registry (~40-60 s binnen `timeout-minutes: 10`). In het `test`-job
+  staat géén cache. Een omgevingsfaal is geen poortfaal en geen site-defect (`DEFECT-LOG.md` §4,
+  §12.1); de triagelijst staat in `CI-PLAYWRIGHT-HISTORY.md` §17. Gemeten op 1 december 2026:
+  run 93 (2 min 43 s in die stap, afgebroken, géén entry) en runs 87 t/m 94 met de cache-hit
+  in de gate.
 - De suite is draaibaar: `npm ci` is uitgevoerd, Chromium is geïnstalleerd en de
   Formward-mock is beschikbaar (geen echte POST's nodig).
 - Type-check en lint schoon via de CI-poorten: `npm run typecheck` (`tsc --noEmit`) en
