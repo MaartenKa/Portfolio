@@ -34,7 +34,7 @@
 ## 3. Trace testcase ↔ defect
 
 De kolom **Locatie** is het bewijs dat de testcase in de suite staat; de tellingen zijn
-gemeten met `npx playwright test --list` (**490 tests in 14 files** — 151 browser-cases in
+gemeten met `npx playwright test --list` (**500 tests in 17 files** — 152 browser-cases in
 élke van de drie engineprojecten + 20 visual-tests in het eigen `visual`-project + 17
 datasuite, meting 30 november 2026 op de werkbom).
 
@@ -115,6 +115,9 @@ CI-bewijs van de 165-suite is binnen in run 81
    herstart voor de nieuwe opbouw: **run 89 is de eerste groene CI-run van de 490-opbouw** —
    `workflow_dispatch` met `update_baselines` op 1 december 2026, na de `linux`-baselines op de
    runner te hebben gelegd — dus die opbouw staat op **1 van 5** en er volgen vier runs.
+   **De security- en CIH-10-bouw van 1 december 2026 zet de opbouw op 500 tests in 17 files,
+   dus de telling herstart opnieuw: 0 van 5 op de 500-opbouw** — er is nog geen CI-run op die
+   opbouw, en de vijf groene runs van de nieuwe opbouw zijn de taak.
    Het CI-bewijs van de failure-artefacten is aangebroken met de rode runs 87 en 88, en staat
    open tot de artifactlijst van de upload-stap is nagelopen. De runner-tabel van de
    Lighthouse-meting staat open: `npm run perf:report` (`scripts/perf-report.mjs`) print die
