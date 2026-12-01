@@ -83,6 +83,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # De `cache: npm`-restore is hier expliciet niet-blokkerend. De restore is
+      # een exact-key match op `node-cache-<RUNNER_OS>-<arch>-npm-<hash van
+      # package-lock.json>`; een quota-faal van de cache-service gooit in
+      # setup-node, en `core.setFailed` maakt dan deze stap rood — een rode gate
+      # blokkeert het `test`-job via `needs` en de badge wordt rood. Met deze vlag
+      # degradeert de quota-faal tot een waarschuwing en draait `npm ci` vanaf de
+      # registry (gemeten 40-60 s, binnen de limiet van 10 min). De gate is de
+      # high-frequency consument (élke push naar `main`), dus daar staat de cache.
+      # Zie `CI-PLAYWRIGHT-HISTORY.md` §17 voor de diagnose-lijst.
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
@@ -93,6 +102,7 @@ jobs:
           node-version-file: package.json
           cache: npm
           cache-dependency-path: package-lock.json
+        continue-on-error: true
 
       - name: Install dependencies
         run: npm ci
@@ -140,6 +150,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # In dit job staat géén `cache: npm`. De restore is een exact-key match op
+      # `node-cache-Linux-x64-npm-<hash van package-lock.json>` en draait hier in
+      # één stap met de Node-resolutie uit `engines.node`. Een quota-faal van de
+      # cache-service gooit in setup-node en `core.setFailed` maakt de stap rood;
+      # gemeten in run 93 (1 december 2026, afgebroken): 2 min 43 s in die stap,
+      # alles daarna `skipped` en géén history-entry. De suite draait énmaal per dag
+      # en de `npm ci` is hier 7 s op een job van 7,6 min (suite 457 s, browsers
+      # 41 s, Lighthouse 120 s) — de wint van de cache is hier ruis, de blootstelling
+      # aan de quota is reeel. `npm ci` vanaf de registry kost ~40-60 s op de
+      # `timeout-minutes: 25`. De `gate`-job houdt de cache wél: daar draait de
+      # `npm ci` in 7 s op élke push, met `continue-on-error` als vangnet.
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
@@ -148,8 +169,6 @@ jobs:
           # mee met de runner-images en wijkt daardoor lokaal af van de CI.
           # Zie PLAN-DEPENDENCY-UPGRADES.md §6.
           node-version-file: package.json
-          cache: npm
-          cache-dependency-path: package-lock.json
 
       - name: Install dependencies
         run: npm ci

@@ -133,7 +133,7 @@ bepaalde wat "de CI-Node" is. Dat is nu als volgt vastgelegd en uitgevoerd:
 | --- | --- |
 | `package.json` → `engines.node` | `">=24.8.0 <25"` — één veld, twee consumenten: npm toetst het (warn bij afwijking) én `setup-node` lost het op |
 | `playwright.yml` → setup-node | `node-version-file: package.json` in plaats van `lts/*` |
-| `playwright.yml` → setup-node | `cache: npm` + `cache-dependency-path: package-lock.json` (winst op `npm ci`) |
+| `playwright.yml` → setup-node | `cache: npm` + `cache-dependency-path: package-lock.json` (winst op `npm ci`) — **sinds 1 december 2026 alleen in de `gate`-job**, met `continue-on-error: true` als vangnet; uit het `test`-job gehaald. De restore is een exact-key match op `node-cache-Linux-x64-npm-<hash van package-lock.json>`; de Node-versie zit in v7 niet in de key, en er zijn geen restore-keys. Zie `CI-PLAYWRIGHT-HISTORY.md` §17. |
 | `playwright.yml` → job | `timeout-minutes: 20` (begrenst de run; `globalTimeout` in `playwright.config.ts` is 10 min) |
 
 **Geen `.nvmrc`.** De broncode van setup-node (`src/util.ts`, functie
@@ -351,6 +351,23 @@ Statuslog:
   `html-encoding-sniffer@7` als gerichte override toegevoegd; die API is compatibel.
   `npm run lint` is schoon op `--max-warnings=0`, en `npm ci`, `npm run check` en
   `npm run test:local` zijn onder Node 24.22.3 gevalideerd. De suite blijft 41/41.
+- **2026-12-01 — de cache-restore is uit het `test`-job gehaald en de gate-stap is
+  niet-blokkerend gemaakt.** Aanleiding: run 93 (1 december 2026, `workflow_dispatch` op
+  `96435dc`) werd afgebroken in stap 3 `Setup Node.js`, die 2 min 43 s liep met de melding
+  `Failed to restore: Egress is over the account limit`; élke volgende stap stond op `skipped`
+  en de producer schreef géén history-entry. Met `setup-node@v7` is een restore-faal geen
+  waarschuwing: de action gooit in `run()` en `core.setFailed` maakt de stap rood, dus een rode
+  gate blokkeert het `test`-job via `needs`. De cache is wél werkend: runs 87 t/m 92 (restore
+  1-2 s, `npm ci` 4-9 s) en run 94 (5 s, 7 s). De wint in het `test`-job is ~1 min op een job
+  van 7,6 min — ruis — dus daar is de cache weg; in de `gate` (élke push, `npm ci` 7 s van 26 s)
+  blijft hij met `continue-on-error: true`. De triagelijst staat in `CI-PLAYWRIGHT-HISTORY.md` §17.
+- **2026-12-01 — de lockfile is opnieuw gemeten.** `npm audit` telt **28** advisories
+  (1 critical `cross-spawn`, 14 high in de LHCI/puppeteer-tree, 11 moderate in de ESLint-tree,
+  2 low); de `npm ci`-log van de `gate` in de CI bevestigt exact dezelfde telling, dus de boom
+  in de CI is de boom in de werkbom. `package-lock.json` bevat **5** `"deprecated"`-velden
+  (inflight, rimraf 2.7.1, rimraf 3.0.2, glob 7.2.3, uuid): de claim van 12 november hierboven
+  gold voor de boom van toen, niet voor de huidige. `npm audit` is geen poort en er is geen
+  Dependabot — de gekochte trade-off uit `README.md` en `TEST-SUITE-STATUS.md` §3.
 - **Les voor de schrijver van dit document:** dit statuslog verwees eerst naar commits die
   niet in de geschiedenis zitten (eerst `3b26ce8`/`90056fc`/`655508b`, daarna `f1cc0d7`,
   daarna `61c3db5`). Twee fouten, één richting: een bewijsdocument mag geen referenties uit
