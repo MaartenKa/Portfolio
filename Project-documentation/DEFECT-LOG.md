@@ -92,8 +92,8 @@ egress-melding, 2 min 43 s in die stap) staat er niet in: de history-stap heeft
 **run 78** (28 november 2026 om 23:41 UTC, `event: schedule`, commit `2df3710`, 157/157,
 `suiteTests` 157, `flaky` 0, `passRate` 100) — de nightly na die eerste bewijsrun. Runs 77
 (157/157) en 76 (152/152, `suiteTests` 152) zijn de voorgangers. De JSON telt 30 entries
-met elf `suiteTests`-waarden: 148, 152, 157, 157, 165, 165, 470, driemaal 490 (runs 87, 88
-en 89 op de 490-opbouw) en 500 (run 94 op de 500-opbouw); de oudste entry in de `--max=30`-kap
+met **twaalf** `suiteTests`-waarden: 148, 152, 157, 157, 165, 165, 470, viermaal 490 (runs 87, 88,
+89 en 91 op de 490-opbouw) en 500 (run 94 op de 500-opbouw); de oudste entry in de `--max=30`-kap
 is run 57.
 De open punten uit `TEST-SUITE-STATUS.md` §6 stap 8 zijn **gebaseerd en gebouwd op 30 november 2026**:
 **cross-browser** (drie engineprojecten in beide configs, `COMP-01` in `TESTPLAN.md` §8.4),
@@ -121,13 +121,23 @@ CI-bewijs van de 165-suite is binnen in run 81
    `workflow_dispatch` met `update_baselines` op 1 december 2026, na de `linux`-baselines op de
    runner te hebben gelegd — dus die opbouw staat op **1 van 5** en er volgen vier runs.
    **De security- en CIH-10-bouw van 1 december 2026 zet de opbouw op 500 tests in 17 files,
-   dus de telling herstart opnieuw: 0 van 5 op de 500-opbouw** — er is nog geen CI-run op die
-   opbouw, en de vijf groene runs van de nieuwe opbouw zijn de taak.
+   dus de telling herstart opnieuw: 1 van 5 op de 500-opbouw** — **run 94**
+   (`workflow_dispatch` op 1 december 2026 om 19:44 UTC, op dezelfde commit als run 93, zonder de
+   vlag `update_baselines`: 494 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 500,
+   `passRate` 100, `flaky` 0, 456 761 ms op 1 worker, gate en preflight mee op `success`) is de
+   eerste groene CI-run van die opbouw, en vier groene runs volgen, per nightly
+   (cron `17 18 * * *`) of dispatch. Run 93 (afgebroken in `Setup Node.js` met de
+   cache-egress-quota) laat géén entry na en telt niet mee, want de history-stap heeft
+   `if: !cancelled()`.
    Het CI-bewijs van de failure-artefacten is aangebroken met de rode runs 87 en 88, en staat
    open tot de artifactlijst van de upload-stap is nagelopen. De runner-tabel van de
-   Lighthouse-meting staat open: `npm run perf:report` (`scripts/perf-report.mjs`) print die
-   tabel sinds 1 december 2026 in het `test`-job, en de eerste runner-tabel in een CI-log is
-   het bewijs.
+   Lighthouse-meting is binnen: in run 94 concludeerden de assert-stap (120 s) en de rapportstap
+   `npm run perf:report` (`scripts/perf-report.mjs`, 1 s) op `success` op `ubuntu-latest`, en de
+   Lighthouse-rapporten zijn de artifact van die run — de runner-tabel staat in de CI-log van
+   run 94. Wat open blijft is het in de documentatie zetten van die runner-getallen per pagina:
+   de lokale meetrun (Perf 99-100, A11y 98-100, BP 100, SEO 66, LCP 622-744 ms, CLS 0, TBT 0 ms)
+   is de gedocumenteerde basis, en de runner pakt Node uit `engines.node` terwijl de lokale Node
+   v22.16.0 is.
 
 ## 6. Conventies voor nieuwe records
 
