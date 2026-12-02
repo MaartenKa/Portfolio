@@ -108,7 +108,12 @@ De pre-deploy gate (G12) is op 29 november 2026 besloten en gebouwd op de
 kwaliteitspoorten (`TESTPLAN.md` §10.2) en in de CI bewezen in runs 79 en 80 — `gate` op
 `success`, `test` op `skipped`; de PR-reviewrol uit §13 heeft nog steeds geen PR-workflow.
 **Cross-browser is gebouwd op 30 november 2026** — drie engineprojecten in beide configs,
-151 browser-cases × 3 engines (COMP-01 in `TESTPLAN.md` §8.4), dus de engine-dekking is er
+152 browser-cases × 3 engines (COMP-01 in `TESTPLAN.md` §8.4, sinds de security-bouw van
+1 december 2026), dus de engine-dekking is er
 wel, en het CI-bewijs van die opbouw is binnen in run 84 (30 november 2026, `workflow_dispatch` om 13:49 UTC): 464 geslaagd, 6 conditional skips in `firefox` en `webkit`, 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100. De echte devices niet: SES-04 en SES-05 blijven de device-handwerk. SES-08 en SES-09
-zijn niet meer geblokkeerd — de committed baseline-set (40 PNG's: 20 `win32` lokaal en 20 `linux` uit de runner sinds run 89) en de Lighthouse-meting bestaan sinds 30 november 2026, dus wat reste is de eyeball-check van de set en de interpretatie van de cijfers. Het CI-bewijs van de 490-opbouw is binnen in run 89 (1 december 2026, `workflow_dispatch` met de vlag `update_baselines`): de runner legde de `linux`-set en de suite gaf 484 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 490, `passRate` 100, `flaky` 0 — na twee rode runs (87 en 88) op élke van de 20 visual-tests met `A snapshot doesn't exist … writing actual`. De committed set telt nu 40 PNG's (20 `win32` lokaal, 20 `linux` uit de runner), dus SES-08 is de eyeball-check van beide platform-sets en is plannbaar.
+zijn niet meer geblokkeerd — de committed baseline-set (40 PNG's: 20 `win32` lokaal en 20 `linux` uit de runner sinds run 89) en de Lighthouse-meting bestaan sinds 30 november 2026, dus wat reste is de eyeball-check van de set en de interpretatie van de cijfers. Het CI-bewijs van de 490-opbouw is binnen in run 89 (1 december 2026, `workflow_dispatch` met de vlag `update_baselines`): de runner legde de `linux`-set en de suite gaf 484 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 490, `passRate` 100, `flaky` 0 — na twee rode runs (87 en 88) op élke van de 20 visual-tests met `A snapshot doesn't exist … writing actual`. De committed set telt nu 40 PNG's (20 `win32` lokaal, 20 `linux` uit de runner), dus SES-08 is de eyeball-check van beide platform-sets en is plannbaar. Het CI-bewijs van de
+500-opbouw is binnen in run 94 (1 december 2026 om 19:44 UTC, `workflow_dispatch`, op dezelfde
+commit als run 93): 494 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 500, `passRate`
+100, `flaky` 0 — de 5-groene-runs-metric van `TESTPLAN.md` §11 staat damit op **1 van 5** op die
+opbouw, en SES-04…SES-09 zijn de open handmatige sessies in dit register.
 
