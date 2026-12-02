@@ -129,15 +129,18 @@ CI-bewijs van de 165-suite is binnen in run 81
    (cron `17 18 * * *`) of dispatch. Run 93 (afgebroken in `Setup Node.js` met de
    cache-egress-quota) laat géén entry na en telt niet mee, want de history-stap heeft
    `if: !cancelled()`.
-   Het CI-bewijs van de failure-artefacten is aangebroken met de rode runs 87 en 88, en staat
-   open tot de artifactlijst van de upload-stap is nagelopen. De runner-tabel van de
-   Lighthouse-meting is binnen: in run 94 concludeerden de assert-stap (120 s) en de rapportstap
-   `npm run perf:report` (`scripts/perf-report.mjs`, 1 s) op `success` op `ubuntu-latest`, en de
-   Lighthouse-rapporten zijn de artifact van die run — de runner-tabel staat in de CI-log van
-   run 94. Wat open blijft is het in de documentatie zetten van die runner-getallen per pagina:
-   de lokale meetrun (Perf 99-100, A11y 98-100, BP 100, SEO 66, LCP 622-744 ms, CLS 0, TBT 0 ms)
-   is de gedocumenteerde basis, en de runner pakt Node uit `engines.node` terwijl de lokale Node
-   v22.16.0 is.
+   Het CI-bewijs van de failure-artefacten is binnen: de artifactlijst van de rode nightly in
+   run 88 is via de Actions-API gemeten en telt vier items, met `playwright-failure-artifacts` op
+   13 175 475 bytes. De runner-tabel van de Lighthouse-meting is binnen: in run 94 concludeerden
+   de assert-stap (120 s) en de rapportstap `npm run perf:report` (`scripts/perf-report.mjs`, 1 s)
+   op `success` op `ubuntu-latest`, en de runner-tabel staat in de CI-log van die run. De
+   Lighthouse-artifact is er niet: de artifactlijsten van runs 89, 91 en 94 tellen drie
+   Playwright-artifacts en geen `lhci-reports`, want `.lighthouseci/` staat in `.gitignore` en
+   `hashFiles` laat gitignore-paden buiten de hash — dat is een omgevingsfact van de workflow,
+   geen site-defect. Wat open blijft is het in de documentatie zetten van die runner-getallen per
+   pagina: de lokale meetrun (Perf 99-100, A11y 98-100, BP 100, SEO 66, LCP 622-744 ms, CLS 0,
+   TBT 0 ms) is de gedocumenteerde basis, en de runner pakt Node uit `engines.node` terwijl de
+   lokale Node v22.16.0 is.
 
 ## 6. Conventies voor nieuwe records
 
