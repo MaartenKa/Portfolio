@@ -22,10 +22,16 @@
 > `playwright.unit.config.ts`. De TESTPLAN-wijzigingen in §6 zijn doorgevoerd. De
 > datasuite is lokaal gemeten: 9/9 groen, `npm run check` groen en de suite telde
 > 152 tests in 12 spec-bestanden (143 browser + 9 datasuite, inclusief de E2E-laag en CIH-08).
-> De huidige telling is **490 tests in 14 spec-bestanden** — 151 browser-cases × 3 engineprojecten
-> + 20 visual-tests in het eigen `visual`-project + 17 datasuite — gemeten met `--list` op
-> 30 november 2026; de telling na de vijf F8-tests van 28 november 2026 was 157 (148 browser +
-> 9 datasuite). Run 72 zette de poort in de CI: de datasuite en de
+> De huidige telling is **500 tests in 17 spec-bestanden** — 152 browser-cases × 3 engineprojecten
+> + 20 visual-tests in het eigen `visual`-project + 24 datasuite — gemeten met `--list` op
+> 1 december 2026, na de CIH-10-bouw (5 tests op de kijkmodus-wrapper `scripts/view-tests.mjs`) en
+> de security-datasuite (SEC-02, SEC-04); de datasuite-poort `npm run test:ci-summary` draait
+> lokaal 24/24. Eerdere tellingen: 157 (148 browser + 9 datasuite) na de vijf F8-tests van
+> 28 november 2026, en 490 tests in 14 spec-bestanden op 30 november 2026. De CI-bewijzen per
+> opbouw: run 84 (470), run 89 (490, de eerste groene na de baseline-dispatch met de vlag
+> `update_baselines`) en run 94 (500 — 494 geslaagd + 6 conditional skips + 0 faalden,
+> `suiteTests` 500, `passRate` 100, `flaky` 0, 456 761 ms op 1 worker, gate en preflight mee op
+> `success`). Run 72 zette de poort in de CI: de datasuite en de
 > Chromium-install concludeerden success vóór de browserinstall, en de teststap gaf
 > `Running 139 tests` met een record van `total = 139` (135 geslaagd, 4 faalden — RESP-01
 > op de runner-fonts, niet de datasuite). Run 73 draaide de volledige suite groen: 139/139
@@ -138,7 +144,7 @@ bot-commit in de git-log en `CI-PLAYWRIGHT-HISTORY.md` §15.
 | **B — gebouwd** | **CIH-06**: datasuite op `scripts/ci-summary.mjs` — 9 tests in `playwright/tests/unit/ci-summary.spec.ts` inclusief CIH-07, niet-browser project `unit`, poort `npm run test:ci-summary` vóór de browserinstall, gate-config `playwright.unit.config.ts` | De UI is gedekt, de producerende kant was niet gedekt. Een rekenfout geeft een groene suite én onjuiste kaarten | Laag — geen browser; de CI-poort is toegevoegd en met CIH-06 in runs 72 en 73 gedraaid; CIH-07 is in de CI bewezen in runs 75, 76 en 77 |
 | **C — gebouwd** | **CIH-07 schema v2**: `suiteTests` in de entry, geteld uit de JSON-report; UI kiest de laatste niet-lege `suiteTests` en valt terug op `max(total)` voor entries zonder veld | `ci-suite-size` is geen proxy meer voor schema v2; legacy schema v1-entries blijven renderen | Middel — schema-wijziging; CI-bewijs binnen in runs 75 (eerste `suiteTests`-entry, 148) en 76 (152) |
 | **D — gebouwd** | **CIH-08** a11y van de CI-sectie, samen met de A11Y-fase uit `TESTPLAN.md` | De CI-sectie is de meest dynamische plek van de site en dus de meest a11y-gevoelige | Laag — de vier tests draaiden mee in de CI-runs 76 (152/152), 77 (157/157) en de nightly in run 78 (157/157) |
-| **E — uitgevoerd** | Productiebewijs herhalen na fase B en C | De keten is bewezen in run #42, in run 72 (de 139-suite met de poort), in run 73 (139/139 groen), in run 74 (de 145-suite met de E2E-laag) en, na de schema-wijziging, in runs 75 (148, eerste `suiteTests`), 76 (152, `suiteTests` 152) en 77 (157, `suiteTests` 157 — de eerste 157-suite-run), met de nightly in run 78 (157, `suiteTests` 157) en run 81 (29 nov 2026, `workflow_dispatch`, 165/165, `suiteTests` 165, `flaky` 0) als nieuwste bewijsrun | — |
+| **E — uitgevoerd** | Productiebewijs herhalen na fase B en C | De keten is bewezen in run #42, in run 72 (de 139-suite met de poort), in run 73 (139/139 groen), in run 74 (de 145-suite met de E2E-laag) en, na de schema-wijziging, in runs 75 (148, eerste `suiteTests`), 76 (152, `suiteTests` 152) en 77 (157, `suiteTests` 157 — de eerste 157-suite-run), met de nightly in run 78 (157, `suiteTests` 157) en run 81 (29 nov 2026, `workflow_dispatch`, 165/165, `suiteTests` 165, `flaky` 0), met run 84 (470-opbouw), run 89 (490-opbouw, de eerste groene na de baseline-dispatch) en run 94 (500-opbouw: 494 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 500, `passRate` 100, `flaky` 0, 456 761 ms op 1 worker) als nieuwste bewijsrun | — |
 
 ### Opzet voor CIH-06 (fase B)
 
@@ -182,12 +188,12 @@ localhost-stub in de test zelf als bron van de statussen - de telling is damit 1
 | 1 | Cron-comment zei "om 06:17 UTC", cron is `17 18 * * *` | `.github/workflows/playwright.yml` regel 4 | **Opgelost** (comment zegt 18:17 UTC); zie `CI-OVERVIEW.md` §12.1 |
 | 2 | `ci-suite-size` is `suiteTests` uit schema v2, met `max(total)` als valback voor legacy entries | `src/ts/main.ts` + `scripts/ci-summary.mjs` | **Afgebouwd (nov 2026)**: producer en UI geïmplementeerd, en in de CI bewezen door runs 75 (eerste `suiteTests`-entry, 148) en 76 (`suiteTests` 152) |
 | 3 | Geen test op `ci-summary.mjs` | `scripts/` | **Afgebouwd (nov 2026)**: fase B gebouwd — 9 tests in `playwright/tests/unit/ci-summary.spec.ts` inclusief CIH-07, project `unit`, poort `npm run test:ci-summary`, gate-config `playwright.unit.config.ts`; lokaal 9/9 groen |
-| 4 | Lege mappen `compatibility/`, `regression/`; `accessibility/` is gevuld met de suite (24 tests, CIH-08a…e mee); `unit/` is gevuld met de datasuites CIH-06/07 (9) en CIH-09 (8); `visual/` is gevuld met VIS-01 (20 tests) en de committed baselines in `visual.spec.ts-snapshots/` | `playwright/tests/` | **Aangepast 30 november 2026:** cross-browser is gebouwd als config (drie engineprojecten in beide configs, `TESTPLAN.md` §6.3 en §8.4 COMP-01), dus de matrix heeft geen eigen spec-bestand en `compatibility/` blijft gereserveerd. Fase 4 (RESP/SEO/LINK/IMG) is af; **fase 5 is af** — `visual/` met VIS-01 (20 tests, chromium-only project) en PERF-01 als Lighthouse-meting (`lhci.config.json` + `npm run perf`, niet-blokkerend in CI). Telling: **490 tests in 14 files** |
+| 4 | Lege mappen `compatibility/`, `regression/`; `accessibility/` is gevuld met de suite (24 tests, CIH-08a…e mee); `unit/` is gevuld met de datasuites CIH-06/07 (9), CIH-09 (8), CIH-10 (5, de kijkmodus-wrapper `scripts/view-tests.mjs`) en de security-datasuite SEC-02/SEC-04 (2); de security-suite SEC-01 staat in `security/` en draait in de browserprojecten; `visual/` is gevuld met VIS-01 (20 tests) en de committed baselines in `visual.spec.ts-snapshots/` | `playwright/tests/` | **Aangepast 30 november 2026:** cross-browser is gebouwd als config (drie engineprojecten in beide configs, `TESTPLAN.md` §6.3 en §8.4 COMP-01), dus de matrix heeft geen eigen spec-bestand en `compatibility/` blijft gereserveerd. Fase 4 (RESP/SEO/LINK/IMG) is af; **fase 5 is af** — `visual/` met VIS-01 (20 tests, chromium-only project) en PERF-01 als Lighthouse-meting (`lhci.config.json` + `npm run perf`, niet-blokkerend in CI). Telling: **500 tests in 17 files** |
 | 5 | Typo in de config-comment ("ont geeneret") | `playwright.config.ts` regel 9 | **Opgelost** (leesbare zin) |
 | 6 | Raw `&` in `curriculum.html` | `docs/curriculum.html` | **Opgelost** (`&amp;`); html-validate draait als CI-poort en is groen op alle 10 pagina's |
 | 7 | `docs/js/ts/main.js` moet handmatig gebouwd en gecommit worden | `npm run build` | Gedocumenteerd in `CI-OVERVIEW.md` §12.4 |
 | 8 | Vier kwaliteitspoorten (typecheck/lint/html-validate/datasuite CIH-06/07/09) draaien nu vóór de tests | `playwright.yml`, `package.json`, `eslint.config.mjs`, `playwright.unit.config.ts` | **Uitgevoerd**; lokaal draait `npm run check` de drie checks en `npm run test:ci-summary` de datasuite |
-| 9 | Geen test op `site-check.mjs` (de preflight) | `scripts/` | **Afgebouwd (30 november 2026)**: CIH-09 gebouwd - 8 tests in `playwright/tests/unit/site-check.spec.ts`, in dezelfde poort `npm run test:ci-summary` en het browserloze `unit`-project; lokaal 8/8 en de datasuite 17/17 |
+| 9 | Geen test op `site-check.mjs` (de preflight) | `scripts/` | **Afgebouwd (30 november 2026)**: CIH-09 gebouwd - 8 tests in `playwright/tests/unit/site-check.spec.ts`, in dezelfde poort `npm run test:ci-summary` en het browserloze `unit`-project; lokaal 8/8 en de datasuite 17/17 op die meting; de poort telt intussen 24 tests (CIH-10 en de security-datasuite zijn erbij) en draait lokaal 24/24 |
 
 ## 9. Verificatieprotocol na een deploy
 
