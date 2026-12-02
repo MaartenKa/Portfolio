@@ -1050,6 +1050,45 @@ record in `docs/data/playwright-history.json`:
 | History | stappen `Generate Playwright history` en `Commit Playwright history` | entry met `runNumber` 94 en `suiteTests` 500, committed als `chore(ci): update Playwright history [skip ci]` |
 | Artefacten | artifactlijst van de run (Actions-API) | **3**: `playwright-report` (483 315 bytes), `playwright-json-report` (23 773 bytes) en `playwright-history` (1 768 bytes); de failure-uploadstap stond op `skipped` en er is géén `lhci-reports` |
 
+**De runner-meetwaarden per pagina (run 94, uit de CI-log van de rapportstap):**
+
+```text
+Run npm run perf:report
+> qa-portfolio@1.0.0 perf:report
+> node scripts/perf-report.mjs
+
+Lighthouse-rapport van de 10 gemeten pagina's
+formFactor desktop · Lighthouse 12.6.1 · gatherMode navigation · benchmarkIndex 2283.5 · host X11; Linux x86_64
+Pagina          Perf A11y   BP  SEO    LCP   CLS    TBT  warn
+index.html       100  100  100   66    342  0.00      0     0
+curriculum.html  100  100  100   66    242  0.00      0     0
+testing.html     100  100  100   66    243  0.00      0     0
+automation.html  100  100  100   66    241  0.00      0     0
+projects.html    100  100  100   66    241  0.00      0     0
+personal.html    100  100  100   66    242  0.00      0     0
+contact.html     100  100  100   66    244  0.00      0     0
+privacy.html     100   98  100   66    242  0.00      0     0
+bedankt.html     100  100  100   66    243  0.00      0     0
+404.html         100  100  100   66    241  0.00      0     0
+Samenvatting: Perf 100 · A11y 98-100 · BP 100 · SEO 66 · LCP 241-342 ms · CLS 0 · TBT 0 ms
+Asserts: geen uitval — alle drempels groen op elke gemeten pagina.
+```
+
+De assert-stap printte vóór dit rapport `Done running Lighthouse!`,
+`Checking assertions against 10 URL(s), 10 total run(s)` en `All results processed!` —
+10 URL's, 10 runs, geen uitvalregels, dus `assertion-results.json` is leeg en alle
+drempels zijn op de runner groen: Perf ≥ 90, A11y ≥ 95, BP ≥ 90, LCP < 2 500 ms,
+CLS < 0,1, TBT < 200 ms en de SEO-asserts per audit. De environment-regel is het
+scheidingsbewijs tussen de twee meetomgevingen: de runner is `X11; Linux x86_64` op
+`ubuntu-latest` met de desktop-preset, `gatherMode navigation` en `benchmarkIndex 2283.5`;
+de lokale meetrun is Windows met `benchmarkIndex 3166`. De runner-tabel geeft Perf 100
+op élke pagina, LCP 241-342 ms, CLS 0, TBT 0 ms en **nul** `runWarnings` per rapport;
+de lokale meetrun gaf Perf 99-100, LCP 622-744 ms en élk rapport droeg één
+`runWarning` over de te trage paginalading. De A11y-uitval is in beide omgevingen
+dezelfde ene: `privacy.html` 98, de overige negen 100 — boven de drempel van 95. SEO is
+66 op élke pagina, de category-score die bewust buiten de assert staat
+(`DEFECT-LOG.md` §4).
+
 De 5-groene-runs-metric van `TESTPLAN.md` §11 op de **500-opbouw** staat damit op
 **1 van 5**. Run 93 telt niet mee (géén entry), en de rode runs 87 en 88 staan in de
 history op de 490-opbouw. De twee bewijspunten uit §15.12 zijn beide gemeten: de rapportstap
@@ -1084,6 +1123,26 @@ Dit is de derde gate-run na de gate-commit (runs 79, 80 en 95) en de eerste op d
 datasuite-poort draaide in 10 s op de runner. De cache-restore in de gate liep 3 s zonder
 melding, dus de triagellijst van §17 hoeft niet getreerd te worden voor deze run.
 
+
+### 15.15 De nightly van 2 december 2026 — de Lighthouse-collect is afgebroken op `contact.html`
+
+De `lhci collect`-reeks van `npm run perf` is afgebroken op de zevende pagina: na
+`Running Lighthouse 1 time(s) on https://maartenka.github.io/Portfolio/contact.html`
+volgde `Error: The operation was canceled.`. De assert van `lhci assert` is niet
+gedraaid: het npm-commando is één `&&`-keten (`lhci collect … && lhci assert …`), dus de
+hele stap faalt. De stap is niet-blokkerend (`continue-on-error: true` in het
+`test`-job), dus de volgende stap `Report Lighthouse metrics on the runner` draait wél
+met `hashFiles('.lighthouseci/lhr-*.json') != ''` en print de tabel van de pagina's die
+al een LHR hebben — een deelrapport van zes tot zeven pagina's, geen tien-pagina-meting.
+De runner-tabel van deze run is damit niet bruikbaar als PERF-01-bewijs; de
+tien-paginatale van run 94 (§15.13) blijft de gedocumenteerde runner-meting.
+
+Wat de suite betreft: de suite draait vóór de perf-stap, en de history-stap heeft
+`if: ${{ !cancelled() }}`, dus de run schrijft een entry. Of die entry meetelt voor de
+5-groene-runs-metric van `TESTPLAN.md` §11 hangt af van zijn `conclusion`. De tellingen
+in `TEST-SUITE-STATUS.md` §1 en §3 punt 9 blijven op **1 van 5** tot die entry is
+nagelopen. Dit is een omgevingsfaal van de runner, geen site-defect
+(`DEFECT-LOG.md` §4 en §6).
 
 ## 16. Testsoort en vervolgplan
 
