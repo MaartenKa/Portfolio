@@ -323,7 +323,11 @@ uitgevoerde UAT.
   Lighthouse-rapporten zijn in runs 89, 91 en 94 niet als artifact uitgekomen. Gemeten op de
   live site (meetrun op lokale Chromium):
   Perf 99-100, A11y 98-100, BP 100, LCP 622-744 ms, CLS 0, TBT 0 ms — de asserts zijn
-  groen op alle 10 pagina's en `assertion-results.json` is leeg. Élke van de 10 rapporten
+  groen op alle 10 pagina's en `assertion-results.json` is leeg. De meetrun is op
+  2 december 2026 op de eigen Node-vloer (**v24.23.0** via `npx -y node@24`) herhaald met
+  dezelfde vorm: Perf 99-100, A11y 98-100 (`privacy.html` 98), BP 100, SEO 66, LCP
+  620-699 ms, CLS 0, TBT 0 ms, één `runWarning` per rapport, geen assert-uitval — de
+  Node-vloer is dus niet de oorzaak van de trage lokale paginalading. Élke van de 10 rapporten
   draagt de Lighthouse-waarschuwing over een te trage paginalading (in `runWarnings`). De
   runner-meting is binnen: in run 94 (1 december 2026, `workflow_dispatch`, `suiteTests` 500)
   concludeerden de assert-stap (120 s) en de rapportstap `npm run perf:report` (1 s) op `success`
@@ -903,8 +907,9 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
 - **De Node-vloer van de repo is `>= 24.8.0 < 25`** (`engines.node` in `package.json`):
   de CI pakt Node uit dat veld via `node-version-file: package.json`, en lokaal is de
   vloer valideerbaar met `npx -y node@24` — gemeten op 2 december 2026 (Node
-  **v24.23.0**: typecheck, lint met `--max-warnings=0`, html-validate en de datasuite
-  24/24 groen). Op Node v22.16.0 print npm `EBADENGINE` voor het project én voor
+  **v24.23.0**: build, typecheck, lint met `--max-warnings=0`, html-validate, de datasuite
+  24/24, de preflight met 10 pagina's HTTP 200 en de Lighthouse-meting met assert exit 0
+  zijn daar groen; de per-poortlijst staat in `PLAN-DEPENDENCY-UPGRADES.md` §13). Op Node v22.16.0 print npm `EBADENGINE` voor het project én voor
   `html-validate@11.21.0` (`^22.22.0 || >= 24.8.0`), dus een meetrun op Node 22 is niet
   de CI-omgeving (§10.3 punt 7 en `PLAN-DEPENDENCY-UPGRADES.md` §13).
 - **Runner-omgeving is geen poort:** de cache-restore van `setup-node` in de `gate`-job draait

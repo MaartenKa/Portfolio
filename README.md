@@ -65,7 +65,11 @@ Vereist Node.js **>= 24.8 < 25** (zie `engines.node`; de CI leest dezelfde grens
 `node-version-file: package.json`). De vloer is op de vloer zelf gevalideerd (2 december
 2026): met `npx -y node@24` — Node **v24.23.0** — zijn `npm run typecheck`,
 `npm run lint` (`--max-warnings=0`), `npm run validate:html` en de datasuite
-(`npm run test:ci-summary`, 24/24) groen. Op de lokale systeem-Node **v22.16.0** print
+(`npm run test:ci-summary`, 24/24) groen, en ook `npm run build` (exit 0, werkbom clean),
+de preflight `npm run check:site` (10 live pagina's HTTP 200, exit 0) en
+`npm run perf` met `npm run perf:report` — assert exit 0, `All results processed!`,
+Perf 99-100, A11y 98-100 (`privacy.html` 98), BP 100, SEO 66, LCP 620-699 ms, CLS 0,
+TBT 0 ms, één `runWarning` per rapport, geen assert-uitval. Op de lokale systeem-Node **v22.16.0** print
 npm twee `EBADENGINE`-warns — het project en `html-validate@11.21.0`, dat
 `^22.22.0 || >= 24.8.0` vraagt — en `npm run check` loopt met de
 `globSync`-`ExperimentalWarning` van Node 22: de poorten slagen daar wél, maar die
@@ -358,7 +362,13 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   Gemeten op de live site (meetrun van 10 pagina's, desktop-preset op lokale Chromium):
   Perf **99-100**, A11y **98-100**, Best Practices **100**, LCP **622-744 ms**, CLS **0**,
   TBT **0 ms**; de asserts zijn groen op alle 10 pagina's en `assertion-results.json` is
-  leeg. Kwaliteit van die meetrun: élke van de 10 rapporten draagt de
+  leeg. De meetrun is op 2 december 2026 op de eigen Node-vloer (**v24.23.0** via
+  `npx -y node@24`) herhaald met dezelfde vorm: Perf **99-100**, A11y **98-100**
+  (`privacy.html` 98), BP **100**, SEO 66, LCP **620-699 ms**, CLS 0, TBT 0 ms, één
+  `runWarning` per rapport en geen assert-uitval — de Node-vloer is dus niet de oorzaak
+  van de trage lokale paginalading. De runner (`benchmarkIndex 2283.5`) is de snellere
+  omgeving met nul `runWarnings` en LCP 241-342 ms.
+  Kwaliteit van die meetrun: élke van de 10 rapporten draagt de
   Lighthouse-waarschuwing "The page loaded too slowly to finish within the time limit" in
   `runWarnings` van élk rapport, dus de cijfers zijn een lokale target met een trage
   paginalading. De runner-meetbasis is damit leesbaar gemaakt: `scripts/perf-report.mjs`
