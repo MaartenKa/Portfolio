@@ -369,12 +369,21 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   de bovenstaande cijfers en `assertion-results.json` leeg. **De runner-meetbasis is binnen:**
   in `workflow_dispatch` run 94 (1 december 2026 om 19:44 UTC, `suiteTests` 500) concludeerden
   de assert-stap (120 s) en de rapportstap `npm run perf:report` (1 s) op `success` op
-  `ubuntu-latest` — de meetwaarden per pagina staan in de CI-log van die run. De artifactlijst van
+  `ubuntu-latest` — de meetwaarden per pagina staan in de CI-log van die run, en zijn op 2
+  december 2026 uit die log gehaald. De runner-meting van run 94 is de runner-tabel: de
+  environment is
+  `formFactor desktop · Lighthouse 12.6.1 · gatherMode navigation · benchmarkIndex 2283.5 ·
+  host X11; Linux x86_64`, en per pagina **Perf 100**, **A11y 98-100** (`privacy.html` 98),
+  **BP 100**, **SEO 66**, **LCP 241-342 ms**, **CLS 0**, **TBT 0 ms** en **nul**
+  `runWarnings` per rapport, met `Checking assertions against 10 URL(s), 10 total run(s)`,
+  `All results processed!` en geen assert-uitval. De runner is de snellere van de twee
+  omgevingen: de lokale meetrun met `benchmarkIndex 3166` droeg één `runWarning` per rapport
+  en LCP 622-744 ms. De volledige tabel per pagina staat in
+  `CI-PLAYWRIGHT-HISTORY.md` §15.13. De artifactlijst van
   run 94 is via de Actions-API gemeten op **drie** items (`playwright-report` 483 315 bytes,
   `playwright-json-report` 23 773 bytes, `playwright-history` 1 768 bytes) en géén
   `lhci-reports`: `.lighthouseci/` staat in `.gitignore` en `hashFiles` laat gitignore-paden buiten
-  de hash, dus de log is het bewiskanaal van deze meting. De runner-getallen per pagina staan nog
-  niet in deze README en nog niet in het testplan. De LHCI-boom brengt advisories mee (**28** bij
+  de hash, dus de log is het bewijskanaal van deze meting. De LHCI-boom brengt advisories mee (**28** bij
   `npm audit`, gemeten 1 december 2026 in de werkbom en bevestigd door de `npm ci`-log van de
   `gate`: 1 critical `cross-spawn`, 14 high in de LHCI/puppeteer-tree, 11 moderate in de
   ESLint-tree, 2 low; de lockfile bevat 5 `"deprecated"`-velden): de repo heeft geen Dependabot

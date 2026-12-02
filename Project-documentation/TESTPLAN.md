@@ -332,9 +332,17 @@ uitgevoerde UAT.
   leesbaar in de CI-log: `scripts/perf-report.mjs` (`npm run perf:report`) print de
   environment-regel (formFactor uit `configSettings`, Lighthouse-versie, gatherMode,
   benchmarkIndex, host-user-agent), de tabel per pagina en de assert-uitval, als stap direct ná
-  de niet-blokkerende assert-stap in het `test`-job van `playwright.yml`. De runner-getallen per
-  pagina staan nog niet in dit plan, in `README.md` of in de CI-documentatie — de bron is de log
-  van run 94, en dat overnemen is het open deel van PERF-01. De Lighthouse-rapporten zijn in runs
+  de niet-blokkerende assert-stap in het `test`-job van `playwright.yml`. **De runner-getallen
+  per pagina zijn binnen (2 december 2026), uit de CI-log van run 94 gehaald:** de environment
+  is `formFactor desktop · Lighthouse 12.6.1 · gatherMode navigation · benchmarkIndex 2283.5 ·
+  host X11; Linux x86_64`, en de runner-tabel geeft Perf **100** op alle 10 pagina's, A11y
+  **98-100** (`privacy.html` 98), BP **100**, SEO **66** op élke pagina, LCP **241-342 ms**,
+  CLS **0**, TBT **0 ms** en **nul** `runWarnings` per rapport; de assert-stap printte
+  `Checking assertions against 10 URL(s), 10 total run(s)` en `All results processed!` zonder
+  uitval, dus alle drempels zijn op de runner groen. De runner is de snellere van de twee
+  omgevingen: de lokale meetrun met `benchmarkIndex 3166` droeg één `runWarning` per rapport
+  en LCP 622-744 ms. De volledige tabel per pagina staat in `CI-PLAYWRIGHT-HISTORY.md` §15.13.
+  De Lighthouse-rapporten zijn in runs
   89, 91 en 94 niet als artifact uitgekomen: `.lighthouseci/` staat in `.gitignore` en `hashFiles`
   laat gitignore-paden buiten de hash, dus de log is het bewiskanaal van deze meting.
 
@@ -643,7 +651,7 @@ is gebouwd (1 december 2026, SEC-01…SEC-05).
 | LINK-02 | Content-integriteit | externe links (`href^="https://"`)                                 | elke externe link heeft `target="_blank"` + `rel="noopener noreferrer"`                                                                                                               | **Bestaand** (`content-integrity.spec.ts`)        |
 | IMG-01  | Content-integriteit | afbeeldingen en asset-referenties                                  | elke `<img>` heeft een niet-lege `alt`, een interne bron uit de asset-set en is geladen; elke interne referentie in `img[src]`, `link[href]` en `script[src]` is een bekend site-bestand; de load-state van de externe shields.io-badge is niet geassert (§6.2) | **Bestaand** (`content-integrity.spec.ts`)        |
 | VIS-01  | Visual            | screenshot-baseline per pagina × breakpoint (10 pagina's × 1280×800 en 390×844)   | geen onbedoelde regressies: 20 tests met `maxDiffPixelRatio` 0,01, `animations: "disabled"`, `colorScheme: "light"` en `reducedMotion: "reduce"` tegen committed PNG's. De `linux`-set ontstaat op de runner (`workflow_dispatch` met `update_baselines`), de `win32`-set met `npm run test:localVisual:update`; `automation.html` is met de CI-sectie-mock deterministisch | **Bestaand** (`playwright/tests/visual/visual.spec.ts`, 20 tests in het `visual`-project, chromium) — lokaal gemeten 20/20 groen in de genereer- en de vergelijkingsrun |
-| PERF-01 | Performance         | Lighthouse CI (Perf/A11y/BP-drempel + SEO per audit)              | Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, LCP < 2,5 s, CLS < 0,1 en TBT < 200 ms, plus SEO-asserts op titel, description, viewport, canonical en linktekst; de SEO-**category**-score is niet geassert, omdat de site bewust niet indexeerbaar is (`DEFECT-LOG.md` §4) | **Bestaand** (`lhci.config.json` + `npm run perf`, 10 live pagina's, niet-blokkerend in CI) — gemeten Perf 99-100, A11y 98-100, BP 100, LCP 622-744 ms, CLS 0, TBT 0 ms, asserts groen |
+| PERF-01 | Performance         | Lighthouse CI (Perf/A11y/BP-drempel + SEO per audit)              | Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, LCP < 2,5 s, CLS < 0,1 en TBT < 200 ms, plus SEO-asserts op titel, description, viewport, canonical en linktekst; de SEO-**category**-score is niet geassert, omdat de site bewust niet indexeerbaar is (`DEFECT-LOG.md` §4) | **Bestaand** (`lhci.config.json` + `npm run perf`, 10 live pagina's, niet-blokkerend in CI) — lokaal gemeten Perf 99-100, A11y 98-100, BP 100, LCP 622-744 ms, CLS 0, TBT 0 ms, asserts groen; de runner-meting van run 94 is Perf 100 op alle 10 pagina's, A11y 98-100, BP 100, SEO 66, LCP 241-342 ms, CLS 0, TBT 0 ms, nul `runWarnings` per rapport, asserts groen op alle 10 pagina's (`CI-PLAYWRIGHT-HISTORY.md` §15.13) |
 | SEC-01  | Security            | HSTS op élke pagina van de live host                             | `Strict-Transport-Security` met `max-age ≥ 31 556 920` op de response van alle 10 pagina's — de ondergrens is de gemeten waarde van de live site, niet een verzonnen drempel                                                                                     | **Bestaand** (`playwright/tests/security/security.spec.ts`, 1 test in élke engine via de `request`-fixture) — de conditional skip op de lokale `docs/`-build staat in de spec; gemeten tegen de live site: chromium 1/1 groen (1 december 2026) |
 | SEC-02  | Security            | indexatie-uit als bestandscontract                                | élke HTML-pagina in `docs/` draagt `noindex, nofollow`, en `robots.txt` heeft `User-agent: *` + `Disallow: /`; de bestandsset is de pagina-set van het plan                                                          | **Bestaand** (`playwright/tests/unit/security.spec.ts`, datasuite in de poort `npm run test:ci-summary`) — de DOM-laag van dezelfde keus is SEO-02, de sitemap/robots-laag is SEO-04 |
 | SEC-03  | Security            | honeypot als spamfilter                                             | het `_gotcha`-veld bestaat, is verborgen, wordt door de tabbar overgeslagen en gaat bij een geldige submit leeg mee in de POST                                          | **Bestaand via F5, A11Y-01 en F1** (`contact-functional.spec.ts`, `accessibility.spec.ts`) — deze rij is trace, geen duplicaat (§8.7) |
@@ -1007,7 +1015,7 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
    waren rood op élke van de 20 VIS-01-tests op die toen ontbrekende set, en sinds run 89
    vergelijkt de runner tegen die set. De failure-artefacten van een rode CI-run worden
    sinds 30 november 2026 als vierde artifact opgeslagen (de upload-stap
-   met `if: failure()` op `playwright/test-results/`), de Lighthouse-rapporten als vijfde.
+   met `if: failure()` op `playwright/test-results/`), de Lighthouse-rapporten als vijfde. De runner-meting van PERF-01 is binnen en in de documentatie: de runner-tabel van run 94 op `ubuntu-latest` is Perf 100 op alle 10 pagina's, A11y 98-100 (`privacy.html` 98), BP 100, SEO 66, LCP 241-342 ms, CLS 0, TBT 0 ms en nul `runWarnings` per rapport, met de asserts groen op alle 10 pagina's (`CI-PLAYWRIGHT-HISTORY.md` §15.13).
    De E2E-laag (S1–S6) is gebouwd: 6 flows in `playwright/tests/e2e/e2e.spec.ts`
    (§8.6, G14), lokaal groen. De pyramide-basis is gebouwd: de datasuites CIH-06/07/09/10 en de
    security-datasuite (24 tests) als
