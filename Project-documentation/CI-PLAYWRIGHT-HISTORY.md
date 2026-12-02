@@ -665,7 +665,13 @@ echte CI-cijfers tonen.
   `globSync`-`ExperimentalWarning` van Node 22 — de poorten slagen daar wél, dus het
   verschil is de omgeving, niet een poortfaal. De vloer is op de vloer gevalideerd met
   `npx -y node@24` (**v24.23.0**, 2 december 2026): typecheck, lint met
-  `--max-warnings=0`, html-validate en de datasuite 24/24 zijn daar groen. Zie
+  `--max-warnings=0`, html-validate, de datasuite 24/24, de build (exit 0, werkbom clean),
+  de preflight met 10 pagina's HTTP 200 en de Lighthouse-meting zijn daar groen — assert
+  exit 0 met `Checking assertions against 10 URL(s), 10 total run(s)`, environment
+  `formFactor desktop · Lighthouse 12.6.1 · gatherMode navigation · benchmarkIndex 3198.5 ·
+  host Windows NT 10.0; Win64; x64`, Perf 99-100, A11y 98-100 (`privacy.html` 98), BP 100,
+  SEO 66, LCP 620-699 ms, CLS 0, TBT 0 ms, één `runWarning` per rapport en geen assert-uitval.
+  De per-poortlijst staat in `PLAN-DEPENDENCY-UPGRADES.md` §13. Zie
   `README.md` "Quick start", `TESTPLAN.md` §10.3 punt 7 en
   `PLAN-DEPENDENCY-UPGRADES.md` §13.
 - De gepubliceerde HTML bevat altijd de placeholders; de cijfers ontstaan pas in
