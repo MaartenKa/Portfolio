@@ -55,7 +55,8 @@ on:
 
 permissions:
   contents: write
-  # upload-artifact@v7 vereist de `actions`-scope. Niet-genoemde scopes vallen
+  # De SHA-pin van upload-artifact (zie de toelichting vóór `jobs:`) vereist de
+  # `actions`-scope. Niet-genoemde scopes vallen
   # terug op de impliciete standaard `read`; de upload-stappen falen dan.
   # Daarom staat deze scope expliciet in de workflow.
   actions: write
@@ -63,6 +64,23 @@ permissions:
 concurrency:
   group: playwright-${{ github.ref }}
   cancel-in-progress: false
+
+# De drie acties staan op SHA-pin: de commit-SHA van de tag in `uses`, met de
+# versie als commentaar. Een major-tag (`@v7`) is leesbaarder in een showcase, maar
+# hij is verplaatsbaar — de code die de runner uitvoert kan dan buiten deze repo
+# veranderen. Een SHA is de code die daadwerkelijk draait, dus de supply-chain is
+# vast. De SHA's zijn op 2 december 2026 gemeten via de Tags-API van de
+# action-repos (`api.github.com/repos/actions/<repo>/tags`), en de `v7`-tags
+# wijzen op precies die commits: `actions/checkout` v7.0.1 =
+# 3d3c42e5aac5ba805825da76410c181273ba90b1, `actions/setup-node` v7.2.0 =
+# 8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce, `actions/upload-artifact` v7.0.2 =
+# cf430e030ddbb5b0abf93d22962f4752f3646cd9. Bij een versie-bump horen SHA en
+# commentaar samen te veranderen (`PLAN-DEPENDENCY-UPGRADES.md` §14 punt 5). De
+# inputs, de permissies en de `node-version-file` zijn onveranderd: setup-node
+# leest `engines.node` uit `package.json`, de upload-stappen vragen dezelfde
+# `name`/`path`/`retention-days`, en de `actions`-scope hierboven blijft nodig.
+# Het CI-bewijs van de pin is de eerste run na de commit — de workflow zelf staat
+# in de `paths`-filter van de gate, dus de push erover opent die gate.
 
 jobs:
   # De pre-deploy gate (`TESTPLAN.md` §10.2): de vier kwaliteitspoorten draaien op
@@ -81,7 +99,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
 
       # De `cache: npm`-restore is hier expliciet niet-blokkerend. De restore is
       # een exact-key match op `node-cache-<RUNNER_OS>-<arch>-npm-<hash van
@@ -93,7 +111,7 @@ jobs:
       # high-frequency consument (élke push naar `main`), dus daar staat de cache.
       # Zie `CI-PLAYWRIGHT-HISTORY.md` §17 voor de diagnose-lijst.
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
         with:
           # De Node-versie komt uit package.json (engines.node): één veld, twee
           # consumenten. npm toetst het en setup-node lost het op. `lts/*` schuift
@@ -148,7 +166,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
 
       # In dit job staat géén `cache: npm`. De restore is een exact-key match op
       # `node-cache-Linux-x64-npm-<hash van package-lock.json>` en draait hier in
@@ -162,7 +180,7 @@ jobs:
       # `timeout-minutes: 25`. De `gate`-job houdt de cache wél: daar draait de
       # `npm ci` in 7 s op élke push, met `continue-on-error` als vangnet.
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
         with:
           # De Node-versie komt uit package.json (engines.node): één veld, twee
           # consumenten. npm toetst het en setup-node lost het op. `lts/*` schuift
@@ -241,7 +259,7 @@ jobs:
         run: npm run perf:report
 
       - name: Upload Playwright HTML report
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
         if: ${{ !cancelled() && hashFiles('playwright/playwright-report/**') != '' }}
         with:
           name: playwright-report
@@ -255,7 +273,7 @@ jobs:
       # anti-leegartifact: faalt een stap vóór de suite, dan is er niets te uploaden en
       # mag de uploadstap zelf niet als extra failure uitkomen.
       - name: Upload Playwright failure artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
         if: ${{ failure() && hashFiles('playwright/test-results/**') != '' }}
         with:
           name: playwright-failure-artifacts
@@ -273,7 +291,7 @@ jobs:
           --max=30
 
       - name: Upload Playwright JSON report
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
         if: ${{ !cancelled() && hashFiles('playwright/test-results/report.json') != '' }}
         with:
           name: playwright-json-report
@@ -284,7 +302,7 @@ jobs:
       # artifactgebied (`.gitignore`), niet de baseline. De artifact is de bewijsplek
       # van de meetwaarden, want de assert op de drempel is niet-blokkerend.
       - name: Upload Lighthouse reports
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
         if: ${{ !cancelled() && hashFiles('.lighthouseci/**') != '' }}
         with:
           name: lhci-reports
@@ -292,7 +310,7 @@ jobs:
           retention-days: 30
 
       - name: Upload Playwright history
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: playwright-history
