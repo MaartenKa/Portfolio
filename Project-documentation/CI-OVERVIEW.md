@@ -334,8 +334,8 @@ Twee dingen die opvallen:
 | `playwright/tests/seo/seo.spec.ts` | SEO-suite (SEO-01…SEO-04, 32 tests) — de waarden worden uit de DOM gelezen, omdat meta-attributes in de bron op aparte regels staan |
 | `playwright/pages/responsive.page.ts` | Page object `ResponsivePage`: geen horizontale scroll, nav-contract per viewport, compacte layout (full-width knoppen, gestapelde hero-knoppen), hero-tilt, en `expectViewportContract()` met de viewport-vertakking in het page object |
 | `playwright/tests/responsive/responsive.spec.ts` | Responsive-suite (RESP-01, 8 tests) op 7 viewports uit `RESPONSIVE_VIEWPORTS`, alle 10 pagina's per viewport, inclusief de CSS-grenzen 850/849 en 500/499 |
-| `playwright/tests/unit/ci-summary.spec.ts` | **gebouwd (CIH-06/07)**: 9 datasuite-tests op `scripts/ci-summary.mjs` in het niet-browser `unit`-project — formules uit `stats`, `passRate`-afronding, `total = 0` en getalnormalisatie, `no-report`, `CI_SUMMARY_STATUS`, dedup op `runId`, `--max`-kappen en de CLI-args met de run-URL. Telling: **490 tests in 14 files** |
-| `playwright/tests/unit/site-check.spec.ts` | **gebouwd (CIH-09, 30 november 2026)**: 8 datasuite-tests op de preflight `scripts/site-check.mjs` in het niet-browser `unit`-project — HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder retry, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. Kappen: **490 tests in 14 files** (151 browser-cases × 3 engines + 20 visual in het `visual`-project + 17 datasuite) |
+| `playwright/tests/unit/ci-summary.spec.ts` | **gebouwd (CIH-06/07)**: 9 datasuite-tests op `scripts/ci-summary.mjs` in het niet-browser `unit`-project — formules uit `stats`, `passRate`-afronding, `total = 0` en getalnormalisatie, `no-report`, `CI_SUMMARY_STATUS`, dedup op `runId`, `--max`-kappen en de CLI-args met de run-URL. Telling op die meting: **490 tests in 14 files**; de actuele telling is **500 tests in 17 files** (152 browser-cases × 3 engines + 20 visual + 24 datasuite) |
+| `playwright/tests/unit/site-check.spec.ts` | **gebouwd (CIH-09, 30 november 2026)**: 8 datasuite-tests op de preflight `scripts/site-check.mjs` in het niet-browser `unit`-project — HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder retry, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. Kappen op die meting: **165 tests in 13 files** (148 browser + 17 datasuite); de actuele telling is **500 tests in 17 files** (152 browser-cases × 3 engines + 20 visual in het `visual`-project + 24 datasuite) |
 | `playwright/pages/security.page.ts` | Page object `SecurityPage`: `expectHstsOnPages()` leest de `Strict-Transport-Security`-header van élke pagina via de `request`-fixture, zonder browserrendering; de ondergrens `max-age ≥ 31 556 920` is de gemeten waarde van de live site |
 | `playwright/tests/security/security.spec.ts` | **gebouwd (SEC-01, 1 december 2026)**: 1 test in élke van de drie engines, met conditional skip als de base URL niet de live host is — de lokale `docs/`-build heeft geen HSTS, dus dat is een contract van de host, niet van de site |
 | `playwright/tests/unit/security.spec.ts` | **gebouwd (SEC-02, SEC-04, 1 december 2026)**: 2 datasuite-tests op de site-publicatie — de indexatie-uit als bestandscontract (élke HTML in `docs/` + `robots.txt`) en de secretscan van HTML, CSS, gebouwde site-JS en `src/ts/main.ts`, met de Formward-form-ID als expliciet toelaatbaar. De suite leest alleen repo-bestanden: geen netwerk, geen browser, geen temp-map |
@@ -617,7 +617,7 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    geslaagd, 0 faalden en `passRate` 100, run 75 met `suiteTests` 148, run 76 met
    `suiteTests` 152, run 77 met `suiteTests` 157, run 78 met `suiteTests` 157, run 81 met `suiteTests` 165, run 82 met `suiteTests` 165 (nightly) en run 84 met `suiteTests` **470** —
     de eerste CI-run van de 165-suite (165/165, `flaky` 0, `passRate` 100, `workflow_dispatch` op
-    29 november 2026), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`).
+    29 november 2026), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`). **Run 89 is de eerste groene suite-run van de 490-opbouw** (484 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 490, `flaky` 0, 7,5 min, dispatch met de vlag `update_baselines`) en **run 94 de eerste van de 500-opbouw** (494 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 500, `flaky` 0, `passRate` 100, 456 761 ms op 1 worker, gate en preflight mee op `success`) — de 5-groene-runs-metric van `TESTPLAN.md` §11 staat damit op **1 van 5** op de 500-opbouw.
 7. **De suite draait tegen de live site.** Nieuwe UI-tests slagen pas ná deploy plus
    de cache-periode uit §11. Voor lokaal werk aan `docs/` staat er een vaste
    hulpm-config in de repo: `playwright.local.config.ts` (`npm run test:local`,
@@ -658,8 +658,14 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
     SEO, LCP, CLS, TBT, `runWarnings`) en de assert-uitval. Lokaal gemeten: die tabel geeft
     exact de gedocumenteerde cijfers (Perf 99-100, A11y 98-100, BP 100, SEO 66, LCP 622-744 ms,
     CLS 0.00, TBT 0 ms, `assertion-results.json` leeg) met één `runWarning` per rapport.
-    **Open bewijs:** de runner-cijfers zelf zijn nog niet gemeten — de eerste tabel in een
-    CI-log is het CI-bewijs van de Lighthouse-meting op `ubuntu-latest` (zie
+    **Runner-bewijs binnen:** in run 94 (1 december 2026 om 19:44 UTC, `workflow_dispatch`,
+    `suiteTests` 500) concludeerden de Lighthouse-assert-stap (120 s) en de rapportstap
+    `npm run perf:report` (1 s) op `success` op `ubuntu-latest`, en de Lighthouse-rapporten zijn
+    de artifact van die run — de runner-tabel per pagina staat in de CI-log van run 94. Wat open
+    blijft is het in de documentatie zetten van die runner-getallen in `TESTPLAN.md` §5.2 en §11,
+    `README.md`, `CI-PLAYWRIGHT-HISTORY.md` en dit bestand, en de kantteuning dat de runner Node
+    uit `engines.node` (`>=24.8.0 <25`) pakt terwijl de lokale meetrun op Node v22.16.0 draait —
+    de twee sets zijn niet dezelfde omgeving (zie
     `CI-PLAYWRIGHT-HISTORY.md` §15.12, `TESTPLAN.md` §5.2 en `README.md`).
 
 
