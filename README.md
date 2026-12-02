@@ -69,12 +69,18 @@ Vereist Node.js **>= 24.8 < 25** (zie `engines.node`; de CI leest dezelfde grens
 de preflight `npm run check:site` (10 live pagina's HTTP 200, exit 0) en
 `npm run perf` met `npm run perf:report` — assert exit 0, `All results processed!`,
 Perf 99-100, A11y 98-100 (`privacy.html` 98), BP 100, SEO 66, LCP 620-699 ms, CLS 0,
-TBT 0 ms, één `runWarning` per rapport, geen assert-uitval. Op de lokale systeem-Node **v22.16.0** print
-npm twee `EBADENGINE`-warns — het project en `html-validate@11.21.0`, dat
-`^22.22.0 || >= 24.8.0` vraagt — en `npm run check` loopt met de
-`globSync`-`ExperimentalWarning` van Node 22: de poorten slagen daar wél, maar die
-meetrun is niet de CI-omgeving. Zet Node 24 (`winget install OpenJS.NodeJS.LTS` of
-`nvm install 24`), of valideer met `npx -y node@24`.
+TBT 0 ms, één `runWarning` per rapport, geen assert-uitval. De vloer is permanent
+gezet op 2 december 2026: de officiële `node-v24.23.0-x64.msi` is met SHA-256 nagerekend
+tegen `SHASUMS256.txt` en geïnstalleerd, `node -v` → **v24.23.0** en `npm -v` →
+**11.6.4** op `C:\Program Files\nodejs` (`PLAN-DEPENDENCY-UPGRADES.md` §13). De poorten
+draaien damit op de vloer: `npm run check` exit 0 zonder `ExperimentalWarning`, geen
+`EBADENGINE` bij `npm install --dry-run`, datasuite 24/24 en preflight 10 pagina's
+HTTP 200. Vóór die zet stond de systeem-Node op **v22.16.0**: npm printte toen twee
+`EBADENGINE`-warns (het project en `html-validate@11.21.0`, dat `^22.22.0 || >= 24.8.0`
+vraagt) en `npm run check` liep met de `globSync`-`ExperimentalWarning` van Node 22 — de
+poorten slaagden daar wél, maar die meetrun was niet de CI-omgeving. Een user-scoped
+PATH-zet volstaat niet, omdat de machine-PATH `C:\Program Files\nodejs` vóór elke
+user-ingang staat; `npx -y node@24` blijft de valideer-route zonder install.
 
 ```bash
 npm ci                    # dependencies, exact uit package-lock.json
