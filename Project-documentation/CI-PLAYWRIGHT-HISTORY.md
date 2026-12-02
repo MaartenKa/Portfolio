@@ -974,7 +974,7 @@ Per schakel, uit het record in `docs/data/playwright-history.json` en de jobstru
 | Baseline-commit | stap `Commit VIS-01 baselines` | `chore(visual): update VIS-01 baselines [skip ci]` op `main` — 20 PNG's, 5,4 MB; de snapshotmap telt damit 40 PNG's (20 `win32` + 20 `linux`) |
 | Tests | history-record | `total` **484**, `passed` **484**, `failed` 0, `flaky` 0, `skipped` **6** — de 20 visual-tests vergelijken nu tegen de runner-set van dezelfde run |
 | History-record | JSON op `main` | `runNumber` **89**, `suiteTests` **490**, `passRate` **100**, `flaky` 0, `durationMs` 451317 (7,5 min), `conclusion` `success`, 1 worker |
-| Artefacten | artifactlijst | `playwright-report`, `playwright-json-report`, `lhci-reports` en `playwright-history`; de failure-upload-stap draaide niet, want de run was groen |
+| Artefacten | artifactlijst van de run (Actions-API) | **3**: `playwright-report` (476 684 bytes), `playwright-json-report` (22 963 bytes) en `playwright-history` (1 756 bytes); géén `lhci-reports` en géén failure-artefacten, want de run was groen |
 
 Daarmee is de valstrik uit `BESTPRACTICES.md` §37 gesloten: élke platform-set is op het eigen
 platform gelegd — de `win32`-set lokaal met `npm run test:localVisual:update`, de `linux`-set op
@@ -985,13 +985,14 @@ snapshot-tests in één worker, binnen de `timeout-minutes: 25` van het `test`-j
 Voor AC-05 van `TESTPLAN.md` §15.2 is dit de eerste groene run van 5 op de 490-opbouw; vier runs
 op dezelfde opbouw volgen, per nightly (cron `17 18 * * *`) of dispatch. De twee rode runs 87 en
 88 blijven het CI-bewijs van de uitval in §15.11. De Lighthouse-meting van PERF-01 draaide in deze
-run als niet-blokkerende stap, en de asserts uit de `lhci-reports`-artifact zijn nog niet
-nagelopen. Sinds 1 december 2026 is de meetwaarde zelf leesbaar in de log: het `test`-job print
+run als niet-blokkerende stap. De artifactlijst van run 89 is via de Actions-API gemeten: **geen**
+`lhci-reports` — de asserts zijn dus niet uit een artifact te halen, en de log is het kanaal. Sinds
+1 december 2026 is de meetwaarde zelf leesbaar in de log: het `test`-job print
 direct ná de assert-stap `npm run perf:report` (`scripts/perf-report.mjs`) — de
 environment-regel (formFactor, Lighthouse-versie, gatherMode, benchmarkIndex, host-user-agent),
-de tabel per pagina en de assert-uitval. De eerste runner-tabel in een CI-log is damit het open
-bewijs van de Lighthouse-meting op `ubuntu-latest`; de lokale meetrun is wél gemeten en
-`npm run perf:report` bevestigt die cijfers op de committed rapporten.
+de tabel per pagina en de assert-uitval. De eerste runner-tabel in een CI-log is de rapportstap in
+run 94; de lokale meetrun is wél gemeten en `npm run perf:report` bevestigt die cijfers op de
+committed rapporten.
 
 ### 15.13 Run 93 (cancelled) en run 94 (de eerste groene suite-run op de 500-opbouw)
 
@@ -1023,13 +1024,41 @@ record in `docs/data/playwright-history.json`:
 | Lighthouse | stap `Run Lighthouse CI assertions` | `success`, 120 s — niet-blokkerend (`continue-on-error`) |
 | Rapportstap | stap `Report Lighthouse metrics on the runner` | `success`, 1 s — de eerste runner-tabel in de CI-log |
 | History | stappen `Generate Playwright history` en `Commit Playwright history` | entry met `runNumber` 94 en `suiteTests` 500, committed als `chore(ci): update Playwright history [skip ci]` |
+| Artefacten | artifactlijst van de run (Actions-API) | **3**: `playwright-report` (483 315 bytes), `playwright-json-report` (23 773 bytes) en `playwright-history` (1 768 bytes); de failure-uploadstap stond op `skipped` en er is géén `lhci-reports` |
 
 De 5-groene-runs-metric van `TESTPLAN.md` §11 op de **500-opbouw** staat damit op
 **1 van 5**. Run 93 telt niet mee (géén entry), en de rode runs 87 en 88 staan in de
-history op de 490-opbouw. De twee open bewijspunten uit §15.12 — de runner-tabel van
-de Lighthouse-meting en de artifactlijst van de failure-artefacten — zijn damit
-respectievelijk binnen (de rapportstap in run 94) en open (de artifactlijst van
-runs 87/88 is nog niet nagelopen).
+history op de 490-opbouw. De twee bewijspunten uit §15.12 zijn beide gemeten: de rapportstap
+in run 94 print de runner-tabel per pagina in de CI-log, en de artifactlijst van de rode
+nightly in run 88 is via de Actions-API nagelopen — vier items met
+`playwright-failure-artifacts` op 13 175 475 bytes, dus de failure-uploadstap levert zijn
+artefact. De Lighthouse-artifact `lhci-reports` is in runs 89, 91 en 94 niet uitgekomen
+(`.lighthouseci/` staat in `.gitignore` en `hashFiles` laat gitignore-paden buiten de hash),
+dus de runner-meetwaarden zijn alleen uit de log te halen.
+
+### 15.14 Run 95 (push, gate-only, de derde gate-bewijzing)
+
+Run 95 is de `push` naar `main` op commit `90875ac`, gestart om 21:17 UTC op 1 december 2026 en
+`success` in 34 s. Per schakel, uit de jobstructuur van de run:
+
+| Schakel | Bewijsbron | Waarde |
+| ------- | ---------- | ------ |
+| Trigger | `event` | `push` op `main` op commit `90875ac` — de commit raakt uitsluitend `Project-documentation/DEFECT-LOG.md` en `EXPLORATORY-LOG.md`, die niet in de `paths`-filter van de gate staan; de run is er wél (zie de opmerking hieronder) |
+| `gate`-job | `conclusion` | `success`, 28 s — checkout 1 s, Node-setup 3 s (met de niet-blokkerende cache-restore), `npm ci` 6 s, typecheck 1 s, lint 2 s, html-validate 1 s, datasuite-poort CIH-06/07/09 10 s |
+| `test`-job | `conclusion` | `skipped` — het job heeft `if: github.event_name != 'push'`, dus bij een push draait de suite niet |
+| History | history-JSON | géén entry: de producer draait in het `test`-job, en de dashboardkaarten blijven op run 94 |
+
+**Opmerking bij de `paths`-filter.** De workflow op élke van de twee commits heeft dezelfde
+zestien paden, en `Project-documentation/**` staat er niet in. De push van `90875ac` raakt
+alleen die twee registerbestanden, en de gate-run is er wél — dus de filter is in deze meting
+niet de blokkerende factor. Wat wél vaststaat: de gate draaide, het `test`-job werd door de
+`if`-voorwaarde uitgesloten, en de history-stap schreef niets. Dit punt is de open check bij
+`TESTPLAN.md` §10.2 en `CI-OVERVIEW.md` §7: een push op documentatie is de gate-prijs van een
+run van 28 s, en de filter verklaart die run niet.
+
+Dit is de derde gate-run na de gate-commit (runs 79, 80 en 95) en de eerste op de 500-opbouw: de
+datasuite-poort draaide in 10 s op de runner. De cache-restore in de gate liep 3 s zonder
+melding, dus de triagellijst van §17 hoeft niet getreerd te worden voor deze run.
 
 
 ## 16. Testsoort en vervolgplan
@@ -1106,6 +1135,7 @@ hoogst: ~2 runs per dag tegen ~150 MB per restore is ~300 MB per dag.
 | rode `Setup Node.js` in de `gate`, `test` op `skipped` via `needs` | quota-faal zónder vangnet, of een Node-install-faal | de `continue-on-error`-vlag in `playwright.yml` controleren; die stap bevat de cache-restore én de Node-resolutie uit `engines.node` |
 | rode `Setup Node.js` in het `test`-job | die stap draait zonder cache — dus een Node-resolutie- of servicefaal, niet de cache | de log van die stap lezen; de preflight en de suite staan er ná |
 | badge rood, dashboardkaarten groen | de badge toont de **laatste** run, de kaarten tonen de history — een cancelled run schrijft géén entry | dispatch een groene run; de statistiek is niet aangetast |
+| `Upload Lighthouse reports` op `success`, geen `lhci-reports` in de artifactlijst | `.lighthouseci/` staat in `.gitignore` en `hashFiles` laat gitignore-paden buiten de hash, dus de uploadstap is geen bewijskanaal | lees de runner-meetwaarden in de CI-log van de rapportstap `npm run perf:report`; de artifact is hier niet het bewijs (meten in runs 89, 91 en 94) |
 
 **De convenctie.** Een uitval van de cache, de host of de runner is een omgevingsfaal
 en geen site-defect (`DEFECT-LOG.md` §4, `TESTPLAN.md` §12.1). Een cancelled run laat
@@ -1113,3 +1143,10 @@ géén history-entry na, en runs met `total = 0` vallen buiten de gepoolde total
 (CIH-04 in `TESTPLAN.md` §8.5), dus de geoefende totalen, de pass-rate en de streak op
 `automation.html` zijn door zo'n run niet veranderd. `EXPLORATORY-LOG.md` SES-10 is de
 geregistreerde sessie van deze observatie.
+
+**Run 95 als derde gate-record.** De `push` van 1 december 2026 om 21:17 UTC op commit `90875ac`
+concludeerde `success` in 34 s: `Setup Node.js` 4 s zonder kwade melding, `npm ci` 7 s, de vier
+poorten en de datasuite-poort CIH-06/07/09 in 10 s. Het `test`-job draaide niet (`if: github.event_name
+!= 'push'`), dus er is géén history-entry en de tellings op het dashboard bleven op run 94. De
+cache-brandprijs van de gate is damit opnieuw bevestigd: de restore is een hit en kost 4 s van de
+26 s gate-job (zie §15.14).
