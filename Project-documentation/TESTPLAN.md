@@ -906,10 +906,13 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
   HTTP 200. Een 5xx/timeout is een omgevingsfout en geen testflake.
 - **De Node-vloer van de repo is `>= 24.8.0 < 25`** (`engines.node` in `package.json`):
   de CI pakt Node uit dat veld via `node-version-file: package.json`, en lokaal is de
-  vloer valideerbaar met `npx -y node@24` — gemeten op 2 december 2026 (Node
-  **v24.23.0**: build, typecheck, lint met `--max-warnings=0`, html-validate, de datasuite
-  24/24, de preflight met 10 pagina's HTTP 200 en de Lighthouse-meting met assert exit 0
-  zijn daar groen; de per-poortlijst staat in `PLAN-DEPENDENCY-UPGRADES.md` §13). Op Node v22.16.0 print npm `EBADENGINE` voor het project én voor
+  vloer valideerbaar met `npx -y node@24` en **permanent gezet op 2 december 2026** met de
+  officiële MSI (SHA-256 tegen `SHASUMS256.txt`, `node -v` → v24.23.0 op
+  `C:\Program Files\nodejs`): build, typecheck, lint met `--max-warnings=0`, html-validate,
+  de datasuite 24/24, de preflight met 10 pagina's HTTP 200 en de Lighthouse-meting met
+  assert exit 0 zijn daar groen, zonder `EBADENGINE` en zonder `ExperimentalWarning`; de
+  per-poortlijst staat in `PLAN-DEPENDENCY-UPGRADES.md` §13). Vóór die zet, op Node
+  v22.16.0, printte npm `EBADENGINE` voor het project én voor
   `html-validate@11.21.0` (`^22.22.0 || >= 24.8.0`), dus een meetrun op Node 22 is niet
   de CI-omgeving (§10.3 punt 7 en `PLAN-DEPENDENCY-UPGRADES.md` §13).
 - **Runner-omgeving is geen poort:** de cache-restore van `setup-node` in de `gate`-job draait
