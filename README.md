@@ -62,7 +62,15 @@ laatste 10 runs, plus gepoolde cijfers over de laatste 30 runs.
 ## Quick start
 
 Vereist Node.js **>= 24.8 < 25** (zie `engines.node`; de CI leest dezelfde grens via
-`node-version-file: package.json`).
+`node-version-file: package.json`). De vloer is op de vloer zelf gevalideerd (2 december
+2026): met `npx -y node@24` — Node **v24.23.0** — zijn `npm run typecheck`,
+`npm run lint` (`--max-warnings=0`), `npm run validate:html` en de datasuite
+(`npm run test:ci-summary`, 24/24) groen. Op de lokale systeem-Node **v22.16.0** print
+npm twee `EBADENGINE`-warns — het project en `html-validate@11.21.0`, dat
+`^22.22.0 || >= 24.8.0` vraagt — en `npm run check` loopt met de
+`globSync`-`ExperimentalWarning` van Node 22: de poorten slagen daar wél, maar die
+meetrun is niet de CI-omgeving. Zet Node 24 (`winget install OpenJS.NodeJS.LTS` of
+`nvm install 24`), of valideer met `npx -y node@24`.
 
 ```bash
 npm ci                    # dependencies, exact uit package-lock.json

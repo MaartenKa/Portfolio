@@ -859,6 +859,8 @@ documentatie-commits tussen de gate-commit en run 79 triggerden géén gate-run.
 | 4   | **Opgelost 30 november 2026:** de upload-stap in het `test`-job draait `if: failure()` op `playwright/test-results/` (30 dagen), dus de trace, de screenshots en de video van een mislukking staan in de artifacts | Failure-debugging via trace is daarmee in CI mogelijk                                                                   | Bewijs: de eerste rode CI-run na de commit; de stap is `if: failure() && hashFiles('playwright/test-results/**') != ''`, dus bij een groene run draait hij niet                              |
 | 5   | Pre-deploy gate op de poorten, niet op de suite                                     | Een push naar `main` wordt op de vier poorten gevalideerd; de suite blijft nightly + dispatch, want die test de live site | **Besloten, gebouwd en in de CI bewezen** (§10.2; runs 79 en 80 — `gate` op `success` met alle acht stappen groen, `test` op `skipped`) |
 | 6   | Live host kan tijdelijk 5xx/timeout geven                                            | Smoke-tests kunnen als flaky worden geregistreerd als de host niet beschikbaar is                             | Mitigatie: `check:site`-preflight; `BasePage.gotoWithRetry()` voor smoke; hostfout telt als infra, niet als testflake |
+| 7   | De lokale Node is niet de runner-Node: `engines.node` is `>= 24.8.0 < 25`, de systeem-Node op de werkplaats is v22.16.0 | `html-validate@11.21.0` vraagt `^22.22.0 || >= 24.8.0`; npm print `EBADENGINE` voor het project en voor die package, en `npm run check` print de `globSync`-`ExperimentalWarning` van Node 22 — de poorten slagen wél, dus de meetrun is niet de CI-omgeving | **Gemeten en gezet op 2 december 2026:** de vier poorten zijn op de vloer gevalideerd met `npx -y node@24` (v24.23.0): typecheck, lint met `--max-warnings=0`, html-validate en de datasuite 24/24 groen. De permanente Node-zet is een gebruikerstap (`PLAN-DEPENDENCY-UPGRADES.md` §13); de CI is de gezaghebbende omgeving, want setup-node lost de range uit `package.json` op (§10.1) |
+| 8   | De drie acties in de workflow staan op SHA-pin (commit-SHA van de tag, versie als commentaar) | Een major-tag is verplaatsbaar, dus de code die de runner uitvoert kan buiten de repo veranderen; een pin is vast en de commentaar blijft leesbaar | **Uitgevoerd op 2 december 2026:** `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0 en `actions/upload-artifact` v7.0.2 in de negen stappen van `playwright.yml`; inputs, permissies en `node-version-file` zijn onveranderd. Het CI-bewijs is de eerste run na de commit (`PLAN-DEPENDENCY-UPGRADES.md` §14 punt 5) |
 
 ### 10.4 Open taak: showcase-media (video's) op de portfolio
 
@@ -890,6 +892,13 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
   voor de standaardsuite, of `docs/` via `playwright.local.config.ts` voor lokaal werk.
 - **Live-site-preflight:** `npm run check:site` is groen; alle live pagina's geven
   HTTP 200. Een 5xx/timeout is een omgevingsfout en geen testflake.
+- **De Node-vloer van de repo is `>= 24.8.0 < 25`** (`engines.node` in `package.json`):
+  de CI pakt Node uit dat veld via `node-version-file: package.json`, en lokaal is de
+  vloer valideerbaar met `npx -y node@24` — gemeten op 2 december 2026 (Node
+  **v24.23.0**: typecheck, lint met `--max-warnings=0`, html-validate en de datasuite
+  24/24 groen). Op Node v22.16.0 print npm `EBADENGINE` voor het project én voor
+  `html-validate@11.21.0` (`^22.22.0 || >= 24.8.0`), dus een meetrun op Node 22 is niet
+  de CI-omgeving (§10.3 punt 7 en `PLAN-DEPENDENCY-UPGRADES.md` §13).
 - **Runner-omgeving is geen poort:** de cache-restore van `setup-node` in de `gate`-job draait
   met `continue-on-error: true`. Een egress-quaota-faal van de cache-service
   (`Failed to restore: Egress is over the account limit`) degradeert dan tot een waarschuwing en
