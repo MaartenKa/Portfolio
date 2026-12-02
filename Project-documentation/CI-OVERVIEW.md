@@ -676,10 +676,17 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
     is via de Actions-API gemeten op **drie** items — `playwright-report` 483 315 bytes,
     `playwright-json-report` 23 773 bytes en `playwright-history` 1 768 bytes — en geen
     `lhci-reports`; runs 89 en 91 kennen dezelfde drie. `.lighthouseci/` staat in `.gitignore` en
-    `hashFiles` laat gitignore-paden buiten de hash, dus de log is het kanaal van deze meting. Wat
-    open blijft is het in de documentatie zetten van die runner-getallen per pagina in
-    `TESTPLAN.md` §5.2 en §11, `README.md` en `CI-PLAYWRIGHT-HISTORY.md` — de bron is de
-    log van run 94, en die log is buiten de repo niet op te halen. **Het Node-kantpunt is
+    `hashFiles` laat gitignore-paden buiten de hash, dus de log is het kanaal van deze meting.
+    **Punt 10 is gesloten op 2 december 2026:** de runner-getallen per pagina zijn uit de
+    CI-log van run 94 gehalen en overgenomen in `CI-PLAYWRIGHT-HISTORY.md` §15.13, `TESTPLAN.md` §5.2 en §11,
+    `README.md` en `TEST-SUITE-STATUS.md` §1, §2 en §3. De runner is Perf **100** op alle 10
+    pagina's, A11y **98-100** (`privacy.html` 98), BP **100**, SEO **66**, LCP **241-342 ms**,
+    CLS **0**, TBT **0 ms**, **nul** `runWarnings` per rapport, asserts groen op alle 10
+    pagina's, environment `formFactor desktop · Lighthouse 12.6.1 · gatherMode navigation ·
+    benchmarkIndex 2283.5 · host X11; Linux x86_64`. De Lighthouse-collect van de nightly van
+    2 december 2026 is afgebroken op `contact.html` met `Error: The operation was canceled.` —
+    een omgevingsfaal, niet gemeten als bruikbare runner-meting (`CI-PLAYWRIGHT-HISTORY.md`
+    §15.15). **Het Node-kantpunt is
     op 2 december 2026 gezet:** de runner pakt Node uit `engines.node`
     (`>= 24.8.0 < 25`) via `node-version-file: package.json`, en de poorten zijn op die
     vloer gevalideerd met `npx -y node@24` (Node **v24.23.0**): typecheck exit 0, lint
