@@ -115,5 +115,8 @@ zijn niet meer geblokkeerd — de committed baseline-set (40 PNG's: 20 `win32` l
 500-opbouw is binnen in run 94 (1 december 2026 om 19:44 UTC, `workflow_dispatch`, op dezelfde
 commit als run 93): 494 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 500, `passRate`
 100, `flaky` 0 — de 5-groene-runs-metric van `TESTPLAN.md` §11 staat damit op **1 van 5** op die
-opbouw, en SES-04…SES-09 zijn de open handmatige sessies in dit register.
+opbouw, en SES-04…SES-09 zijn de open handmatige sessies in dit register. Run 95 is de `push` van
+1 december 2026 om 21:17 UTC op commit `90875ac` — `success` in 34 s, alleen het `gate`-job, dus
+géén entry en de telling blijft 1 van 5. De Lighthouse-meting is in runs 89, 91 en 94 niet als
+artifact uitgekomen, dus SES-09 leest de runner-cijfers uit de CI-log van run 94.
 
