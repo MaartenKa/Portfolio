@@ -285,13 +285,32 @@ met de binaire van de eigen lockfile, één voor één gemeten:
 | preflight | `node scripts/site-check.mjs` | `Live site gezond: 10 pagina's met HTTP 200`, exit 0 |
 | Lighthouse | `node_modules/@lhci/cli/src/cli.js collect` + `assert`, daarna `node scripts/perf-report.mjs` | assert exit 0, `Checking assertions against 10 URL(s), 10 total run(s)` en `All results processed!`; environment `formFactor desktop · Lighthouse 12.6.1 · gatherMode navigation · benchmarkIndex 3198.5 · host Windows NT 10.0; Win64; x64`; Perf 99-100, A11y 98-100 (`privacy.html` 98), BP 100, SEO 66, LCP 620-699 ms, CLS 0, TBT 0 ms, één `runWarning` per rapport, geen assert-uitval |
 
-Op de lokale systeem-Node v22.16.0 doet `npm install --dry-run` exact twee
+Op de lokale systeem-Node v22.16.0 deed `npm install --dry-run` exact twee
 `EBADENGINE`-warns — het project (`>= 24.8.0 < 25`) en `html-validate@11.21.0`
-(`^22.22.0 || >= 24.8.0`) — en `npm run check` print de
-`globSync`-`ExperimentalWarning` van Node 22; de poorten slagen daar wél. Op deze
-machine zijn `nvm`, `fnm` en `winget` niet aanwezig (gemeten 2026-12-02), dus de
-permanente Node-zet blijft een stap van de gebruiker; `npx -y node@24` is de route die
-de repo zelf kan valideren.
+(`^22.22.0 || >= 24.8.0`) — en `npm run check` printte de
+`globSync`-`ExperimentalWarning` van Node 22; de poorten slagen daar wél.
+
+**De permanente Node-zet is uitgevoerd op 2026-12-02 (gebruiker):** de officiële
+`node-v24.23.0-x64.msi` is gedownload, de SHA-256 is nagerekend tegen de
+`SHASUMS256.txt` van de Node-gereedschapsindex — gemeten
+`5e6c7258bab9ddd24238a9382baefc29367aa08ed95667e5221a0436f30489ad`, match — en de MSI is
+gestart via `msiexec /i … /quiet /norestart` met verhoogde rechten (UAC door de
+gebruiker), install-exit 0. De systeeminstall op `C:\Program Files\nodejs` is damit
+vervangen: `node -v` → **v24.23.0**, `npm -v` → **11.6.4**, de PATH-ingang
+`C:\Program Files\nodejs\` in de machine-PATH is behouden. De poorten draaien nu op de
+vloer: `npm run check` exit 0 zonder `ExperimentalWarning`, `npm install --dry-run
+--ignore-scripts` print **geen** `EBADENGINE`, datasuite **24/24 in 9,3 s**, preflight
+10 pagina's HTTP 200 exit 0.
+
+**Waarom de zip-route niet volstaat:** `node-v24.23.0-win-x64.zip` (SHA-256
+`7f8cb5585b380e593928948c25f94dedea987f5f5a8d51fbbf3b2a1511cc8772`, match) is eerst
+geëxtracteerd naar een user-map en zeven poorten werden ermee groen gemeten, maar de
+gecombineerde PATH van een proces begint met de machine-PATH, waar
+`C:\Program Files\nodejs` (Node 22) vóór elke user-ingang staat — `node` blijft daar
+Node 22. Zonder verhoging is de permanente zet dus niet te maken; de MSI is de officiële
+in-place-route. De user-map en de twee downloads uit `%TEMP%` zijn na de install
+verwijderd. `nvm`, `fnm` en `winget` zijn op deze machine niet aanwezig (gemeten).
+`npx -y node@24` blijft de valideerroute voor een agent zonder verhoging.
 
 **De Lighthouse-meting op de vloer bevestigt de lokale claims:** de getallen van de
 eerdere lokale meetrun (Perf 99-100, A11y 98-100, BP 100, SEO 66, LCP 622-744 ms, CLS 0,
@@ -312,7 +331,7 @@ verse rapporten leest.
 | 3 | Golf 3 (ESLint 10, html-validate 11) — vereist Node 24 lokaal (§13) | **uitgevoerd** (2026-11-12) |
 | 4 | Drempel `--max-warnings` herbouwen, doel 0 (§10) | **uitgevoerd**: drempel staat op 0 |
 | 5 | Acties op SHA-pin (supply-chain-hardening) in plaats van major-tags | **uitgevoerd** (2026-12-02): de negen `uses`-stappen in `playwright.yml` staan op de commit-SHA van de tag met de versie als commentaar; het CI-bewijs is de eerste run na de commit |
-| 6 | Node-beleid in `engines.node` (`>=24.8.0 <25`) met `node-version-file: package.json`; géén `.nvmrc` | **besloten/uitgevoerd** (2026-11-12, gebruiker: geen extra dotfile op de root); de vloer is op 2026-12-02 op de vloer zelf gevalideerd met `npx -y node@24` (§13), de systeem-Node is nog v22.16.0 |
+| 6 | Node-beleid in `engines.node` (`>=24.8.0 <25`) met `node-version-file: package.json`; géén `.nvmrc` | **besloten/uitgevoerd** (2026-11-12, gebruiker: geen extra dotfile op de root); de vloer is op 2026-12-02 op de vloer zelf gevalideerd met `npx -y node@24` (§13) en Node **v24.23.0** is op 2026-12-02 permanent gezet via de officiële MSI met SHA-256-verificatie (§13) — de systeem-Node is de vloer, geen `EBADENGINE` meer |
 | 7 | Dependabot als onderhoudsmechanisme | **verwijderd** (2026-11-12): ongeldige trigger/schema en niet nodig voor dit doel |
 
 Statuslog:
@@ -428,6 +447,17 @@ Statuslog:
   `js-yaml` op de parse-out gecontroleerd. Het CI-bewijs ontstaat pas na de commit: de
   workflow zelf staat in de `paths`-filter van de gate, dus de push erover opent die
   gate, en de eerste suite-run daarna laat de pin in de stappenlijst zien.
+- **2026-12-02 — Node v24.23.0 is permanent gezet.** De officiële
+  `node-v24.23.0-x64.msi` (SHA-256 `5e6c7258bab9ddd24238a9382baefc29367aa08ed95667e5221a0436f30489ad`,
+  nagerekend tegen `SHASUMS256.txt`, match) is met verhoogde rechten geïnstalleerd
+  (`msiexec /i … /quiet /norestart`, exit 0); `node -v` → v24.23.0, `npm -v` → 11.6.4,
+  de machine-PATH-ingang `C:\Program Files\nodejs\` is behouden. De poorten draaien op de
+  vloer: `npm run check` exit 0 zonder `ExperimentalWarning`, geen `EBADENGINE` bij
+  `npm install --dry-run`, datasuite 24/24 in 9,3 s, preflight 10 pagina's HTTP 200. Eerst
+  was de zip-route (SHA match) naar een user-map geëxtracteerd en groen gemeten, maar de
+  machine-PATH zet `C:\Program Files\nodejs` vóór elke user-ingang, dus `node` bleef
+  Node 22 — zonder verhoging is de zet niet permanent. De user-map en de downloads uit
+  `%TEMP%` zijn verwijderd.
 - **2026-12-02 — de poorten en de Lighthouse-meting zijn poort voor poort op de vloer
   gedraaid.** De lijst staat in §13: build, typecheck, lint, html-validate, datasuite,
   preflight en Lighthouse. De eerste collect-poging op Node 24 stokde na zes pagina's
