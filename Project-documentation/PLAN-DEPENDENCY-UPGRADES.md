@@ -32,7 +32,7 @@ bewijs dat deze repo etaleert.
 | `npm warn deprecated eslint@9.39.5: This version is no longer supported` | eigen devDependency | ESLint 9.39.5 | ESLint 10.14.0 |
 | `npm warn deprecated glob@11.1.0: Old versions of glob are not supported` | via `html-validate@10.0.0` | glob 11.1.0 | via html-validate 11 |
 | `npm warn deprecated whatwg-encoding@2.0.0: Use @exodus/bytes instead` | via `http-server@14.1.1` → `html-encoding-sniffer@3.0.0` | whatwg-encoding 2.0.0 | via `html-encoding-sniffer` 7 override |
-| action-major onder de actuele | `actions/upload-artifact@v6` (3 stappen) | v6 | v7.0.2 |
+| action-major onder de actuele | `actions/upload-artifact@v6` (3 stappen) | v6 | v7.0.2 — sinds 2026-12-02 staan de negen stappen van de workflow op de SHA van de tag, met de versie als commentaar (§14 punt 5) |
 
 De eerste drie staan als `"deprecated"`-veld in de oorspronkelijke `package-lock.json`.
 npm printte ze bij elke `npm ci`. Na de uitvoering zijn alle drie uit de lockfile
@@ -271,6 +271,20 @@ CI is dan de gezaghebbende poort, want daar staat Node 24. In `README.md` "Aan d
 staat daarom de Node-vloer uit `engines.node` (dat is `package.json` zelf, dus er is
 geen apart versiebestand voor nodig).
 
+**Herhaling van de meting op 2026-12-02 (Node 24.23.0):** `npx -y node@24 --version` gaf
+`v24.23.0` — binnen `engines.node` (`>= 24.8.0 < 25`). De vier poorten onder die Node,
+met de binaire van de eigen lockfile: `node_modules/typescript/bin/tsc --noEmit` exit 0,
+`node_modules/eslint/bin/eslint.js . --max-warnings=0` exit 0,
+`node_modules/html-validate/bin/html-validate.mjs "docs/**/*.html"` exit 0 (geen
+`ExperimentalWarning`), en de datasuite `playwright.unit.config.ts` **24/24 in 9,4 s**.
+Op de lokale systeem-Node v22.16.0 doet `npm install --dry-run` exact twee
+`EBADENGINE`-warns — het project (`>= 24.8.0 < 25`) en `html-validate@11.21.0`
+(`^22.22.0 || >= 24.8.0`) — en `npm run check` print de
+`globSync`-`ExperimentalWarning` van Node 22; de poorten slagen daar wél. Op deze
+machine zijn `nvm`, `fnm` en `winget` niet aanwezig (gemeten 2026-12-02), dus de
+permanente Node-zet blijft een stap van de gebruiker; `npx -y node@24` is de route die
+de repo zelf kan valideren.
+
 ## 14. Openstaande beslissingen en statuslog
 
 | # | Beslissing | Status |
@@ -279,8 +293,8 @@ geen apart versiebestand voor nodig).
 | 2 | Golf 1 + 2 uitvoeren (geen Node-verandering) | **uitgevoerd** (2026-11-12) |
 | 3 | Golf 3 (ESLint 10, html-validate 11) — vereist Node 24 lokaal (§13) | **uitgevoerd** (2026-11-12) |
 | 4 | Drempel `--max-warnings` herbouwen, doel 0 (§10) | **uitgevoerd**: drempel staat op 0 |
-| 5 | Acties op SHA-pin (supply-chain-hardening) in plaats van major-tags | **open punt** — major-tags zijn leesbaarder in een showcase, SHA-pins veiliger; geen Dependabot meer |
-| 6 | Node-beleid in `engines.node` (`>=24.8.0 <25`) met `node-version-file: package.json`; géén `.nvmrc` | **besloten/uitgevoerd** (2026-11-12, gebruiker: geen extra dotfile op de root) |
+| 5 | Acties op SHA-pin (supply-chain-hardening) in plaats van major-tags | **uitgevoerd** (2026-12-02): de negen `uses`-stappen in `playwright.yml` staan op de commit-SHA van de tag met de versie als commentaar; het CI-bewijs is de eerste run na de commit |
+| 6 | Node-beleid in `engines.node` (`>=24.8.0 <25`) met `node-version-file: package.json`; géén `.nvmrc` | **besloten/uitgevoerd** (2026-11-12, gebruiker: geen extra dotfile op de root); de vloer is op 2026-12-02 op de vloer zelf gevalideerd met `npx -y node@24` (§13), de systeem-Node is nog v22.16.0 |
 | 7 | Dependabot als onderhoudsmechanisme | **verwijderd** (2026-11-12): ongeldige trigger/schema en niet nodig voor dit doel |
 
 Statuslog:
@@ -376,6 +390,26 @@ Statuslog:
   beide op: er zijn dan geen SHA's om na te kijken, alleen een werkbom die je kunt lezen.
 
 
+- **2026-12-02 — de Node-vloer is op de vloer gemeten.** `npx -y node@24 --version` gaf
+  `v24.23.0`. De poorten onder die Node met de eigen lockfile-binaire: `tsc --noEmit`
+  exit 0, `eslint . --max-warnings=0` exit 0, `html-validate "docs/**/*.html"` exit 0
+  (geen `ExperimentalWarning`), datasuite **24/24 in 9,4 s**. Op Node v22.16.0 — de
+  systeem-Node van deze machine — print `npm install --dry-run` twee `EBADENGINE`-warns
+  (het project en `html-validate@11.21.0`) en `npm run check` de
+  `globSync`-`ExperimentalWarning`; de poorten slagen daar wél. `nvm`, `fnm` en `winget`
+  zijn afwezig, dus de permanente zet is een gebruikerstap (§13).
+- **2026-12-02 — punt 5 uitgevoerd: de acties staan op SHA-pin.** Negen `uses`-stappen
+  in `playwright.yml`: `actions/checkout` (gate + test) op
+  `3d3c42e5aac5ba805825da76410c181273ba90b1` = v7.0.1, `actions/setup-node` (gate +
+  test) op `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` = v7.2.0, en
+  `actions/upload-artifact` (vijf upload-stappen) op
+  `cf430e030ddbb5b0abf93d22962f4752f3646cd9` = v7.0.2. De SHA's zijn gemeten via
+  `api.github.com/repos/actions/<repo>/tags`: de `v7`-tags wijzen op precies die
+  commits, dus de draaiende code is onveranderd. Inputs, de `actions: write`-scope en
+  `node-version-file: package.json` zijn onveranderd, en de workflow is met
+  `js-yaml` op de parse-out gecontroleerd. Het CI-bewijs ontstaat pas na de commit: de
+  workflow zelf staat in de `paths`-filter van de gate, dus de push erover opent die
+  gate, en de eerste suite-run daarna laat de pin in de stappenlijst zien.
 - **Niet te bewijzen claim, bijgesteld:** `report.json` kent geen top-level `version`-veld
   (`node -e "...r.version"` gaf `undefined`). De versie van de draaiende Playwright-tak is
   daarom niet uit de report af te lezen; wél uit `package-lock.json` (1.65.0, §2).
