@@ -106,10 +106,13 @@ bijhouden" én "site publiceren".
    `https://maartenka.github.io/Portfolio/`, dus de live site en niet lokaal.
 10. **Rapporten ontstaan** — `playwright/playwright-report/` (HTML) en
     `playwright/test-results/report.json` (JSON).
-11. **Bewaren** — vijf artifacts: `playwright-report`, `playwright-json-report`,
-    `playwright-history` en `lhci-reports` (de Lighthouse-rapporten uit `.lighthouseci/`),
-    plus, bij een mislukking, `playwright-failure-artifacts` uit
-    `playwright/test-results/` (trace, screenshots en video), elk 30 dagen.
+11. **Bewaren** — drie artifacts in een groene suite-run: `playwright-report`,
+    `playwright-json-report` en `playwright-history`, elk 30 dagen; bij een mislukking komt er
+    één bij, `playwright-failure-artifacts` uit `playwright/test-results/` (trace, screenshots en
+    video — gemeten 13 175 475 bytes in de rode nightly van run 88). De uploadstap van
+    `lhci-reports` staat wél in het `test`-job, maar de Lighthouse-rapporten zijn in runs 89, 91
+    en 94 niet als artifact uitgekomen: `.lighthouseci/` staat in `.gitignore` en `hashFiles` laat
+    gitignore-paden buiten de hash, dus de CI-log is het bewiskanaal van die meting.
 
  10a. **Drempelmeter** — `npm run perf` (Lighthouse CI, `lhci.config.json`): tien pagina's op
     de live site met de desktop-preset; asserts op Perf ≥ 90, A11y ≥ 95, Best Practices ≥ 90,
@@ -126,11 +129,13 @@ bijhouden" én "site publiceren".
      `runWarnings`) en de assert-uitval op de console gezet. De stap staat
      `if: !cancelled() && hashFiles('.lighthouseci/lhr-*.json') != ''` in het `test`-job en
      exit 0: een rapport, geen gate. Zonder deze stap staan de runner-getallen uitsluitend in
-     de artifact `lhci-reports` — dan is de runner-meting niet bewijsbaar in de log. Lokaal
-     gemeten: de tabel geeft exact de documented cijfers (Perf 99-100, A11y 98-100, BP 100,
-     SEO 66, LCP 622-744 ms, CLS 0.00, TBT 0 ms, `assertion-results.json` leeg) en élk rapport
-     draagt één `runWarning` over de te trage paginalading. De runner-cijfers zelf zijn nog
-     niet gemeten; de tabel van de volgende dispatch is het CI-bewijs.
+     `.lighthouseci/`, dat in `.gitignore` staat — de artifact `lhci-reports` is in runs 89, 91 en
+     94 niet uitgekomen, dus de log is het kanaal. Lokaal gemeten: de tabel geeft exact de
+     documented cijfers (Perf 99-100, A11y 98-100, BP 100, SEO 66, LCP 622-744 ms, CLS 0.00,
+     TBT 0 ms, `assertion-results.json` leeg) en élk rapport draagt één `runWarning` over de te
+     trage paginalading. **Runner-bewijs binnen:** in run 94 concludeerden de assert-stap (120 s)
+     en deze rapportstap (1 s) op `success` op `ubuntu-latest`; de runner-getallen per pagina
+     staan in de CI-log van die run en nog niet in de documentatie.
 
 12. **Dagboekje vullen** — `node scripts/ci-summary.mjs`, met
     `CI_SUMMARY_STATUS: ${{ job.status }}` in de environment.
@@ -652,7 +657,8 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    `docs/`-build. Run 73 bevestigt de groene CI-stand: 139/139 op de runner.
 10. **De Lighthouse-meetwaarden zijn nu leesbaar in de CI-log.** De assert-stap alleen
     (`npm run perf`, `continue-on-error`) toont de status; de getallen zelf stonden
-    uitsluitend in de artifact `lhci-reports`, dus was de runner-meting niet bewijsbaar. Sinds
+    uitsluitend in `.lighthouseci/` en de artifact `lhci-reports` was het gedachte bewijs, dus
+    was de runner-meting niet bewijsbaar. Sinds
     1 december 2026 print het `test`-job direct daarna `npm run perf:report`
     (`scripts/perf-report.mjs`): de environment-regel, de tabel per pagina (Perf, A11y, BP,
     SEO, LCP, CLS, TBT, `runWarnings`) en de assert-uitval. Lokaal gemeten: die tabel geeft
@@ -660,13 +666,19 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
     CLS 0.00, TBT 0 ms, `assertion-results.json` leeg) met één `runWarning` per rapport.
     **Runner-bewijs binnen:** in run 94 (1 december 2026 om 19:44 UTC, `workflow_dispatch`,
     `suiteTests` 500) concludeerden de Lighthouse-assert-stap (120 s) en de rapportstap
-    `npm run perf:report` (1 s) op `success` op `ubuntu-latest`, en de Lighthouse-rapporten zijn
-    de artifact van die run — de runner-tabel per pagina staat in de CI-log van run 94. Wat open
-    blijft is het in de documentatie zetten van die runner-getallen in `TESTPLAN.md` §5.2 en §11,
-    `README.md`, `CI-PLAYWRIGHT-HISTORY.md` en dit bestand, en de kantteuning dat de runner Node
-    uit `engines.node` (`>=24.8.0 <25`) pakt terwijl de lokale meetrun op Node v22.16.0 draait —
-    de twee sets zijn niet dezelfde omgeving (zie
-    `CI-PLAYWRIGHT-HISTORY.md` §15.12, `TESTPLAN.md` §5.2 en `README.md`).
+    `npm run perf:report` (1 s) op `success` op `ubuntu-latest`; de runner-tabel per pagina staat
+    in de CI-log van die run. De artifactclaim is bijgesteld op meting: de artifactlijst van run 94
+    is via de Actions-API gemeten op **drie** items — `playwright-report` 483 315 bytes,
+    `playwright-json-report` 23 773 bytes en `playwright-history` 1 768 bytes — en geen
+    `lhci-reports`; runs 89 en 91 kennen dezelfde drie. `.lighthouseci/` staat in `.gitignore` en
+    `hashFiles` laat gitignore-paden buiten de hash, dus de log is het kanaal van deze meting. Wat
+    open blijft is het in de documentatie zetten van die runner-getallen in `TESTPLAN.md` §5.2 en
+    §11, `README.md` en `CI-PLAYWRIGHT-HISTORY.md`, plus de kantteuning dat de runner Node uit
+    `engines.node` (`>=24.8.0 <25`) pakt terwijl de lokale meetrun op Node v22.16.0 draait:
+    `html-validate@11.21.0` vraagt `^22.22.0 || >=24.8.0`, dus de lokale poort staat onder de eigen
+    engines-vloer en `npm run check` print de `globSync`-`ExperimentalWarning` van Node 22. De twee
+    sets zijn niet dezelfde omgeving (zie `CI-PLAYWRIGHT-HISTORY.md` §15.12, `TESTPLAN.md` §5.2 en
+    `README.md`).
 
 
 
