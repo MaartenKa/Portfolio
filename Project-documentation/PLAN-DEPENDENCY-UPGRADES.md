@@ -272,11 +272,19 @@ staat daarom de Node-vloer uit `engines.node` (dat is `package.json` zelf, dus e
 geen apart versiebestand voor nodig).
 
 **Herhaling van de meting op 2026-12-02 (Node 24.23.0):** `npx -y node@24 --version` gaf
-`v24.23.0` — binnen `engines.node` (`>= 24.8.0 < 25`). De vier poorten onder die Node,
-met de binaire van de eigen lockfile: `node_modules/typescript/bin/tsc --noEmit` exit 0,
-`node_modules/eslint/bin/eslint.js . --max-warnings=0` exit 0,
-`node_modules/html-validate/bin/html-validate.mjs "docs/**/*.html"` exit 0 (geen
-`ExperimentalWarning`), en de datasuite `playwright.unit.config.ts` **24/24 in 9,4 s**.
+`v24.23.0` — binnen `engines.node` (`>= 24.8.0 < 25`). De poorten onder die Node,
+met de binaire van de eigen lockfile, één voor één gemeten:
+
+| Poort | Commando op Node 24.23.0 | Uitkomst |
+| --- | --- | --- |
+| build | `node_modules/typescript/bin/tsc --project tsconfig.site.json`, daarna `tsc` | beide exit 0, de werkbom blijft clean — `docs/js/ts/main.js` is na de rebuild identiek |
+| typecheck | `node_modules/typescript/bin/tsc --noEmit` | exit 0 |
+| lint | `node_modules/eslint/bin/eslint.js . --max-warnings=0` | exit 0, geen warnings |
+| html-validate | `node_modules/html-validate/bin/html-validate.mjs "docs/**/*.html"` | exit 0, geen `ExperimentalWarning` |
+| datasuite | `node_modules/@playwright/test/cli.js test -c playwright.unit.config.ts` | **24 passed (9,4 s)** — CIH-06/07, CIH-09, CIH-10 en de security-datasuite |
+| preflight | `node scripts/site-check.mjs` | `Live site gezond: 10 pagina's met HTTP 200`, exit 0 |
+| Lighthouse | `node_modules/@lhci/cli/src/cli.js collect` + `assert`, daarna `node scripts/perf-report.mjs` | assert exit 0, `Checking assertions against 10 URL(s), 10 total run(s)` en `All results processed!`; environment `formFactor desktop · Lighthouse 12.6.1 · gatherMode navigation · benchmarkIndex 3198.5 · host Windows NT 10.0; Win64; x64`; Perf 99-100, A11y 98-100 (`privacy.html` 98), BP 100, SEO 66, LCP 620-699 ms, CLS 0, TBT 0 ms, één `runWarning` per rapport, geen assert-uitval |
+
 Op de lokale systeem-Node v22.16.0 doet `npm install --dry-run` exact twee
 `EBADENGINE`-warns — het project (`>= 24.8.0 < 25`) en `html-validate@11.21.0`
 (`^22.22.0 || >= 24.8.0`) — en `npm run check` print de
@@ -284,6 +292,16 @@ Op de lokale systeem-Node v22.16.0 doet `npm install --dry-run` exact twee
 machine zijn `nvm`, `fnm` en `winget` niet aanwezig (gemeten 2026-12-02), dus de
 permanente Node-zet blijft een stap van de gebruiker; `npx -y node@24` is de route die
 de repo zelf kan valideren.
+
+**De Lighthouse-meting op de vloer bevestigt de lokale claims:** de getallen van de
+eerdere lokale meetrun (Perf 99-100, A11y 98-100, BP 100, SEO 66, LCP 622-744 ms, CLS 0,
+TBT 0 ms, één `runWarning` per rapport) komen op Node 24.23.0 in dezelfde vorm terug
+(LCP 620-699 ms), dus de Node-vloer is niet de oorzaak van de trage lokale paginalading;
+de runner met `benchmarkIndex 2283.5` is de snellere omgeving (nul `runWarnings`,
+LCP 241-342 ms). De eerste collect-poging op Node 24 stokde na zes pagina's —
+`lhci collect` liep door zonder afhandeling — dus `.lighthouseci/` (gitignore-gebied) is
+leeggezet en de collect is schoon opnieuw gedraaid, zodat de rapportstap op precies tien
+verse rapporten leest.
 
 ## 14. Openstaande beslissingen en statuslog
 
@@ -410,6 +428,15 @@ Statuslog:
   `js-yaml` op de parse-out gecontroleerd. Het CI-bewijs ontstaat pas na de commit: de
   workflow zelf staat in de `paths`-filter van de gate, dus de push erover opent die
   gate, en de eerste suite-run daarna laat de pin in de stappenlijst zien.
+- **2026-12-02 — de poorten en de Lighthouse-meting zijn poort voor poort op de vloer
+  gedraaid.** De lijst staat in §13: build, typecheck, lint, html-validate, datasuite,
+  preflight en Lighthouse. De eerste collect-poging op Node 24 stokde na zes pagina's
+  (`lhci collect` liep door zonder afhandeling), dus `.lighthouseci/` — gitignore-gebied,
+  niet de baseline — is leeggezet en de collect is schoon herhaald: 10 verse rapporten,
+  assert exit 0, environment `benchmarkIndex 3198.5` op Windows, Perf 99-100, LCP
+  620-699 ms, één `runWarning` per rapport, geen uitval. De lokale claims in `README.md`
+  en `TESTPLAN.md` §5.2 zijn damit op de eigen vloer bevestigd; de runner blijft de
+  snellere omgeving (nul `runWarnings`, LCP 241-342 ms).
 - **Niet te bewijzen claim, bijgesteld:** `report.json` kent geen top-level `version`-veld
   (`node -e "...r.version"` gaf `undefined`). De versie van de draaiende Playwright-tak is
   daarom niet uit de report af te lezen; wél uit `package-lock.json` (1.65.0, §2).
