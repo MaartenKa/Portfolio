@@ -2,7 +2,7 @@
 
 | Veld           | Waarde                                                                                      |
 | -------------- | ------------------------------------------------------------------------------------------- |
-| **Versie**     | 1.5 — november 2026                                                                         |
+| **Versie**     | 1.6 — 2 december 2026                                                                        |
 | **Status**     | Actueel testplan; status per testcase staat in de matrixen (§7, §8); suite-testnamen in §15.1 |
 | **Eigenaar**   | QA Engineer (zie §13)                                                                       |
 | **Testobject** | Statische portfolio-site in `docs/` (10 HTML-bestanden) + Playwright-suite in `playwright/` |
@@ -319,16 +319,24 @@ uitgevoerde UAT.
   indexeerbaar, en Lighthouse's `is-crawlable`-audit drukt die score naar 66 (bewuste
   keus, `DEFECT-LOG.md` §4). Het blijven **targets** op een shared runner met
   simulatie-throttling, dus de CI-stap is niet-blokkerend (`continue-on-error`) en de
-  rapporten zijn een artifact. Gemeten op de live site (meetrun op lokale Chromium):
+  rapporten in `.lighthouseci/` zijn het bronmateriaal — niet de artifact, want de
+  Lighthouse-rapporten zijn in runs 89, 91 en 94 niet als artifact uitgekomen. Gemeten op de
+  live site (meetrun op lokale Chromium):
   Perf 99-100, A11y 98-100, BP 100, LCP 622-744 ms, CLS 0, TBT 0 ms — de asserts zijn
   groen op alle 10 pagina's en `assertion-results.json` is leeg. Élke van de 10 rapporten
-  draagt de Lighthouse-waarschuwing over een te trage paginalading (in `runWarnings`), en de
-  CI-meting op de runner is nog niet gemeten. De meetwaarden zelf worden sinds 1 december 2026
+  draagt de Lighthouse-waarschuwing over een te trage paginalading (in `runWarnings`). De
+  runner-meting is binnen: in run 94 (1 december 2026, `workflow_dispatch`, `suiteTests` 500)
+  concludeerden de assert-stap (120 s) en de rapportstap `npm run perf:report` (1 s) op `success`
+  op `ubuntu-latest`, en de runner-tabel per pagina staat in de CI-log van die run. De meetwaarden
+  zelf worden sinds 1 december 2026
   leesbaar in de CI-log: `scripts/perf-report.mjs` (`npm run perf:report`) print de
   environment-regel (formFactor uit `configSettings`, Lighthouse-versie, gatherMode,
   benchmarkIndex, host-user-agent), de tabel per pagina en de assert-uitval, als stap direct ná
-  de niet-blokkerende assert-stap in het `test`-job van `playwright.yml`. De tabel van de
-  volgende `workflow_dispatch` is het CI-bewijs van de runner-meting.
+  de niet-blokkerende assert-stap in het `test`-job van `playwright.yml`. De runner-getallen per
+  pagina staan nog niet in dit plan, in `README.md` of in de CI-documentatie — de bron is de log
+  van run 94, en dat overnemen is het open deel van PERF-01. De Lighthouse-rapporten zijn in runs
+  89, 91 en 94 niet als artifact uitgekomen: `.lighthouseci/` staat in `.gitignore` en `hashFiles`
+  laat gitignore-paden buiten de hash, dus de log is het bewiskanaal van deze meting.
 
 ### 5.3 Exploratorisch / handmatig
 
