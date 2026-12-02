@@ -657,13 +657,16 @@ echte CI-cijfers tonen.
   met de nightly in run 82 die de 165-opbouw bevestigde (165/165, `suiteTests` 165, `flaky` 0), en met run 84, dat de eerste `suiteTests`-waarde van de **470-opbouw** schreef: **470** met 464 geslaagd en 6 conditional skips in `firefox` en `webkit` — de producer telt `suiteTests = total + skipped`, dus de `passRate` blijft 100
   (de submit-guard, als D-08 in `DEFECT-LOG.md`) is damit binnen; de runs 82 en 84 zijn de CI-bewijzen van de 165- en van de 470-opbouw — zie §15.9 en §15.10.
   Zie `PLAN-CI-HISTORY-TESTS.md` §7 en `TEST-SUITE-STATUS.md` §2.
-- **De lokale Node is niet de runner-Node.** `engines.node` is `>= 24.8.0 < 25` en
-  `actions/setup-node` lost die range op tot Node 24 op `ubuntu-latest`. De lokale
-  meetrun draait op Node **v22.16.0**: `npm install --dry-run` print twee
-  `EBADENGINE`-warns (het project en `html-validate@11.21.0` met
-  `^22.22.0 || >= 24.8.0`) en `npm run check` print de
-  `globSync`-`ExperimentalWarning` van Node 22 — de poorten slagen daar wél, dus het
-  verschil is de omgeving, niet een poortfaal. De vloer is op de vloer gevalideerd met
+- **De lokale Node is de runner-vloer.** `engines.node` is `>= 24.8.0 < 25` en
+  `actions/setup-node` lost die range op tot Node 24 op `ubuntu-latest`. Sinds
+  2 december 2026 is de lokale systeem-Node **v24.23.0** — de vloer is permanent gezet
+  met de officiële MSI, SHA-256 nagerekend tegen `SHASUMS256.txt`, en de
+  machine-PATH-ingang `C:\Program Files\nodejs\` is behouden
+  (`PLAN-DEPENDENCY-UPGRADES.md` §13). Vóór die zet draaide de lokale meetrun op
+  **v22.16.0**: `npm install --dry-run` printte twee `EBADENGINE`-warns (het project
+  en `html-validate@11.21.0` met `^22.22.0 || >= 24.8.0`) en `npm run check` printte de
+  `globSync`-`ExperimentalWarning` van Node 22 — de poorten slaagden daar wél, dus het
+  verschil was de omgeving, niet een poortfaal. Op de vloer zijn
   `npx -y node@24` (**v24.23.0**, 2 december 2026): typecheck, lint met
   `--max-warnings=0`, html-validate, de datasuite 24/24, de build (exit 0, werkbom clean),
   de preflight met 10 pagina's HTTP 200 en de Lighthouse-meting zijn daar groen — assert
