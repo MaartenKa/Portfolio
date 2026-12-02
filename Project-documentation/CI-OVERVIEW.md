@@ -62,8 +62,13 @@ bijhouden" én "site publiceren".
 
 1. **Trigger** — de wekker (cron), jij via `workflow_dispatch`, of een push naar
    `main` die de `gate`-job op de poorten start.
-2. **Repo pakken** — `actions/checkout@v7`: een verse kopie op een lege machine.
-3. **Node.js neerzetten** — `actions/setup-node@v7` met
+2. **Repo pakken** — `actions/checkout` op de SHA van tag v7.0.1
+   (`3d3c42e5aac5ba805825da76410c181273ba90b1`, de versie staat als commentaar in de
+   workflow): een verse kopie op een lege machine. De drie acties staan op SHA-pin
+   (sinds 2 december 2026), want een major-tag is verplaatsbaar en de code die de
+   runner uitvoert kan buiten de repo veranderen.
+3. **Node.js neerzetten** — `actions/setup-node` op de SHA van tag v7.2.0
+   (`8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`) met
    `node-version-file: package.json`: de range uit `engines.node` (>=24.8, <25). In de
    `gate`-job staat ook `cache: npm` op `package-lock.json`, met `continue-on-error: true`
    als vangnet: een egress-quaota-faal van de cache-service is een omgevingsfact, geen
@@ -672,13 +677,20 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
     `playwright-json-report` 23 773 bytes en `playwright-history` 1 768 bytes — en geen
     `lhci-reports`; runs 89 en 91 kennen dezelfde drie. `.lighthouseci/` staat in `.gitignore` en
     `hashFiles` laat gitignore-paden buiten de hash, dus de log is het kanaal van deze meting. Wat
-    open blijft is het in de documentatie zetten van die runner-getallen in `TESTPLAN.md` §5.2 en
-    §11, `README.md` en `CI-PLAYWRIGHT-HISTORY.md`, plus de kantteuning dat de runner Node uit
-    `engines.node` (`>=24.8.0 <25`) pakt terwijl de lokale meetrun op Node v22.16.0 draait:
-    `html-validate@11.21.0` vraagt `^22.22.0 || >=24.8.0`, dus de lokale poort staat onder de eigen
-    engines-vloer en `npm run check` print de `globSync`-`ExperimentalWarning` van Node 22. De twee
-    sets zijn niet dezelfde omgeving (zie `CI-PLAYWRIGHT-HISTORY.md` §15.12, `TESTPLAN.md` §5.2 en
-    `README.md`).
+    open blijft is het in de documentatie zetten van die runner-getallen per pagina in
+    `TESTPLAN.md` §5.2 en §11, `README.md` en `CI-PLAYWRIGHT-HISTORY.md` — de bron is de
+    log van run 94, en die log is buiten de repo niet op te halen. **Het Node-kantpunt is
+    op 2 december 2026 gezet:** de runner pakt Node uit `engines.node`
+    (`>= 24.8.0 < 25`) via `node-version-file: package.json`, en de poorten zijn op die
+    vloer gevalideerd met `npx -y node@24` (Node **v24.23.0**): typecheck exit 0, lint
+    met `--max-warnings=0` exit 0, html-validate exit 0 zonder `ExperimentalWarning` en
+    de datasuite **24/24 in 9,4 s**. De lokale meetrun draait op Node **v22.16.0**:
+    `html-validate@11.21.0` (`^22.22.0 || >= 24.8.0`) en het project zelf geven daar
+    `EBADENGINE`-warns, en `npm run check` print de `globSync`-`ExperimentalWarning` van
+    Node 22 — de poorten slagen daar wél, dus de twee sets zijn niet dezelfde omgeving
+    (`CI-PLAYWRIGHT-HISTORY.md` §14, `TESTPLAN.md` §10.3 punt 7, `README.md`
+    "Quick start"). De assert-stap blijft niet-blokkerend, dus runner-afwijkingen zijn
+    meetwaarden, geen run-failure.
 
 
 

@@ -471,6 +471,16 @@ run 73 draaide 139/139 groen op dezelfde runner.
 
 Gebruik Linux voor CI waar mogelijk (goedkoper en sneller). Schaal parallelism bewust via workers/sharding; een conservatieve default is één worker voor stabiliteit.
 
+> **Projectstatus — supply-chain van de acties (2 december 2026):** de drie acties in
+> `playwright.yml` staan op SHA-pin — de commit-SHA van de tag in `uses`, met de versie
+> als commentaar — omdat een major-tag verplaatsbaar is en de code die de runner
+> uitvoert dus buiten de repo kan veranderen. `actions/checkout` v7.0.1,
+> `actions/setup-node` v7.2.0 en `actions/upload-artifact` v7.0.2: negen stappen.
+> Bij een bump horen SHA en commentaar samen te veranderen, en de `actions`-scope voor
+> de upload-stappen blijft expliciet (`CI-OVERVIEW.md` §4 en
+> `PLAN-DEPENDENCY-UPGRADES.md` §14 punt 5).
+
+
 ## 19. TypeScript & linting
 
 Gebruik TypeScript waar mogelijk. Playwright ondersteunt `.ts`-tests out of the box.

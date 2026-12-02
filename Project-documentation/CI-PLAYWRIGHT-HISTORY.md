@@ -260,6 +260,19 @@ concurrency:
 
 De relevante CI-stappen:
 
+De relevante CI-stappen:
+
+- **De drie acties staan op SHA-pin (2 december 2026)** — `actions/checkout` op
+  `3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1), `actions/setup-node` op
+  `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` (v7.2.0) en `actions/upload-artifact` op
+  `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2), elk met de versie als
+  commentaar. Een major-tag is verplaatsbaar, de SHA is de code die op de runner
+  draait. De SHA's zijn gemeten via de Tags-API van de action-repos, en de `v7`-tags
+  wijzen op precies die commits, dus de draaiende code is niet veranderd. De inputs,
+  de `actions: write`-scope en `node-version-file: package.json` zijn onveranderd;
+  het CI-bewijs van de pin is de eerste run na de commit
+  (`PLAN-DEPENDENCY-UPGRADES.md` §14 punt 5).
+
 - **Vier poorten en de browserinstall vóór de suite** — `npm run typecheck`, `npm run lint`,
   `npm run test:ci-summary` (CIH-06/07/09/10 + de security-datasuite: de datasuite van 24 tests in
   het browserloze `unit`-project, via `playwright.unit.config.ts`), dan de preflight
@@ -644,6 +657,17 @@ echte CI-cijfers tonen.
   met de nightly in run 82 die de 165-opbouw bevestigde (165/165, `suiteTests` 165, `flaky` 0), en met run 84, dat de eerste `suiteTests`-waarde van de **470-opbouw** schreef: **470** met 464 geslaagd en 6 conditional skips in `firefox` en `webkit` — de producer telt `suiteTests = total + skipped`, dus de `passRate` blijft 100
   (de submit-guard, als D-08 in `DEFECT-LOG.md`) is damit binnen; de runs 82 en 84 zijn de CI-bewijzen van de 165- en van de 470-opbouw — zie §15.9 en §15.10.
   Zie `PLAN-CI-HISTORY-TESTS.md` §7 en `TEST-SUITE-STATUS.md` §2.
+- **De lokale Node is niet de runner-Node.** `engines.node` is `>= 24.8.0 < 25` en
+  `actions/setup-node` lost die range op tot Node 24 op `ubuntu-latest`. De lokale
+  meetrun draait op Node **v22.16.0**: `npm install --dry-run` print twee
+  `EBADENGINE`-warns (het project en `html-validate@11.21.0` met
+  `^22.22.0 || >= 24.8.0`) en `npm run check` print de
+  `globSync`-`ExperimentalWarning` van Node 22 — de poorten slagen daar wél, dus het
+  verschil is de omgeving, niet een poortfaal. De vloer is op de vloer gevalideerd met
+  `npx -y node@24` (**v24.23.0**, 2 december 2026): typecheck, lint met
+  `--max-warnings=0`, html-validate en de datasuite 24/24 zijn daar groen. Zie
+  `README.md` "Quick start", `TESTPLAN.md` §10.3 punt 7 en
+  `PLAN-DEPENDENCY-UPGRADES.md` §13.
 - De gepubliceerde HTML bevat altijd de placeholders; de cijfers ontstaan pas in
   de DOM na de fetch. "Bron bekijken" is daarom nooit een bewijs van de cijfers.
 
