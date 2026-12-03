@@ -18,6 +18,7 @@
     "perf:collect": "lhci collect --config=lhci.config.json",
     "perf:assert": "lhci assert --config=lhci.config.json",
     "perf:report": "node scripts/perf-report.mjs",
+    "perf:summary": "node scripts/perf-summary.mjs",
     "test:local": "playwright test -c playwright.local.config.ts",
     "test:localBrowsers": "playwright test -c playwright.local.config.ts --project=firefox --project=webkit",
     "test:localUi": "playwright test -c playwright.local.config.ts --ui",
