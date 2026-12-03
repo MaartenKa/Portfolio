@@ -141,7 +141,7 @@ jobs:
       # browser, dus deze poort faalt zonder downloadkosten. Een rode poort
       # betekent dat de kaarten op automation.html een onjuiste geschiedenis
       # kunnen krijgen (R13).
-      - name: CI-history data gate (CIH-06/07/09)
+      - name: CI-history data gate (CIH-06/07/09/10/11, security-datasuite)
         run: npm run test:ci-summary
 
   test:
@@ -155,11 +155,20 @@ jobs:
     runs-on: ubuntu-latest
 
     # Beschermt tegen een run die door een haperende browserdownload of een
-    # vastgelopen suite tegen de 60-minutenlimiet van GitHub aanloopt. De LHCI-meting
-    # (PERF-01, tien pagina's) komt boven de suite uit, dus de limiet is op 25 gezet;
-    # de suite zelf heeft zijn eigen `globalTimeout` van 10 minuten in
-    # `playwright.config.ts`.
-    timeout-minutes: 25
+    # vastgelopen suite tegen de 60-minutenlimiet van GitHub aanloopt: het plafond is
+    # een hang-guard, niet de afstemming op de gemiddelde run. De limiet was op 25
+    # gezet met de gemekte optelsom suite 457 s + browsers 41 s + Lighthouse 120 s.
+    # Die som is op 2 december 2026 gemeten als onjuist: de browserinstall steeg van
+    # 41 s naar 17 min 13 s, waarvan 15 min 43 s apt-get-download van 139 MB aan
+    # gstreamer/gtk4/font-deps voor `firefox` en `webkit` op een spiegel met
+    # 148 kB/s. De Playwright-CDN deed 533 MiB in 18 s — de var is de spiegel, niet
+    # Playwright. Daarmee is de demand 1 + 17,2 + 5,6 + staart ≈ 24,5 min: boven 25,
+    # en de staart van het job (PERF-01, rapport, artifacts, history, commit) viel als
+    # eerste af. De LHCI-meting is uit dit job gehaald naar het `perf`-job hieronder,
+    # dus de demand hier is install + suite + suite-artifacts: het plafond is op 30
+    # gezet — boven de observed var van de spiegel, met de eigen `globalTimeout` van
+    # 10 minuten in `playwright.config.ts` als de eerste afbakening van de suite.
+    timeout-minutes: 30
 
     env:
       CI: "1"
@@ -206,6 +215,26 @@ jobs:
       # engines worden hier geïnstalleerd en geen enkele andere (BESTPRACTICES.md
       # §17/§18: installeer alleen wat de pipeline nodig heeft). `WebKit` is de
       # engine achter de descriptor `Desktop Safari` in de config.
+      # De browser-cache: de Playwright-browsers (~533 MiB via de Playwright-CDN,
+      # gemeten 18 s in de nightly van 2 december 2026) zijn de downloadkosten van
+      # dit job, niet van de suite. Op een hit is er geen download; de key is de
+      # Playwright-versie uit `package-lock.json`, dus een versie-bump is een miss
+      # en de post-step legt een nieuwe cache aan. De retentie is één run per dag.
+      # De 139 MB apt-set van `--with-deps` staat in `/usr` van een verse runner,
+      # buiten de cache-map, dus die var (gemeten 15 min 43 s op 148 kB/s) wordt
+      # hier niet gedekt — de cache wint de CDN-tijd, niet de spiegel.
+      # `continue-on-error: true`: een egress-quota-faal van de cache-service is
+      # een omgevingsfaal, geen suite-faal — dezelfde vangnet-architectuur als de
+      # cache in de `gate` en `CI-PLAYWRIGHT-HISTORY.md` §17.
+      - name: Restore Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-browsers-${{ runner.os }}-${{ runner.arch }}-pw-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            playwright-browsers-${{ runner.os }}-${{ runner.arch }}-pw-
+        continue-on-error: true
+
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit
 
@@ -231,32 +260,15 @@ jobs:
           git diff --cached --quiet || git commit -m "chore(visual): update VIS-01 baselines [skip ci]"
           git push origin HEAD:${{ github.ref }}
 
+      # De Lighthouse-meting van PERF-01 staat sinds 3 december 2026 in het eigen
+      # `perf`-job hieronder, parallel aan dit job. Ze stond hier als laatste stap,
+      # en de nightly van 2 december 2026 is daar afgebroken op `contact.html` bij
+      # het 25-minutenplafond — de staart van het job viel af vóór de rapport-,
+      # artifact-, history- en commitstappen (`CI-PLAYWRIGHT-HISTORY.md` §15.15). Buiten
+      # het kritieke pad is de meting niet langer de eerste die afvalt bij een
+      # overschrijding van de suite, en de collect heeft geen Playwright-browsers nodig.
       - name: Run Playwright tests
         run: npm run test
-
-      # PERF-01: de Lighthouse-drempels uit `TESTPLAN.md` §5.2 — Performance ≥ 90,
-      # Accessibility ≥ 95, Best Practices ≥ 90, LCP < 2,5 s, CLS < 0,1 en TBT < 200 ms,
-      # plus de SEO-asserts per audit — op de tien live pagina's, niet-blokkerend zoals
-      # §10 fase 5 voorschrijft. De SEO-**category**-score is expliciet buiten de assert:
-      # de site is niet indexeerbaar (`noindex, nofollow` + `Disallow: /`), dus Lighthouse's
-      # `is-crawlable`-audit faalt en die category zakt naar 66 — een bewuste keus, vastgelegd
-      # als niet-defect in `DEFECT-LOG.md` §4. De meting is een target op een shared runner
-      # met simulatie-throttling, geen regressie-contract: een rode assert laat het `test`-job
-      # groen en de history-record intact, en de Lighthouse-rapporten staan als artifact.
-      # `ubuntu-latest` heeft Google Chrome, dus de runner heeft geen extra browser-
-      # download voor LHCI (BESTPRACTICES §18: installeer alleen wat nodig is).
-      - name: Run Lighthouse CI assertions
-        continue-on-error: true
-        run: npm run perf
-
-      # PERF-01-bewijs: de meetwaarden zelf worden op de log gezet, zodat de runner-
-      # meting leesbaar is in de CI-log en niet alleen in de artifact `lhci-reports`
-      # staat. De assert-stap hierboven is niet-blokkerend, dus dit rapport is bewijs
-      # zonder gate — en de `hashFiles`-check houdt de stap stil als er geen rapporten
-      # zijn (bijvoorbeeld bij een abort van de collect).
-      - name: Report Lighthouse metrics on the runner
-        if: ${{ !cancelled() && hashFiles('.lighthouseci/lhr-*.json') != '' }}
-        run: npm run perf:report
 
       - name: Upload Playwright HTML report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
@@ -298,16 +310,9 @@ jobs:
           path: playwright/test-results/report.json
           retention-days: 30
 
-      # De Lighthouse-rapporten van PERF-01: de `.lighthouseci/`-map van LHCI is
-      # artifactgebied (`.gitignore`), niet de baseline. De artifact is de bewijsplek
-      # van de meetwaarden, want de assert op de drempel is niet-blokkerend.
-      - name: Upload Lighthouse reports
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
-        if: ${{ !cancelled() && hashFiles('.lighthouseci/**') != '' }}
-        with:
-          name: lhci-reports
-          path: .lighthouseci/
-          retention-days: 30
+      # De Lighthouse-artifact `lhci-reports` staat in het `perf`-job: de rapporten
+      # van PERF-01 ontstaan daar, en `.lighthouseci/` is gitignore-gebied
+      # (`CI-PLAYWRIGHT-HISTORY.md` §17: de upload is hier niet het bewijskanaal).
 
       - name: Upload Playwright history
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
@@ -326,3 +331,135 @@ jobs:
           git add docs/data/playwright-history.json
           git diff --cached --quiet || git commit -m "chore(ci): update Playwright history [skip ci]"
           git push origin HEAD:${{ github.ref }}
+
+  # PERF-01 buiten het kritieke pad van de suite. De Lighthouse-meting is een target
+  # op een shared runner met simulatie-throttling, geen regressiecontract
+  # (`BESTPRACTICES.md` §37), en staat sinds 3 december 2026 in dit eigen job, parallel
+  # aan het `test`-job. De drempels uit `TESTPLAN.md` §5.2 (Perf ≥ 90, A11y ≥ 95,
+  # BP ≥ 90, LCP < 2,5 s, CLS < 0,1, TBT < 200 ms, plus de SEO-asserts per audit)
+  # staan in `lhci.config.json` en worden sindsdien zelf getest door CIH-11
+  # (`playwright/tests/unit/lhci-config.spec.ts`) in de `gate`, dus de config kan niet
+  # meer stilzwijgend verzwakken. De SEO-**category**-score is expliciet buiten de
+  # assert: de site is niet indexeerbaar (`noindex, nofollow` + `Disallow: /`), dus
+  # Lighthouse's `is-crawlable`-audit faalt en die category zakt naar 66 — een bewuste
+  # keus, vastgelegd als niet-defect in `DEFECT-LOG.md` §4 en vastgezet in CIH-11d.
+  #
+  # De meting heeft géén Playwright en géén browserinstall nodig: `ubuntu-latest` heeft
+  # Google Chrome, en LHCI gebruikt die system Chrome. Daarmee is de demand van dit job
+  # ~1 min setup + ~2 min collect van tien pagina's + assert + rapport + upload: het
+  # plafond van 15 min is de hang-guard, en de apt-var van het `test`-job raakt hier
+  # niets. De niet-blokkerende semantics blijven: `continue-on-error` op collect en
+  # assert, dus een rode assert of een afgebroken collect laat het job groen met een
+  # warning-annotatie op de checklijst — een signaal dat nu in de checklijst staat, waar
+  # het in het `test`-job in de log verdween. De meetwaarden staan in de log van dit job
+  # (`npm run perf:report`) als bewijs. De history en de bot-commit blijven in het
+  # `test`-job: dit job schrijft de repo niet.
+  perf:
+    name: Lighthouse CI (PERF-01, niet-blokkerend)
+    needs: gate
+    # De meting delen de trigger met de suite: nightly en dispatch, niet de push-gate.
+    if: ${{ github.event_name != 'push' }}
+    runs-on: ubuntu-latest
+
+    # Hang-guard op de demand van dit job: tien pagina's, één capture per pagina.
+    timeout-minutes: 15
+
+    env:
+      CI: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+
+      # Zonder `cache: npm`: één run per dag, en de npm-registry kost hier ~40-60 s op
+      # een job van ±3,5 min — dezelfde afweging als het `test`-job, met de
+      # cache-quota-blootstelling van `CI-PLAYWRIGHT-HISTORY.md` §17.
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions/setup-node v7.2.0
+        with:
+          # De Node-versie komt uit package.json (engines.node): één veld, twee
+          # consumenten — npm toetst het, setup-node lost het op.
+          node-version-file: package.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      # De preflight hoort bij de meting: een Pages-503 is een omgevingsfout, en een
+      # collect op een dode site is geen meetwaarde (`TESTPLAN.md` §12.1).
+      - name: Check live site availability
+        run: npm run check:site
+        env:
+          SITE_BASE_URL: https://maartenka.github.io/Portfolio/
+
+      # De meting gebruikt de system Chrome van de runner-image. Deze stap maakt een
+      # ontbrekende Chrome leesbaar vóór de collect — diagnostic, niet gate.
+      - name: Check Chrome availability
+        run: google-chrome --version || google-chrome-stable --version
+        continue-on-error: true
+
+      # Twee stappen in plaats van de `&&`-keten van `npm run perf`: bij een afgebroken
+      # collect draait de assert wél op wat er is. In de nightly van 2 december 2026
+      # faalde de hele stap op `contact.html`, en de assert van tien pagina's werd nooit
+      # gedraaid (`CI-PLAYWRIGHT-HISTORY.md` §15.15).
+      - name: Collect Lighthouse reports
+        continue-on-error: true
+        run: npm run perf:collect
+
+      - name: Run Lighthouse CI assertions
+        continue-on-error: true
+        run: npm run perf:assert
+
+      # PERF-01-bewijs: de meetwaarden in de log van dit job, niet alleen in de
+      # artifact. De `hashFiles`-check houdt de stap stil als er geen rapporten zijn.
+      - name: Report Lighthouse metrics on the runner
+        if: ${{ !cancelled() && hashFiles('.lighthouseci/lhr-*.json') != '' }}
+        run: npm run perf:report
+
+      - name: Upload Lighthouse reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
+        if: ${{ !cancelled() && hashFiles('.lighthouseci/**') != '' }}
+        with:
+          name: lhci-reports
+          path: .lighthouseci/
+          retention-days: 30
+
+      # De perf-historie: `scripts/perf-summary.mjs` schrijft een **eigen** JSON,
+      # `docs/data/perf-history.json`. De suite-history in het `test`-job heeft een
+      # eigen schrijver, dus er is geen schrijfrace op één bestand — twee jobs die
+      # dezelfde JSON committen, konsten mekaar bij de push verstoren
+      # (`CI-PLAYWRIGHT-HISTORY.md` §16). De stap draait ook na een deelcollect: de
+      # entry toont dan `pagesMeasured` en `complete: false` als meetbaar resultaat,
+      # niet als leeg. De perf-kaarten op `automation.html` lezen deze JSON, en de
+      # visual-suite mockt de route.
+      - name: Generate Lighthouse perf history
+        env:
+          CI_SUMMARY_STATUS: ${{ job.status }}
+        run: >
+          node scripts/perf-summary.mjs
+          --lhdir=.lighthouseci
+          --history=docs/data/perf-history.json
+          --max=30
+
+      - name: Upload Lighthouse perf history
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: perf-history
+          path: docs/data/perf-history.json
+          retention-days: 30
+
+      # De bot-commit op het eigen bestand: anti-recursie met `[skip ci]`, `git
+      # pull --rebase --autostash` vóór de commit, en alleen dit bestand in de
+      # commit. Het `paths`-filter van de gate sluit `docs/data/**` uit, dus deze
+      # push opent de gate niet en triggert geen tweede run.
+      - name: Commit Lighthouse perf history
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase --autostash origin ${{ github.ref }}
+          git add docs/data/perf-history.json
+          git diff --cached --quiet || git commit -m "chore(ci): update Lighthouse perf history [skip ci]"
+          git push origin HEAD:${{ github.ref }}
+
+
