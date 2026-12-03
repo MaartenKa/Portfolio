@@ -368,13 +368,17 @@ export const CI_CARD_LABELS = [
   // De Lighthouse-kaarten van het `perf`-job, in markupvolgorde achter de
   // suite-aggregaten. De a11y-verwachting is de volledige kaartset van de
   // sectie, dus de perf-kaarten maken het contract breder — niet losser
-  // (`CI-OVERVIEW.md` §5.4, `TESTPLAN.md` §8.4 CIH-08d).
+  // (`CI-OVERVIEW.md` §5.4, `TESTPLAN.md` §8.4 CIH-08d). De label van de
+  // perf-streak-kaart is de label van de suite-streak-kaart: de twee kaarten
+  // tonen dezelfde begrippen, de ene op de suite, de andere op de perf-window
+  // (de assert vergelijkt de lijst in markupvolgorde, dus een label mag er
+  // twee keer in staan).
   "Performance (min-max van de meting)",
   "Accessibility (min-max)",
   "Laatste contentful paint (slechtste)",
   "Layout shift (slechtste)",
   "Pagina's gemeten",
-  "Assert-uitval",
+  "Groene runs op rij",
 ] as const;
 
 
