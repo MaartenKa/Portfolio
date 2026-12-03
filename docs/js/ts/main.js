@@ -73,6 +73,15 @@ if (contactForm) {
             submitButton.disabled = true;
     });
 }
+/** De volledige meetreeks van PERF-01: de tien live pagina's. */
+const TARGET_PAGES = 10;
+const ciPerfScore = document.querySelector("[data-testid='ci-perf-score']");
+const ciA11yScore = document.querySelector("[data-testid='ci-a11y-score']");
+const ciLcpMax = document.querySelector("[data-testid='ci-lcp-max']");
+const ciClsMax = document.querySelector("[data-testid='ci-cls-max']");
+const ciPerfPages = document.querySelector("[data-testid='ci-perf-pages']");
+const ciPerfAsserts = document.querySelector("[data-testid='ci-perf-asserts']");
+const ciPerfNote = document.querySelector("[data-testid='ci-perf-note']");
 const allowedConclusions = new Set([
     "success",
     "failure",
@@ -271,6 +280,102 @@ const renderHistory = (runs) => {
         ciHistoryBody.appendChild(createHistoryRow(run));
     });
 };
+const safeRatio = (value) => Number.isFinite(value) ? Math.min(1, Math.max(0, Math.round(value * 100) / 100)) : null;
+const safeScore = (value) => typeof value === "number" && Number.isFinite(value)
+    ? Math.min(100, Math.max(0, Math.trunc(value)))
+    : null;
+const isNormalizedPerfRun = (run) => run !== null;
+/**
+ * Normaliseert één perf-entry. De velden zijn optie: een niet-gemeten category is
+ * `null`, niet 0 — een category zonder score mag niet als een score van 0 in de
+ * kaart komen (`DEFECT-LOG.md` §4 is de context van de SEO-category-score).
+ */
+const normalizePerfRun = (raw) => {
+    if (!raw || typeof raw !== "object")
+        return null;
+    const run = raw;
+    const conclusion = typeof run.conclusion === "string" && allowedConclusions.has(run.conclusion)
+        ? run.conclusion
+        : "unknown";
+    return {
+        conclusion,
+        pagesMeasured: safeNumber(Number(run.pagesMeasured)),
+        complete: run.complete === true,
+        perfMin: safeScore(run.perfMin),
+        perfMax: safeScore(run.perfMax),
+        a11yMin: safeScore(run.a11yMin),
+        a11yMax: safeScore(run.a11yMax),
+        lcpMaxMs: safeNumber(Number(run.lcpMaxMs)),
+        clsMax: typeof run.clsMax === "number" ? safeRatio(run.clsMax) : null,
+        tbtMaxMs: safeNumber(Number(run.tbtMaxMs)),
+        assertFailures: safeNumber(Number(run.assertFailures)),
+        runWarnings: safeNumber(Number(run.runWarnings)),
+        green: run.green === true,
+    };
+};
+/** Het bereik van één run als `min-max`, of één waarde als het bereik vlak is. */
+const formatScoreRange = (min, max) => min === null || max === null ? "—" : min === max ? String(min) : `${min}-${max}`;
+/** CLS met twee decimalen — de drempel van §5.2 is een ratio, geen percentage. */
+const formatRatio = (value) => (value === null ? "—" : value.toFixed(2));
+/** De Lighthouse-meting in ms, als de drempel van §5.2. */
+const formatMs = (value) => `${numberFormatter.format(value)} ms`;
+/**
+ * De ene regel onder de perf-kaarten: de window-grootte, het aantal complete
+ * metingen, het aantal runs zonder assert-uitval en de green streak. De perf-
+ * meeting is niet-blokkerend, dus de note is het signaal — niet de status van de
+ * check (`BESTPRACTICES.md` §37).
+ */
+const buildPerfNote = (runs) => {
+    if (runs.length === 0) {
+        return "Lighthouse-meting van de tien live pagina's uit het eigen perf-job; de drempels zijn per pagina.";
+    }
+    const completeRuns = runs.filter((run) => run.complete).length;
+    const cleanRuns = runs.filter((run) => run.green).length;
+    let streak = 0;
+    for (const run of runs) {
+        if (!run.green)
+            break;
+        streak += 1;
+    }
+    return `Over ${formatCount(runs.length)} perf-meting(en) · ${formatCount(completeRuns)} complete · ${formatCount(cleanRuns)} zonder assert-uitval · ${formatCount(streak)} green op rij.`;
+};
+/** De perf-kaarten: de laatste meting, met de window-note eronder. */
+const setPerfStats = (runs) => {
+    const latest = runs[0] ?? null;
+    setText(ciPerfScore, latest ? formatScoreRange(latest.perfMin, latest.perfMax) : "—");
+    setText(ciA11yScore, latest ? formatScoreRange(latest.a11yMin, latest.a11yMax) : "—");
+    setText(ciLcpMax, latest ? formatMs(latest.lcpMaxMs) : "—");
+    setText(ciClsMax, latest ? formatRatio(latest.clsMax) : "—");
+    setText(ciPerfPages, latest ? `${latest.pagesMeasured} van ${TARGET_PAGES}` : "—");
+    setText(ciPerfAsserts, latest
+        ? latest.assertFailures === 0
+            ? "geen uitval"
+            : `${formatCount(latest.assertFailures)} pagina(s) uitval`
+        : "—");
+    setText(ciPerfNote, buildPerfNote(runs.slice(0, 30)));
+};
+/**
+ * De perf-historie is een eigen bestand, geschreven door het `perf`-job: de
+ * De fetch van de suite-history en van de perf-historie zijn damit twee onafhankelijke
+ * bronnen, en een 404 op de perf-JSON laat de suite-kaarten onverandert.
+ */
+const loadPerfHistory = async () => {
+    try {
+        const response = await fetch("data/perf-history.json", {
+            cache: "no-store",
+        });
+        if (!response.ok)
+            throw new Error("Perf history unavailable");
+        const data = await response.json();
+        const runs = Array.isArray(data?.runs)
+            ? data.runs.map(normalizePerfRun).filter(isNormalizedPerfRun)
+            : [];
+        setPerfStats(runs);
+    }
+    catch {
+        setPerfStats([]);
+    }
+};
 const loadPlaywrightHistory = async () => {
     try {
         const response = await fetch("data/playwright-history.json", {
@@ -294,4 +399,7 @@ const loadPlaywrightHistory = async () => {
 };
 if (ciHistoryBody) {
     void loadPlaywrightHistory();
+    // De perf-kaarten staan op dezelfde pagina en hebben een eigen bron; de
+    // placeholders van de HTML blijven staan als de fetch faalt.
+    void loadPerfHistory();
 }

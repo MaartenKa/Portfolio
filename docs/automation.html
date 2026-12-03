@@ -311,9 +311,10 @@
             <p>
               De kaarten en de geschiedenis komen uit de Playwright JSON-report
               van GitHub Actions. De bovenste kaarten gaan over de suite en de
-              laatste run, de onderste kaarten over de gelogde CI-runs.
-              Screenshots, video's en de volledige HTML-report volgen in een
-              volgende stap.
+              laatste run, de middelste kaarten over de gelogde CI-runs en de
+              Lighthouse-kaarten over de perf-meting van het eigen
+              <code>perf</code>-job. Screenshots, video's en de volledige
+              HTML-report volgen in een volgende stap.
             </p>
           </div>
 
@@ -409,6 +410,49 @@
           <p class="automation-metrics-note" data-testid="ci-metrics-note">
             Ratio is Σ geslaagde tests gedeeld door Σ uitgevoerde tests over de
             gelogde CI-runs.
+          </p>
+
+          <div class="card-grid automation-metrics-grid">
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">🚦</div>
+              <h3 data-testid="ci-perf-score">—</h3>
+              <p>Performance (min-max van de meting)</p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">♿</div>
+              <h3 data-testid="ci-a11y-score">—</h3>
+              <p>Accessibility (min-max)</p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">⏱️</div>
+              <h3 data-testid="ci-lcp-max">—</h3>
+              <p>Laatste contentful paint (slechtste)</p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">📐</div>
+              <h3 data-testid="ci-cls-max">—</h3>
+              <p>Layout shift (slechtste)</p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">🔢</div>
+              <h3 data-testid="ci-perf-pages">—</h3>
+              <p>Pagina's gemeten</p>
+            </article>
+
+            <article class="card">
+              <div class="card-icon" aria-hidden="true">🧮</div>
+              <h3 data-testid="ci-perf-asserts">—</h3>
+              <p>Assert-uitval</p>
+            </article>
+          </div>
+
+          <p class="automation-metrics-note" data-testid="ci-perf-note">
+            Lighthouse-meting van de tien live pagina's uit het eigen perf-job;
+            de drempels zijn per pagina.
           </p>
 
           <div class="automation-history">
