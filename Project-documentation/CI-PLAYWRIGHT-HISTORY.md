@@ -1197,6 +1197,58 @@ het plafond boven de var. De browser-cache is op 3 december 2026 wél toegevoegd
 `package-lock.json` — omdat de CDN-download er wél door gedekt is en de restore niet-blokkerend
 is; de apt-set blijft erbuiten. De winst is de CDN-tijd, niet de spiegel.
 
+### 15.16 De gate-run op commit `7b4d5bd` — de harness van de datasuite verft de CI-omgeving van de runner (3 december 2026)
+
+De `push` op commit `7b4d5bd` (3 december 2026 om 13:51 UTC, `runId` 47120141442) opende
+de gate en de datasuite-poort `npm run test:ci-summary` werd rood op **39 van de 41** in
+10,0 s op 1 worker. De twee uitvallen staan in
+`playwright/tests/unit/perf-summary.spec.ts`: CIH-12a met
+`expect(received).toBeNull()` en `Received: 47120141442` op `entry.runId` (regel 269), en
+CIH-12i met `Expected: …/actions/workflows/playwright.yml` tegen
+`Received: …/actions/runs/47120141442` op `entry.runUrl` (regel 479). De `runId` in de
+uitval is de run van die push zelf; het `typecheck`-, `lint`- en `validate:html`-jobdeel
+van de gate concludeerde groen vóór de poort.
+
+**De oorzaak is de harness, niet de producer.** `runProducer` gaf de omgeving van het
+testproces door als `env: { ...process.env, ...env }`. De twee cases simuleren een run
+zonder CI-omgeving door géén omgevingsvariabelen mee te geven, dus in het `gate`-job
+erft het kinderprocess de zeven variabelen die `scripts/perf-summary.mjs` leest —
+`GITHUB_SERVER_URL`, `GITHUB_REPOSITORY`, `GITHUB_RUN_ID`, `GITHUB_RUN_NUMBER`,
+`GITHUB_EVENT_NAME`, `GITHUB_REF_NAME` en `GITHUB_SHA` — en de producer bouwt damit de
+echte run-URL. De valback van de producer is dan niet meetbaar, en de defaults van de
+valback (`runId` null, `runNumber` null, `event` unknown, `branch` main, `commit` "")
+evenmin. Op de werkbom zijn er geen GitHub-variabelen, dus de lokale meting van
+3 december 2026 was groen op 41/41: de poort stond er niet in pariteit met de runner,
+en de gate is de high-frequency consument van die poort (elke push naar `main`).
+
+**De fix (3 december 2026), in de harness.** `CI_LEAK_KEYS` noemt de acht variabelen die
+de producer leest — de zeven GitHub-variabelen plus `CI_SUMMARY_STATUS` — en `cleanEnv()`
+bouwt de omgeving van het kinderprocess uit `process.env`, met die acht eruit gefilterd
+en de variabelen die de test expliciet vraagt erboven. De filter laat `PATH` en de
+systeemvariabelen intact, dus de spawn werkt op de werkbom en op de runner. De spawn
+gaat op `process.execPath` in plaats van de string `"node"` — de conventie van de drie
+sibling-datasuites (`ci-summary`, `site-check`, `view-tests`) en zonder `PATH`-lookup in
+de gefilterde omgeving. De producer zelf is onaangeraakt: in het `perf`-job bouwt hij
+terecht de run-URL uit `GITHUB_RUN_ID`, en de datasuite oefent de valback. De scope van
+de fix is één bestand, de datasuite-harness; de vier poorten, de workflow en de producer
+bleven zoals ze waren.
+
+**De bevestiging.** `npm run check` exit 0 (typecheck, lint met `--max-warnings=0` en
+html-validate op de 10 pagina's). De datasuite is **41/41 in 10,4 s** op de werkbom en
+**41/41 in 10,3 s** met de gate-omgeving gesimuleerd — `GITHUB_RUN_ID=47120141442`,
+`GITHUB_RUN_NUMBER=96`, `GITHUB_EVENT_NAME=push`, `GITHUB_REF_NAME=main`,
+`GITHUB_SHA=7b4d5bd…`, `GITHUB_SERVER_URL=https://github.com`,
+`GITHUB_REPOSITORY=MaartenKa/Portfolio` en `CI_SUMMARY_STATUS=success` in de omgeving van
+de run. Dat is de eerste meting van deze poort tegen de runner-omgeving, en de uitval uit
+§15.16 is damit reproduced en opgeheven op de werkbom. De bevestigingsrun op de runner is
+confirmation testing (`TESTPLAN.md` §5.4) en staat nog te leveren: de volgende `push` of
+`workflow_dispatch` draait de poort in het `gate`-job. Het `test`-job draaide in de rode
+run niet (`if: github.event_name != 'push'`), dus er is géén history-entry en de tellings
+op `automation.html` bleven op run 94.
+
+De uitval is een testcode-defect in de harness — géén omgevingsfaal en géén site-defect
+(`DEFECT-LOG.md` §4, tiende rij; §17 hieronder is de triagelijst met deze loglijn). In de
+raw log is de uitval leesbaar als een `Received`-waarde met een run-`runId` in de gate.
 
 ## 16. Testsoort en vervolgplan
 
@@ -1279,6 +1331,7 @@ hoogst: ~2 runs per dag tegen ~150 MB per restore is ~300 MB per dag.
 | `##[error]The operation was canceled.` in een stap van het `test`- of `perf`-job | het jobplafond `timeout-minutes` is berekend op de demand van de run: gemeten 17 min 13 s browserinstall (apt-spiegel op 148 kB/s), 5,6 min suite, ±2 min collect — de staart van het job (rapport, artifacts, history, commit) valt als eerste af | de tijdlijn in de raw log optellen vóór alles andere verdacht: job-start plus plafond is de cancel, en de demand is install + suite + Lighthouse + staart. Het plafond is een hang-guard, niet de afstemming op de gemiddelde run (`playwright.yml`-comment vóór `timeout-minutes`, §15.15) |
 | `Cache restored from key: playwright-browsers-Linux-X64-pw-<hash>` in `Restore Playwright browsers` | hit op de browsercache van `~/.cache/ms-playwright` — de CDN-download van de engines is damit af | niets; de apt-set van `--with-deps` draait wél, want die staat in `/usr` van de verse runner |
 | `Failed to restore: Egress is over the account limit` in `Restore Playwright browsers` | egress-quota van de cache-service op, in het `test`-job | de stap is niet-blokkerend (`continue-on-error`), dus de install draait vanaf de Playwright-CDN en de suite blijft groen; controleer de quota in Settings → Actions → Usage/Caches en let op de 10-GB-grens per repo (de browsers zijn ±533 MiB per key) |
+| rode datasuite-poort (`npm run test:ci-summary`) met `expect(received).toBeNull()` en een `Received`-waarde die een run-`runId` is, of een `runUrl`-vergelijking die `/actions/runs/<runId>` krijgt in plaats van `/actions/workflows/playwright.yml` | de harness van de datasuite verft de GitHub-omgeving van het `gate`-job door aan het kinderprocess, dus een case die "geen CI-omgeving" simuleert, meet de run van de runner in plaats van de valback van de producer — de site en de producer zijn er niet in geraakt | de omgeving van het kinderprocess filteren: de acht variabelen van `CI_LEAK_KEYS` uit `process.env` halen vóór de spawn (`cleanEnv()` in `playwright/tests/unit/perf-summary.spec.ts`), en de poort draaien met een gesimuleerde gate-omgeving als pariteitbewijs vóór de push (meten: 41/41, §15.16) |
 
 **De convenctie.** Een uitval van de cache, de host of de runner is een omgevingsfaal
 en geen site-defect (`DEFECT-LOG.md` §4, `TESTPLAN.md` §12.1). Een cancelled run laat
@@ -1286,6 +1339,12 @@ géén history-entry na, en runs met `total = 0` vallen buiten de gepoolde total
 (CIH-04 in `TESTPLAN.md` §8.5), dus de geoefende totalen, de pass-rate en de streak op
 `automation.html` zijn door zo'n run niet veranderd. `EXPLORATORY-LOG.md` SES-10 is de
 geregistreerde sessie van deze observatie.
+
+**De grens van de convenctie.** Een rode datasuite-gate is géén omgevingsfaal: die poort
+heeft geen host, geen browser, geen cache en geen netwerk nodig. De twee uitvallen van
+§15.16 stonden in de harness zelf, en een harness die de gate-omgeving doorverft maakt de
+valback van een producer onmeetbaar. De scheidslijn is de oorzaak: de runner is buiten de
+repo, de harness staat in de repo en hoort dus bij de poort.
 
 **Run 95 als derde gate-record.** De `push` van 1 december 2026 om 21:17 UTC op commit `90875ac`
 concludeerde `success` in 34 s: `Setup Node.js` 4 s zonder kwade melding, `npm ci` 7 s, de vier
