@@ -167,7 +167,7 @@ Project-documentation/         # testplan, CI-documentatie, best practices, verb
 | Homepage         | `playwright/tests/functional/homepage-functional.spec.ts`    |     12 |
 | Contactformulier | `playwright/tests/functional/contact-functional.spec.ts`     |     21 |
 | Mobiel menu      | `playwright/tests/functional/mobile-menu-functional.spec.ts` |     17 |
-| CI-history UI    | `playwright/tests/functional/ci-history-functional.spec.ts`  |     11 |
+| CI-history UI    | `playwright/tests/functional/ci-history-functional.spec.ts`  |     12 |
 | Footer           | `playwright/tests/functional/footer-functional.spec.ts`      |      3 |
 | Accessibility    | `playwright/tests/accessibility/accessibility.spec.ts`       |     24 |
 | Content-integrity | `playwright/tests/content-integrity/content-integrity.spec.ts` |     11 |
@@ -182,11 +182,11 @@ Project-documentation/         # testplan, CI-documentatie, best practices, verb
 | Security datasuite (SEC-02, SEC-04) | `playwright/tests/unit/security.spec.ts` (zonder browser) |      2 |
 | CIH-11 Lighthouse-config datasuite | `playwright/tests/unit/lhci-config.spec.ts` (zonder browser) |      8 |
 | CIH-12 perf-historie datasuite | `playwright/tests/unit/perf-summary.spec.ts` (zonder browser) |      9 |
-| **Totaal**       | 19 spec-bestanden                                            | **529** |
+| **Totaal**       | 19 spec-bestanden                                            | **532** |
 
-De suites zijn per engine 156 tests (10+12+21+17+11+3+24+11+32+8+1+6); die 156 draaien in
-`chromium`, `firefox` en `webkit` — 156 × 3 = 468 — plus de 41 browserloze datasuite-tests
-en de 20 visual-tests in het eigen `visual`-project: **529** in de telling van
+De suites zijn per engine 157 tests (10+12+21+17+12+3+24+11+32+8+1+6); die 157 draaien in
+`chromium`, `firefox` en `webkit` — 157 × 3 = 531 — plus de 41 browserloze datasuite-tests
+en de 20 visual-tests in het eigen `visual`-project: **532** in de telling van
 `npx playwright test --list` (gemeten 3 december 2026). De datasuite en de visual-suite tellen dus één keer, de
 browser-cases per engine — de visual-suite is één pixelcontract in één engine, niet drie
 (`visual` is chromium, want de baseline wordt op de runner met vaste fonts gelegd). Drie

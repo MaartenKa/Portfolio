@@ -1181,7 +1181,7 @@ log verdween. De bewijsketen werd in dezelfde stap breder: `scripts/perf-summary
 schrijft `docs/data/perf-history.json` met een eigen schrijver in het `perf`-job, en de zes
 perf-kaarten op `automation.html` lezen die JSON — de suite-history behoudt zijn eigen
 schrijver in het `test`-job, dus er is geen schrijfrace op één bestand. De datasuite CIH-12
-(9 tests, 3 december 2026) en de render-tests CIH-13 (4 tests in élke engine) dragen die
+(9 tests, 3 december 2026) en de render-tests CIH-13 (5 tests in élke engine) dragen die
 rapportage, en de visual-suite mockt de perf-route, zodat de baseline van `automation.html`
 niet meebeweegt met de nightly (`TESTPLAN.md` §6.2).
 
@@ -1255,7 +1255,7 @@ raw log is de uitval leesbaar als een `Received`-waarde met een run-`runId` in d
 De elf tests in `playwright/tests/functional/ci-history-functional.spec.ts`
 testen de **weergavelaag**: `main.ts` zet een history-JSON om naar kaarten en
 tabel, met de endpoints gemockt via `page.route()` zodat de verwachting
-deterministisch is — sinds 3 december 2026 ook de perf-endpoint, met CIH-13a…d op de
+deterministisch is — sinds 3 december 2026 ook de perf-endpoint, met CIH-13a…e op de
 zes Lighthouse-kaarten. De **datalaag** (`scripts/ci-summary.mjs`: report → entry) is sinds november 2026 gedekt
 door de datasuite CIH-06/07; de **perd-datalaag** (`scripts/perf-summary.mjs`: LHR's +
 assert-resultaten → perf-entry) wordt gedekt door CIH-12 (9 tests), en de **configlaag**
