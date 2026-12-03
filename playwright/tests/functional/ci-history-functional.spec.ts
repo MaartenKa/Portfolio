@@ -1,5 +1,5 @@
 import { expect, test } from "../../fixtures/test-fixtures";
-import type { HistoryRunFixture } from "../../pages/ci-history.page";
+import type { HistoryRunFixture, PerfRunFixture } from "../../pages/ci-history.page";
 
 const RUN_URL =
   "https://github.com/MaartenKa/Portfolio/actions/runs/41424673096";
@@ -18,6 +18,28 @@ const run = (overrides: Partial<HistoryRunFixture>): HistoryRunFixture => ({
   suiteTests: 40,
   ...overrides,
 });
+
+// Eén perf-meting, zoals het `perf`-job die in docs/data/perf-history.json schrijft.
+const perfRun = (overrides: Partial<PerfRunFixture> = {}): PerfRunFixture => ({
+  runId: 1,
+  runNumber: 94,
+  createdAt: "2026-12-01T19:55:52.573Z",
+  conclusion: "success",
+  pagesMeasured: 10,
+  complete: true,
+  perfMin: 99,
+  perfMax: 100,
+  a11yMin: 98,
+  a11yMax: 100,
+  lcpMaxMs: 698,
+  clsMax: 0.04,
+  tbtMaxMs: 120,
+  assertFailures: 0,
+  runWarnings: 10,
+  green: true,
+  ...overrides,
+});
+
 
 // De nieuwste run staat vooraan; ci-summary.mjs voegt nieuwe entries vooraan toe.
 const threeRuns: HistoryRunFixture[] = [
@@ -293,5 +315,100 @@ test.describe("CI-resultaten - kaarten en geschiedenis", () => {
     await expect(ciHistoryPage.value("ci-runs")).toHaveText("2");
     await expect(ciHistoryPage.value("ci-total-tests")).toHaveText("139");
     await expect(ciHistoryPage.value("ci-total-executed")).toHaveText("284");
+  });
+
+  // CIH-13 — de Lighthouse-kaarten uit de perf-historie (`perf`-job,
+  // `docs/data/perf-history.json`). De suite-kaarten en de perf-kaarten hebben
+  // twee onafhankelijke bronnen, dus beide worden gemockt: de verwachting is
+  // deterministisch en niet-afhangig van wat er in de CI is gedraaid
+  // (`TESTPLAN.md` §6.2 en §10.3 punt 4).
+  test("CIH-13a: de perf-kaarten tonen de laatste Lighthouse-meting", async ({
+    ciHistoryPage,
+  }) => {
+    await ciHistoryPage.mockHistory(threeRuns);
+    await ciHistoryPage.mockPerfHistory([perfRun()]);
+    await ciHistoryPage.navigate();
+
+    await expect(ciHistoryPage.value("ci-perf-score")).toHaveText("99-100");
+    await expect(ciHistoryPage.value("ci-a11y-score")).toHaveText("98-100");
+    await expect(ciHistoryPage.value("ci-lcp-max")).toHaveText("698 ms");
+    await expect(ciHistoryPage.value("ci-cls-max")).toHaveText("0.04");
+    await expect(ciHistoryPage.value("ci-perf-pages")).toHaveText("10 van 10");
+    await expect(ciHistoryPage.value("ci-perf-asserts")).toHaveText("geen uitval");
+
+    // De suite-kaarten blijven werken: de perf-fetch is een eigen bron en mag de
+    // suite-totalen niet verstoren.
+    await expect(ciHistoryPage.value("ci-total-executed")).toHaveText("120");
+  });
+
+  test("CIH-13b: een deelcollect toont expliciet hoeveel pagina's gemeten zijn", async ({
+    ciHistoryPage,
+  }) => {
+    const partial = [
+      perfRun({
+        runNumber: 95,
+        pagesMeasured: 6,
+        complete: false,
+        perfMin: 95,
+        perfMax: 100,
+        lcpMaxMs: 2400,
+        clsMax: 0,
+        tbtMaxMs: 0,
+        green: false,
+      }),
+    ];
+
+    await ciHistoryPage.mockHistory(threeRuns);
+    await ciHistoryPage.mockPerfHistory(partial);
+    await ciHistoryPage.navigate();
+
+    // De nightly van 2 december 2026 was afgebroken op contact.html: een
+    // deelcollect is een meetbaar resultaat, niet een lege kaart.
+    await expect(ciHistoryPage.value("ci-perf-pages")).toHaveText("6 van 10");
+    await expect(ciHistoryPage.value("ci-perf-score")).toHaveText("95-100");
+    await expect(ciHistoryPage.value("ci-perf-asserts")).toHaveText("geen uitval");
+    await expect(ciHistoryPage.value("ci-perf-note")).toContainText(
+      "Over 1 perf-meting(en) · 0 complete",
+    );
+  });
+
+  test("CIH-13c: een lege perf-historie geeft placeholders, niet nullen", async ({
+    ciHistoryPage,
+  }) => {
+    await ciHistoryPage.mockHistory(threeRuns);
+    await ciHistoryPage.mockPerfHistory([]);
+    await ciHistoryPage.navigate();
+
+    // Een niet-gemeten category is geen score van 0: de kaart blijft "—" (de
+    // HTML-placeholder), en de suite-kaarten tonen wél hun cijfers.
+    await expect(ciHistoryPage.value("ci-perf-score")).toHaveText("—");
+    await expect(ciHistoryPage.value("ci-perf-pages")).toHaveText("—");
+    await expect(ciHistoryPage.value("ci-perf-note")).toHaveText(
+      "Lighthouse-meting van de tien live pagina's uit het eigen perf-job; de drempels zijn per pagina.",
+    );
+    await expect(ciHistoryPage.value("ci-total-executed")).toHaveText("120");
+  });
+
+  test("CIH-13d: de perf-note poolt het venster op complete, clean en green streak", async ({
+    ciHistoryPage,
+  }) => {
+    const perfWindow = [
+      perfRun({ runId: 3, runNumber: 96, assertFailures: 2, green: false }),
+      perfRun({ runId: 2, runNumber: 95 }),
+      perfRun({ runId: 1, runNumber: 94, perfMin: 100, perfMax: 100 }),
+    ];
+
+    await ciHistoryPage.mockHistory(threeRuns);
+    await ciHistoryPage.mockPerfHistory(perfWindow);
+    await ciHistoryPage.navigate();
+
+    // De laatste meting heeft uitval, dus de kaart toont die uitval en de streak
+    // is 0 — de streak loopt vanaf de nieuwste meting (`ci-summary`-analogon in de
+    // suite-kaarten). De notering is het signaal van de niet-blokkerende meting:
+    // clean runs worden geteld, de streak is het recentste groene window.
+    await expect(ciHistoryPage.value("ci-perf-asserts")).toHaveText("2 pagina(s) uitval");
+    await expect(ciHistoryPage.value("ci-perf-note")).toContainText(
+      "3 complete · 2 zonder assert-uitval · 0 green op rij.",
+    );
   });
 });

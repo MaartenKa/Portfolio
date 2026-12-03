@@ -365,6 +365,16 @@ export const CI_CARD_LABELS = [
   "Groene runs op rij",
   "Flaky runs",
   "Gefaalde runs",
+  // De Lighthouse-kaarten van het `perf`-job, in markupvolgorde achter de
+  // suite-aggregaten. De a11y-verwachting is de volledige kaartset van de
+  // sectie, dus de perf-kaarten maken het contract breder — niet losser
+  // (`CI-OVERVIEW.md` §5.4, `TESTPLAN.md` §8.4 CIH-08d).
+  "Performance (min-max van de meting)",
+  "Accessibility (min-max)",
+  "Laatste contentful paint (slechtste)",
+  "Layout shift (slechtste)",
+  "Pagina's gemeten",
+  "Assert-uitval",
 ] as const;
 
 
@@ -488,3 +498,36 @@ export const SECRET_PATTERNS = [
  * zichtbaar op de pagina's.
  */
 export const SECRET_ALLOWLIST = [FORMWARD_URL, EMAIL, GITHUB_URL, LINKEDIN_URL] as const;
+
+
+/**
+ * VIS-01: de vaste perf-fixture voor de Lighthouse-kaarten van `automation.html`.
+ *
+ * De perf-kaarten worden client-side gevuld uit `docs/data/perf-history.json`,
+ * die het `perf`-job schrijft ná élke meting — dus de baseline van
+ * `automation.html` is pas deterministisch als ook die endpoint gemockt wordt
+ * (`TESTPLAN.md` §6.2: de cijfers van één run zijn snapshot-data, geen
+ * regressie-bewijs). De fixture is de runner-meting van run 94 uit
+ * `CI-PLAYWRIGHT-HISTORY.md` §15.13: Perf 100 op alle tien pagina's, A11y 98-100,
+ * Best Practices 100, SEO 66, LCP 241-342 ms, CLS 0, TBT 0 ms, nul assert-uitval.
+ */
+export const VISUAL_PERF_RUNS = [
+  {
+    runId: 46729761368,
+    runNumber: 94,
+    createdAt: "2026-12-01T19:55:52.573Z",
+    conclusion: "success",
+    pagesMeasured: 10,
+    complete: true,
+    perfMin: 100,
+    perfMax: 100,
+    a11yMin: 98,
+    a11yMax: 100,
+    lcpMaxMs: 342,
+    clsMax: 0,
+    tbtMaxMs: 0,
+    assertFailures: 0,
+    runWarnings: 0,
+    green: true,
+  },
+];

@@ -1,6 +1,11 @@
 // Portfolio — playwright/tests/visual/visual.spec.ts
 import { test } from "../../fixtures/test-fixtures";
-import { STATIC_VISUAL_PAGES, VISUAL_HISTORY_RUNS, VISUAL_VIEWPORTS } from "../../utils/test-data";
+import {
+  STATIC_VISUAL_PAGES,
+  VISUAL_HISTORY_RUNS,
+  VISUAL_PERF_RUNS,
+  VISUAL_VIEWPORTS,
+} from "../../utils/test-data";
 
 // VIS-01 (TESTPLAN §5.2 en §8.4): de visuele baseline per pagina × viewport. De
 // suite draait in het `visual`-project — chromium, want de baseline wordt op de
@@ -45,6 +50,10 @@ test.describe("Visual regression – Baseline per pagina × viewport (VIS-01)", 
         ciHistoryPage,
       }) => {
         await ciHistoryPage.mockHistory(VISUAL_HISTORY_RUNS);
+        // De perf-kaarten hebben een eigen bron (`docs/data/perf-history.json`,
+        // geschreven door het `perf`-job), dus die mock is een eigen route. Zonder
+        // deze mock beweegt de baseline van automation.html mee met de perf-meting.
+        await ciHistoryPage.mockPerfHistory(VISUAL_PERF_RUNS);
         await visualPage.navigateStably("automation.html");
         await visualPage.expectVisual(
           `automation.html-${viewport.width}x${viewport.height}.png`,

@@ -29,7 +29,29 @@ export type HistoryRunFixture = {
   durationMs?: number;
 };
 
+/** Fixturevorm van één perf-meting, uit `docs/data/perf-history.json`. */
+export type PerfRunFixture = {
+  runId: number;
+  runNumber: number | null;
+  createdAt: string;
+  conclusion: string;
+  pagesMeasured: number;
+  complete: boolean;
+  perfMin: number | null;
+  perfMax: number | null;
+  a11yMin: number | null;
+  a11yMax: number | null;
+  lcpMaxMs: number;
+  clsMax: number | null;
+  tbtMaxMs: number;
+  assertFailures: number;
+  runWarnings: number;
+  green: boolean;
+};
+
 const CI_HISTORY_ROUTE = "**/data/playwright-history.json";
+
+const PERF_HISTORY_ROUTE = "**/data/perf-history.json";
 
 export class CiHistoryPage extends BasePage {
   constructor(page: Page) {
@@ -51,6 +73,32 @@ export class CiHistoryPage extends BasePage {
     };
 
     await this.page.route(CI_HISTORY_ROUTE, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(payload),
+      }),
+    );
+
+    return this;
+  }
+
+  /**
+   * Mockt de perf-historie vóór het navigeren. De perf-kaarten hebben een eigen
+   * bron, geschreven door het `perf`-job, dus de mock is een eigen route.
+   *
+   * @param runs - Fixture-metingen die de endpoint moet teruggeven.
+   * @returns Dit page object, zodat de mocks en navigate() samenwerken.
+   */
+  async mockPerfHistory(runs: PerfRunFixture[]): Promise<CiHistoryPage> {
+    const payload = {
+      schemaVersion: 1,
+      workflow: "playwright.yml",
+      updated: runs.length > 0 ? runs[0].createdAt : null,
+      runs,
+    };
+
+    await this.page.route(PERF_HISTORY_ROUTE, (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
