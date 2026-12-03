@@ -16,8 +16,13 @@
 // niet-gemeten scores, `conclusion`-valback `no-report` bij nul rapporten, dedup
 // op `runId`, het `--max`-kap en de decoding van `--lhdir`/`--history`/`--max`.
 //
-// Determinisme: vaste statistiek per LHR, vaste CI-omgeving per run, `retries: 0`
-// via `playwright.unit.config.ts`.
+// Determinisme: vaste statistiek per LHR, vaste CI-omgeving per run, een schoonde
+// erfenis van de omgeving van het testproces, en `retries: 0` via
+// `playwright.unit.config.ts`. De schoonde erfenis is het punt: het `gate`-job van
+// de CI verft de GitHub-variabelen door aan élke kinderprocess, dus een case die
+// "geen CI-omgeving" simuleert, meet zonder strip de echte run van de runner — de
+// gate-run op commit `7b4d5bd` was damit rood op CIH-12a en CIH-12i (zie
+// `CI-PLAYWRIGHT-HISTORY.md` §15.16).
 
 import { spawnSync } from "node:child_process";
 import type { SpawnSyncReturns } from "node:child_process";
@@ -161,10 +166,53 @@ const writeAssertResults = (dir: string, results: unknown[]) => {
 };
 
 /**
- * Draait de producer als kinderprocess met de eigen fixture.
+ * De omgevingsvariabelen die `scripts/perf-summary.mjs` leest. In het `gate`-job van
+ * de CI staan ze alle acht, dus een case die een run zonder CI-omgeving simuleert,
+ * moet ze uit de erfenis van het testproces halen.
+ */
+const CI_LEAK_KEYS = [
+  "GITHUB_SERVER_URL",
+  "GITHUB_REPOSITORY",
+  "GITHUB_RUN_ID",
+  "GITHUB_RUN_NUMBER",
+  "GITHUB_EVENT_NAME",
+  "GITHUB_REF_NAME",
+  "GITHUB_SHA",
+  "CI_SUMMARY_STATUS",
+];
+
+/**
+ * De omgeving van het kinderprocess: wat Node lokaal nodig heeft, zonder de
+ * GitHub-variabelen van de runner, plus wat de test expliciet vraagt.
+ *
+ * De valkuil is `{ ...process.env, ...env }`: op de werkbom zijn er geen GitHub-
+ * variabelen, dus de valback van de producer is daar meetbaar; in het `gate`-job
+ * verft het testproces ze door, en de producer bouwt dan de run-URL van de
+ * runner-run. De filter houdt `PATH` en de systeemvariabelen intact, dus de spawn
+ * werkt op de werkbom en op de runner.
+ *
+ * @param extra - De omgevingsvariabelen die de test expliciet wil, als `ciEnv` of de
+ * status van het job.
+ * @returns De omgeving voor de producer.
+ */
+const cleanEnv = (extra: Record<string, string> = {}): Record<string, string> => {
+  const env: Record<string, string> = {};
+
+  for (const [key, value] of Object.entries(process.env)) {
+    if (value !== undefined && !CI_LEAK_KEYS.includes(key)) {
+      env[key] = value;
+    }
+  }
+
+  return { ...env, ...extra };
+};
+
+/**
+ * Draait de producer als kinderprocess met de eigen fixture en een schoonde
+ * omgeving.
  *
  * @param fixture - De tempfixture van de test.
- * @param env - De CI-omgevingsvariabelen van de run.
+ * @param env - De CI-omgevingsvariabelen van de run; leeg is een run zonder CI.
  * @param max - De `--max`-optie, als de test die varieert.
  * @returns De exitstatus en de output van het kinderprocess.
  */
@@ -181,9 +229,12 @@ const runProducer = (
 
   if (max) args.push(`--max=${max}`);
 
-  return spawnSync("node", args, {
+  // `process.execPath` in plaats van de string `"node"`: de conventie van de
+  // sibling-suites (`ci-summary`, `site-check`, `view-tests`), en zonder
+  // PATH-lookup in de gefilterde omgeving.
+  return spawnSync(process.execPath, args, {
     cwd: REPO_ROOT,
-    env: { ...process.env, ...env },
+    env: cleanEnv(env),
     encoding: "utf8",
   });
 };
