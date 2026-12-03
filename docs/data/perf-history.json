@@ -1,6 +1,35 @@
 {
   "schemaVersion": 1,
   "workflow": "playwright.yml",
-  "updated": null,
-  "runs": []
+  "updated": "2026-12-03T16:55:06.448Z",
+  "runs": [
+    {
+      "runId": 47155518050,
+      "runNumber": 100,
+      "createdAt": "2026-12-03T16:55:06.448Z",
+      "event": "workflow_dispatch",
+      "branch": "main",
+      "commit": "e11f264",
+      "conclusion": "success",
+      "pagesMeasured": 10,
+      "complete": true,
+      "preset": "desktop",
+      "lighthouseVersion": "12.6.1",
+      "perfMin": 71,
+      "perfMax": 100,
+      "a11yMin": 98,
+      "a11yMax": 100,
+      "bpMin": 100,
+      "bpMax": 100,
+      "seoMin": 66,
+      "seoMax": 66,
+      "lcpMaxMs": 507,
+      "clsMax": 0,
+      "tbtMaxMs": 693,
+      "assertFailures": 0,
+      "runWarnings": 0,
+      "green": true,
+      "runUrl": "https://github.com/MaartenKa/Portfolio/actions/runs/47155518050"
+    }
+  ]
 }
