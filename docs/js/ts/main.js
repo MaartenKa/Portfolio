@@ -75,12 +75,14 @@ if (contactForm) {
 }
 /** De volledige meetreeks van PERF-01: de tien live pagina's. */
 const TARGET_PAGES = 10;
+/** Het perf-window van de kaarten en de notering: de `--max` van de producer. */
+const PERF_WINDOW = 30;
 const ciPerfScore = document.querySelector("[data-testid='ci-perf-score']");
 const ciA11yScore = document.querySelector("[data-testid='ci-a11y-score']");
 const ciLcpMax = document.querySelector("[data-testid='ci-lcp-max']");
 const ciClsMax = document.querySelector("[data-testid='ci-cls-max']");
 const ciPerfPages = document.querySelector("[data-testid='ci-perf-pages']");
-const ciPerfAsserts = document.querySelector("[data-testid='ci-perf-asserts']");
+const ciPerfStreak = document.querySelector("[data-testid='ci-perf-streak']");
 const ciPerfNote = document.querySelector("[data-testid='ci-perf-note']");
 const allowedConclusions = new Set([
     "success",
@@ -320,6 +322,21 @@ const formatRatio = (value) => (value === null ? "—" : value.toFixed(2));
 /** De Lighthouse-meting in ms, als de drempel van §5.2. */
 const formatMs = (value) => `${numberFormatter.format(value)} ms`;
 /**
+ * De green streak van de perf-historie: het aantal opeenvolgende groene metingen
+ * vanaf de nieuwste. De streak is een window-eigenschap, niet de status van één
+ * run — de kaart en de notering delen damit één enkele formule, als `calculateStreak`
+ * van de suite-aggregaten.
+ */
+const calculatePerfStreak = (runs) => {
+    let streak = 0;
+    for (const run of runs) {
+        if (!run.green)
+            break;
+        streak += 1;
+    }
+    return streak;
+};
+/**
  * De ene regel onder de perf-kaarten: de window-grootte, het aantal complete
  * metingen, het aantal runs zonder assert-uitval en de green streak. De perf-
  * meeting is niet-blokkerend, dus de note is het signaal — niet de status van de
@@ -331,28 +348,22 @@ const buildPerfNote = (runs) => {
     }
     const completeRuns = runs.filter((run) => run.complete).length;
     const cleanRuns = runs.filter((run) => run.green).length;
-    let streak = 0;
-    for (const run of runs) {
-        if (!run.green)
-            break;
-        streak += 1;
-    }
+    const streak = calculatePerfStreak(runs);
     return `Over ${formatCount(runs.length)} perf-meting(en) · ${formatCount(completeRuns)} complete · ${formatCount(cleanRuns)} zonder assert-uitval · ${formatCount(streak)} green op rij.`;
 };
-/** De perf-kaarten: de laatste meting, met de window-note eronder. */
+/** De perf-kaarten: de laatste meting, de streak van het window en de note eronder. */
 const setPerfStats = (runs) => {
-    const latest = runs[0] ?? null;
+    const perfWindow = runs.slice(0, PERF_WINDOW);
+    const latest = perfWindow[0] ?? null;
     setText(ciPerfScore, latest ? formatScoreRange(latest.perfMin, latest.perfMax) : "—");
     setText(ciA11yScore, latest ? formatScoreRange(latest.a11yMin, latest.a11yMax) : "—");
     setText(ciLcpMax, latest ? formatMs(latest.lcpMaxMs) : "—");
     setText(ciClsMax, latest ? formatRatio(latest.clsMax) : "—");
     setText(ciPerfPages, latest ? `${latest.pagesMeasured} van ${TARGET_PAGES}` : "—");
-    setText(ciPerfAsserts, latest
-        ? latest.assertFailures === 0
-            ? "geen uitval"
-            : `${formatCount(latest.assertFailures)} pagina(s) uitval`
-        : "—");
-    setText(ciPerfNote, buildPerfNote(runs.slice(0, 30)));
+    // De streak-kaart is het window-signaal, niet de laatste run: één groene meting
+    // geeft 1, een uitval bovenaan geeft 0, een lege historie geeft de placeholder.
+    setText(ciPerfStreak, latest ? String(calculatePerfStreak(perfWindow)) : "—");
+    setText(ciPerfNote, buildPerfNote(perfWindow));
 };
 /**
  * De perf-historie is een eigen bestand, geschreven door het `perf`-job: de
