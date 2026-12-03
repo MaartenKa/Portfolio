@@ -91,9 +91,11 @@ npm run test:localBrowsers # alleen firefox + webkit, lokaal tegen docs/
 npm run test:localVisual   # VIS-01: de visual-suite tegen docs/ (chromium, 20 tests)
 npm run test:localVisual:update # de lokale baseline-set bijwerken (win32; de linux-set op de runner)
 npm run perf               # PERF-01: Lighthouse CI op de 10 live pagina's, asserts uit §5.2
+npm run perf:collect       # alleen de collect; npm run perf:assert alleen de asserts (twee stappen in het perf-job)
 npm run perf:report         # het Lighthouse-rapport op de console: environment, tabel per pagina, asserts
+npm run perf:summary        # de Lighthouse-rapporten → docs/data/perf-history.json (perf-historie van het dashboard)
 npm run test:localVideo   # dezelfde suite in de kijkmodus: video/trace van élke run
-npm run test:ci-summary   # datasuite op scripts/ci-summary.mjs, site-check.mjs, view-tests.mjs en de security-publicatie (24 tests, zonder browser)
+npm run test:ci-summary   # datasuite op scripts/ci-summary.mjs, site-check.mjs, view-tests.mjs, de security-publicatie en lhci.config.json (41 tests, zonder browser)
 npm run check:site        # live pagina's vooraf op HTTP 200 controleren
 npm run test              # suite tegen de live GitHub Pages-site
 npm run test:browsers     # suite in firefox + webkit tegen de live site
@@ -110,39 +112,50 @@ flowchart LR
   A["Playwright suite"] --> B["report.json"]
   B --> C["scripts/ci-summary.mjs"]
   C --> D["docs/data/playwright-history.json"]
-  D --> E["bot-commit (skip ci)"]
+  D --> E["bot-commit (skip ci) in het test-job"]
+  L["Lighthouse-collect in het perf-job"] --> P[".lighthouseci/lhr-*.json"]
+  P --> S["scripts/perf-summary.mjs"]
+  S --> T["docs/data/perf-history.json"]
+  T --> U["bot-commit (skip ci) in het perf-job"]
   E --> F["GitHub Pages"]
+  U --> F
   F --> G["automation.html"]
-  G --> H["main.ts: kaarten + tabel"]
+  G --> H["main.ts: kaarten + tabel + perf-kaarten"]
 ```
 
-Geen backend, geen database, geen API-tokens — alleen een JSON-bestand in de repo.
-Details per schakel staan in [CI-PLAYWRIGHT-HISTORY.md](Project-documentation/CI-PLAYWRIGHT-HISTORY.md).
+Geen backend, geen database, geen API-tokens — alleen twee JSON-bestanden in de repo, elk
+met één schrijver: het `test`-job schrijft de suite-history, het `perf`-job de
+perf-historie. Details per schakel staan in
+[CI-PLAYWRIGHT-HISTORY.md](Project-documentation/CI-PLAYWRIGHT-HISTORY.md).
 
 ## Projectstructuur
 
 ```
 docs/                          # statische site, root van GitHub Pages (10 pagina's)
-  data/playwright-history.json   # CI-history die het dashboard leest
+  data/playwright-history.json   # CI-history die het dashboard leest (suite, test-job)
+  data/perf-history.json         # perf-history die het dashboard leest (Lighthouse, perf-job)
   js/ts/main.js                  # gebouwd bestand — niet met de hand aanpassen
-src/ts/main.ts                 # bron van de site-JS (menu + CI-history UI)
+src/ts/main.ts                 # bron van de site-JS (menu + CI-history UI + perf-kaarten)
 playwright/
   pages/                       # Page Objects
   fixtures/test-fixtures.ts    # typed Page Object-fixtures
   fixtures/formward.mock.ts    # Formward-mock + request-registratie
   utils/test-data.ts           # gedeelde constanten + formulierdatasets
-  tests/smoke|functional/      # 60 tests (smoke + functioneel)
+  tests/smoke|functional/      # 64 tests (smoke + functioneel)
   tests/accessibility/accessibility.spec.ts  # A11Y-01…A11Y-04 + CIH-08a…e, 24 tests
   tests/e2e/e2e.spec.ts                      # E2E-01…E2E-06: de zes gebruikersflows S1–S6
   tests/compatibility|regression/            # gereserveerd, nog leeg — de matrix is config in de twee playwright-configs
   tests/unit/ci-summary.spec.ts              # CIH-06/07: 9 datasuite-tests op ci-summary.mjs
+  tests/unit/perf-summary.spec.ts            # CIH-12: 9 datasuite-tests op perf-summary.mjs
   tests/unit/site-check.spec.ts              # CIH-09: 8 datasuite-tests op de preflight
+  tests/unit/lhci-config.spec.ts             # CIH-11: 8 datasuite-tests op lhci.config.json (drempels aan §5.2 vastgelegd)
   tests/visual/visual.spec.ts                # VIS-01: 20 visual-tests (10 pagina's × 2 viewports), chromium-only
   tests/visual/visual.spec.ts-snapshots/     # de committed PNG-baselines, per platform-set
 scripts/ci-summary.mjs         # JSON-report → CI-history
+scripts/perf-summary.mjs       # PERF-01: Lighthouse-rapporten → perf-history
 scripts/site-check.mjs         # live-site-preflight vóór de tests
 scripts/perf-report.mjs        # PERF-01: de Lighthouse-rapporten → leesbare tabel op de console
-lhci.config.json               # PERF-01: de Lighthouse-asserts (drempels uit TESTPLAN §5.2)
+lhci.config.json               # PERF-01: de Lighthouse-asserts (drempels uit TESTPLAN §5.2, getest door CIH-11)
 Project-documentation/         # testplan, CI-documentatie, best practices, verbeterplan
 ```
 
@@ -154,7 +167,7 @@ Project-documentation/         # testplan, CI-documentatie, best practices, verb
 | Homepage         | `playwright/tests/functional/homepage-functional.spec.ts`    |     12 |
 | Contactformulier | `playwright/tests/functional/contact-functional.spec.ts`     |     21 |
 | Mobiel menu      | `playwright/tests/functional/mobile-menu-functional.spec.ts` |     17 |
-| CI-history UI    | `playwright/tests/functional/ci-history-functional.spec.ts`  |      7 |
+| CI-history UI    | `playwright/tests/functional/ci-history-functional.spec.ts`  |     11 |
 | Footer           | `playwright/tests/functional/footer-functional.spec.ts`      |      3 |
 | Accessibility    | `playwright/tests/accessibility/accessibility.spec.ts`       |     24 |
 | Content-integrity | `playwright/tests/content-integrity/content-integrity.spec.ts` |     11 |
@@ -167,12 +180,14 @@ Project-documentation/         # testplan, CI-documentatie, best practices, verb
 | CIH-10 kijkmodus-wrapper | `playwright/tests/unit/view-tests.spec.ts` (zonder browser) |      5 |
 | Security (SEC-01) | `playwright/tests/security/security.spec.ts` (live host, conditional skip op de lokale build) |      1 |
 | Security datasuite (SEC-02, SEC-04) | `playwright/tests/unit/security.spec.ts` (zonder browser) |      2 |
-| **Totaal**       | 17 spec-bestanden                                            | **500** |
+| CIH-11 Lighthouse-config datasuite | `playwright/tests/unit/lhci-config.spec.ts` (zonder browser) |      8 |
+| CIH-12 perf-historie datasuite | `playwright/tests/unit/perf-summary.spec.ts` (zonder browser) |      9 |
+| **Totaal**       | 19 spec-bestanden                                            | **529** |
 
-De suites zijn per engine 152 tests (10+12+21+17+7+3+24+11+32+8+1+6); die 152 draaien in
-`chromium`, `firefox` en `webkit` — 152 × 3 = 456 — plus de 24 browserloze datasuite-tests
-en de 20 visual-tests in het eigen `visual`-project: **500** in de telling van
-`npx playwright test --list` (gemeten 1 december 2026). De datasuite en de visual-suite tellen dus één keer, de
+De suites zijn per engine 156 tests (10+12+21+17+11+3+24+11+32+8+1+6); die 156 draaien in
+`chromium`, `firefox` en `webkit` — 156 × 3 = 468 — plus de 41 browserloze datasuite-tests
+en de 20 visual-tests in het eigen `visual`-project: **529** in de telling van
+`npx playwright test --list` (gemeten 3 december 2026). De datasuite en de visual-suite tellen dus één keer, de
 browser-cases per engine — de visual-suite is één pixelcontract in één engine, niet drie
 (`visual` is chromium, want de baseline wordt op de runner met vaste fonts gelegd). Drie
 tests (de letterlijke Tab-reeks vanaf de body) zijn chromium-only met conditional skip: in

@@ -8,30 +8,40 @@
 
 ## 1. Baseline
 
-- **500 tests in 17 spec-bestanden** — 152 browser-cases in élke van de drie
+- **529 tests in 19 spec-bestanden** — 156 browser-cases in élke van de drie
   engineprojecten (`chromium`, `firefox`, `webkit`), 20 visual-tests in het eigen
-  `visual`-project (chromium-only) plus 24 browserloze datasuite-tests.
-- Smoke: 10, homepage: 12, contact: 21, mobiel menu: 17, CI-history: 7, footer: 3,
+  `visual`-project (chromium-only) plus 41 browserloze datasuite-tests.
+- Smoke: 10, homepage: 12, contact: 21, mobiel menu: 17, CI-history: 11, footer: 3,
   accessibility: 24, content-integrity: 11, SEO: 32, responsive: 8, **security: 1**
-  (SEC-01 op de live-host-transport), **visual: 20**, E2E-flows: 6, datasuite: 24
-  (CIH-06/07 op `ci-summary.mjs`: 9, CIH-09 op de preflight `site-check.mjs`: 8,
+  (SEC-01 op de live-host-transport), **visual: 20**, E2E-flows: 6, datasuite: 41
+  (CIH-06/07 op `ci-summary.mjs`: 9, **CIH-12 op `perf-summary.mjs`: 9**,
+  CIH-09 op de preflight `site-check.mjs`: 8,
   **CIH-10 op de kijkmodus-wrapper `view-tests.mjs`: 5**, **security-datasuite
-  SEC-02/SEC-04: 2**). De datasuite en de visual-suite draaien in één project en tellen
-  één keer; de browser-cases tellen per engine, dus 152 × 3 + 20 + 24 = **500**
-  (gemeten met `--list` op 1 december 2026).
-- `npm run check` → groen (gemeten 1 december 2026 na de security- en CIH-10-bouw:
-  typecheck, lint met `--max-warnings=0` — inclusief de `allowConditional`-optie van
-  `playwright/no-skipped-test` — en html-validate op alle 10 pagina's).
-- `npm run test:ci-summary` → **24/24 geslaagd** (gemeten 1 december 2026, in 10,3 s).
-- `npm run test:local` → **491 geslaagd, 9 skipped, 0 failed** (gemeten 1 december 2026
-  na de security- en CIH-10-bouw: 1 worker, `retries: 0`, tegen de lokale `docs/` op poort
-  8080, in 5,2 m — 447 browser geslaagd (152 per engine min 9 conditional skips), 20 visual
-  en 24 datasuite). De 9 skips zijn de engine-conditional skips van de letterlijke Tab-reeks in
+  SEC-02/SEC-04: 2**, **CIH-11 op `lhci.config.json`: 8**). De datasuite en de visual-suite draaien in één project en tellen
+  één keer; de browser-cases tellen per engine, dus 156 × 3 + 20 + 41 = **529**
+  (gemeten met `--list` op 3 december 2026).
+- De vier CIH-13-tests (perf-kaarten) en de zeven bestaande CI-history-tests staan in
+  `ci-history-functional.spec.ts` en tellen dus 11 per engine — de gemockte
+  `data/perf-history.json`-route maakt de perf-kaarten deterministisch, als de
+  suite-history-route (`TESTPLAN.md` §6.2).
+- `npm run test:ci-summary` → **41/41 geslaagd** (gemeten 3 december 2026, in 10,4 s —
+  de negen CIH-12-tests op `scripts/perf-summary.mjs` erbij; vóór die bouw 32/32 in 9,5 s,
+  vóór CIH-11 24/24 in 10,3 s op 1 december 2026).
+- `npm run check` → groen (gemeten 3 december 2026: typecheck, lint met
+  `--max-warnings=0` — inclusief de `allowConditional`-optie van
+  `playwright/no-skipped-test` en de `playwright/prefer-to-have-length`-regel in de
+  CIH-11-suite — en html-validate op alle 10 pagina's, met de zes Lighthouse-kaarten
+  in de TESTRESULTATEN-sectie van `automation.html`).
+- `npm run test:local` → **520 geslaagd, 9 skipped, 0 failed** (gemeten 3 december 2026
+  na de CIH-12/13-bouw: 1 worker, `retries: 0`, tegen de lokale `docs/` op poort
+  8080, in 5,1 m — 459 browser geslaagd (156 per engine min 9 conditional skips), 20 visual
+  en 41 datasuite). De 9 skips zijn de engine-conditional skips van de letterlijke Tab-reeks in
   `firefox` en `webkit` (3 tests × 2 engines) en de conditional skip van SEC-01, die op
   de lokale `docs/`-build niet bestaat (1 test × 3 engines); de contact-suite draaide
-  21/21 groen in élke engine, inclusief de lege-honeypot-partitie in F1.
-- `npx playwright test --list` → **500 tests in 17 files** (gemeten 1 december 2026:
-  chromium 152, firefox 152, webkit 152, visual 20, unit 24).
+  21/21 groen in élke engine, de a11y-suite 66/72 in élke engine, en de CIH-13-kaarten
+  zijn in élke engine gemockt via `data/perf-history.json`.
+- `npx playwright test --list` → **529 tests in 19 files** (gemeten 3 december 2026:
+  chromium 156, firefox 156, webkit 156, visual 20, unit 41).
 - **Node-vloer is op de vloer gemeten (2 december 2026):** de repo-vereiste is
   `engines.node` `>= 24.8.0 < 25`. Op Node **v24.23.0** (via `npx -y node@24`) zijn de
   poorten groen: `tsc --noEmit` exit 0, `eslint . --max-warnings=0` exit 0,
@@ -70,12 +80,48 @@
   playwright.config.ts --project=chromium playwright/tests/security/security.spec.ts` →
   **1 passed (3,2 s)** op 1 december 2026. De conditional skip van de lokale build is
   damit in de lokale run geteld (9 skips), en de live-assert is bewezen buiten de CI.
-- **PERF-01 is een CI-meting, geen Playwright-test:** `npm run perf` (Lighthouse CI met
-  `lhci.config.json`) meet de 10 live pagina's met de desktop-preset. Gemeten:
+- **PERF-01 is een CI-meting, geen Playwright-test:** `npm run perf:collect` en
+  `npm run perf:assert` (Lighthouse CI met `lhci.config.json`) meten de 10 live pagina's
+  met de desktop-preset. Gemeten:
   Perf **99-100**, A11y **98-100**, Best Practices **100**, LCP **622-744 ms**, CLS **0**,
   TBT **0 ms**, en de asserts zijn groen op alle 10 pagina's. De SEO-category-score (66) is
-  niet geassert, omdat de site bewust niet indexeerbaar is (`DEFECT-LOG.md` §4). In de CI
-  draait de stap niet-blokkerend (`continue-on-error`) met de rapporten als artifact.
+  niet geassert, omdat de site bewust niet indexeerbaar is (`DEFECT-LOG.md` §4). De meting
+  draait niet-blokkerend (`continue-on-error`) in het eigen `perf`-job, parallel aan het
+  `test`-job, met de rapporten als artifact en de meetwaarden op de log van dat job. De
+  **drempelset zelf is nu getest**: CIH-11 (`playwright/tests/unit/lhci-config.spec.ts`, 8
+  tests in de gate-poort) legt de category- en metric-drempels, de vijf SEO-per-audit-asserts,
+  de vier `off`-keys, de URL-reeks tegen `docs/`, de desktop-preset met één capture per
+  pagina en het ontbreken van de `upload`-sectie vast.
+- **De Lighthouse-meting staat buiten het kritieke pad van de suite (3 december 2026):**
+  de nightly van 2 december 2026 werd afgebroken op `contact.html` met
+  `##[error]The operation was canceled.` — niet om een trage test, wel om de rekenkunde:
+  jobstart 15:06:50, plafond 25 min, cancel 15:32:02; de browserinstall nam 17 min 13 s
+  (15 min 43 s apt-get-download van 139 MB op 148 kB/s, 18 s voor 533 MiB vanaf de
+  Playwright-CDN), de suite 5 min 36 s (494/500 geslaagd), de collect deed 6 van de 10
+  pagina's in 1 min 21 s — de demand was ±24,5 min. De `perf`-job is de uitvoering: een
+  `npm ci` van de registry, de system Chrome van `ubuntu-latest`, collect en assert als
+  twee stappen, plafond 15 min. Het `test`-plafond is op 30 gezet als hang-guard boven de
+  observed apt-var, niet als afstemming op de gemiddelde run. De bewijsketen van PERF-01 is
+  daarmee breder geworden: de logtabel en de artifact in het `perf`-job, de
+  checklijst-signaal (warning-annotatie bij een rode assert) en de config-poort CIH-11.
+- **De perf-rapportage staat op het dashboard (3 december 2026):** `scripts/perf-summary.mjs`
+  is de datalaag van de perf-historie — `docs/data/perf-history.json`, schema v1 met
+  `pagesMeasured`, `complete`, `preset`, `lighthouseVersion`, de min/max van Perf/A11y/BP/SEO,
+  de slechtste LCP/CLS/TBT, `assertFailures`, `runWarnings` en `green`. De perf-kaarten op
+  `automation.html` (`ci-perf-score`, `ci-a11y-score`, `ci-lcp-max`, `ci-cls-max`,
+  `ci-perf-pages`, `ci-perf-asserts`, `ci-perf-note`) lezen die JSON in een eigen fetch,
+  en het `perf`-job is de enige schrijver van dat bestand — de suite-history in het
+  `test`-job heeft een eigen schrijver, dus er is geen schrijfrace op één bestand. De
+  visual-suite mockt de perf-route, dus de baseline van `automation.html` is niet
+  nightly-gevoelig. De niet-gemeten scores zijn `null` en de kaarten tonen `—`, niet 0
+  — een deelcollect is een meetbaar resultaat met `complete: false`. De a11y-kaartset van
+  CIH-08d is mitgebreid: zes extra kaarten in de TESTRESULTATEN-sectie.
+- **De browser-cache is niet-blokkerend (3 december 2026):** `actions/cache` v6.1.0 op
+  `~/.cache/ms-playwright` in het `test`-job, met `continue-on-error: true` en key op de
+  Playwright-versie uit `package-lock.json`. De cache dekt de CDN-download van de browsers
+  (gemeten 18 s voor 533 MiB), niet de apt-set van `--with-deps` — die staat in `/usr` van
+  een verse runner. Een egress-quota-faal degradeert damit tot een warning en de install
+  draait vanaf de CDN: dezelfde vangnet-architectuur als de cache in de `gate` (§17).
 - **De runner-meting van PERF-01 is binnen en in de documentatie (2 december 2026):** de
   rapportstap van run 94 printte op `ubuntu-latest` de environment
   `formFactor desktop · Lighthouse 12.6.1 · gatherMode navigation · benchmarkIndex 2283.5 ·
