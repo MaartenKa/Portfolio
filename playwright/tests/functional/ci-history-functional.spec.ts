@@ -334,7 +334,9 @@ test.describe("CI-resultaten - kaarten en geschiedenis", () => {
     await expect(ciHistoryPage.value("ci-lcp-max")).toHaveText("698 ms");
     await expect(ciHistoryPage.value("ci-cls-max")).toHaveText("0.04");
     await expect(ciHistoryPage.value("ci-perf-pages")).toHaveText("10 van 10");
-    await expect(ciHistoryPage.value("ci-perf-asserts")).toHaveText("geen uitval");
+    // De streak-kaart telt de groene rij vanaf de nieuwste meting: één groene
+    // meting in het window is één op rij.
+    await expect(ciHistoryPage.value("ci-perf-streak")).toHaveText("1");
 
     // De suite-kaarten blijven werken: de perf-fetch is een eigen bron en mag de
     // suite-totalen niet verstoren.
@@ -366,7 +368,9 @@ test.describe("CI-resultaten - kaarten en geschiedenis", () => {
     // deelcollect is een meetbaar resultaat, niet een lege kaart.
     await expect(ciHistoryPage.value("ci-perf-pages")).toHaveText("6 van 10");
     await expect(ciHistoryPage.value("ci-perf-score")).toHaveText("95-100");
-    await expect(ciHistoryPage.value("ci-perf-asserts")).toHaveText("geen uitval");
+    // Een deelcollect is niet green, dus de rij is 0: de kaart toont de rij van
+    // het window, niet de uitval van de pagina's.
+    await expect(ciHistoryPage.value("ci-perf-streak")).toHaveText("0");
     await expect(ciHistoryPage.value("ci-perf-note")).toContainText(
       "Over 1 perf-meting(en) · 0 complete",
     );
@@ -383,6 +387,9 @@ test.describe("CI-resultaten - kaarten en geschiedenis", () => {
     // HTML-placeholder), en de suite-kaarten tonen wél hun cijfers.
     await expect(ciHistoryPage.value("ci-perf-score")).toHaveText("—");
     await expect(ciHistoryPage.value("ci-perf-pages")).toHaveText("—");
+    // Geen enkele meting is een lege rij, niet een rij van nul: de kaart houdt de
+    // placeholder, dezelfde regel als de niet-gemeten category-scores.
+    await expect(ciHistoryPage.value("ci-perf-streak")).toHaveText("—");
     await expect(ciHistoryPage.value("ci-perf-note")).toHaveText(
       "Lighthouse-meting van de tien live pagina's uit het eigen perf-job; de drempels zijn per pagina.",
     );
@@ -402,13 +409,43 @@ test.describe("CI-resultaten - kaarten en geschiedenis", () => {
     await ciHistoryPage.mockPerfHistory(perfWindow);
     await ciHistoryPage.navigate();
 
-    // De laatste meting heeft uitval, dus de kaart toont die uitval en de streak
-    // is 0 — de streak loopt vanaf de nieuwste meting (`ci-summary`-analogon in de
-    // suite-kaarten). De notering is het signaal van de niet-blokkerende meting:
-    // clean runs worden geteld, de streak is het recentste groene window.
-    await expect(ciHistoryPage.value("ci-perf-asserts")).toHaveText("2 pagina(s) uitval");
+    // De laatste meting heeft uitval, dus de rij is 0 — de streak loopt vanaf de
+    // nieuwste meting, het perf-analogon van `calculateStreak` op de suite-kaarten.
+    // De notering is het signaal van de niet-blokkerende meting: clean runs worden
+    // geteld en de streak is het recentste groene window.
+    await expect(ciHistoryPage.value("ci-perf-streak")).toHaveText("0");
     await expect(ciHistoryPage.value("ci-perf-note")).toContainText(
       "3 complete · 2 zonder assert-uitval · 0 green op rij.",
+    );
+  });
+
+  test("CIH-13e: de streak-kaart telt de groene rij vanaf de nieuwste meting", async ({
+    ciHistoryPage,
+  }) => {
+    const greenWindow = [
+      perfRun({ runId: 5, runNumber: 98 }),
+      perfRun({ runId: 4, runNumber: 97, perfMin: 100, perfMax: 100 }),
+      perfRun({ runId: 3, runNumber: 96, assertFailures: 2, green: false }),
+      perfRun({
+        runId: 2,
+        runNumber: 95,
+        pagesMeasured: 6,
+        complete: false,
+        green: false,
+      }),
+    ];
+
+    await ciHistoryPage.mockHistory(threeRuns);
+    await ciHistoryPage.mockPerfHistory(greenWindow);
+    await ciHistoryPage.navigate();
+
+    // De rij knipt op de eerste niet-groene meting van boven: twee groene (98 en
+    // 97), dan de uitval van 96 en de deelcollect van 95. De kaart is de rij, de
+    // notering poolt het hele window — de twee getallen moeten overeenkomen.
+    await expect(ciHistoryPage.value("ci-perf-streak")).toHaveText("2");
+    await expect(ciHistoryPage.value("ci-perf-pages")).toHaveText("10 van 10");
+    await expect(ciHistoryPage.value("ci-perf-note")).toContainText(
+      "Over 4 perf-meting(en) · 3 complete · 2 zonder assert-uitval · 2 green op rij.",
     );
   });
 });
