@@ -24,14 +24,22 @@
   `ci-history-functional.spec.ts` en tellen dus 11 per engine — de gemockte
   `data/perf-history.json`-route maakt de perf-kaarten deterministisch, als de
   suite-history-route (`TESTPLAN.md` §6.2).
-- `npm run test:ci-summary` → **41/41 geslaagd** (gemeten 3 december 2026, in 10,4 s —
-  de negen CIH-12-tests op `scripts/perf-summary.mjs` erbij; vóór die bouw 32/32 in 9,5 s,
-  vóór CIH-11 24/24 in 10,3 s op 1 december 2026).
+- `npm run test:ci-summary` → **41/41 geslaagd** (gemeten 3 december 2026: **10,4 s** op de
+  werkbom, en **10,3 s** met de gate-omgeving van de runner gesimuleerd — `GITHUB_RUN_ID`,
+  `GITHUB_RUN_NUMBER`, `GITHUB_EVENT_NAME`, `GITHUB_REF_NAME`, `GITHUB_SHA`,
+  `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY` en `CI_SUMMARY_STATUS` in de omgeving van de run;
+  de harness filtert die acht uit de erfenis van `process.env` met `CI_LEAK_KEYS` en
+  `cleanEnv()` in `playwright/tests/unit/perf-summary.spec.ts`). De negen CIH-12-tests op
+  `scripts/perf-summary.mjs` zijn damit runner-pariteit: de gate-run op commit `7b4d5bd`
+  (`runId` 47120141442) werd rood op 39/41 door die vererving, en de uitval is op de werkbom
+  reproduced en opgeheven (`CI-PLAYWRIGHT-HISTORY.md` §15.16). Vóór de CIH-12-bouw 32/32 in
+  9,5 s, vóór CIH-11 24/24 in 10,3 s op 1 december 2026.
 - `npm run check` → groen (gemeten 3 december 2026: typecheck, lint met
   `--max-warnings=0` — inclusief de `allowConditional`-optie van
   `playwright/no-skipped-test` en de `playwright/prefer-to-have-length`-regel in de
   CIH-11-suite — en html-validate op alle 10 pagina's, met de zes Lighthouse-kaarten
-  in de TESTRESULTATEN-sectie van `automation.html`).
+  in de TESTRESULTATEN-sectie van `automation.html`). Nieuw gemeten na de harness-filter
+  in `playwright/tests/unit/perf-summary.spec.ts`: exit 0 op alle drie de poorten.
 - `npm run test:local` → **520 geslaagd, 9 skipped, 0 failed** (gemeten 3 december 2026
   na de CIH-12/13-bouw: 1 worker, `retries: 0`, tegen de lokale `docs/` op poort
   8080, in 5,1 m — 459 browser geslaagd (156 per engine min 9 conditional skips), 20 visual
