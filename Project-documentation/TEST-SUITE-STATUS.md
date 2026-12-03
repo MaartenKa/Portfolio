@@ -8,20 +8,21 @@
 
 ## 1. Baseline
 
-- **529 tests in 19 spec-bestanden** — 156 browser-cases in élke van de drie
+- **532 tests in 19 spec-bestanden** — 157 browser-cases in élke van de drie
   engineprojecten (`chromium`, `firefox`, `webkit`), 20 visual-tests in het eigen
   `visual`-project (chromium-only) plus 41 browserloze datasuite-tests.
-- Smoke: 10, homepage: 12, contact: 21, mobiel menu: 17, CI-history: 11, footer: 3,
+- Smoke: 10, homepage: 12, contact: 21, mobiel menu: 17, CI-history: 12, footer: 3,
   accessibility: 24, content-integrity: 11, SEO: 32, responsive: 8, **security: 1**
   (SEC-01 op de live-host-transport), **visual: 20**, E2E-flows: 6, datasuite: 41
   (CIH-06/07 op `ci-summary.mjs`: 9, **CIH-12 op `perf-summary.mjs`: 9**,
   CIH-09 op de preflight `site-check.mjs`: 8,
   **CIH-10 op de kijkmodus-wrapper `view-tests.mjs`: 5**, **security-datasuite
   SEC-02/SEC-04: 2**, **CIH-11 op `lhci.config.json`: 8**). De datasuite en de visual-suite draaien in één project en tellen
-  één keer; de browser-cases tellen per engine, dus 156 × 3 + 20 + 41 = **529**
+  één keer; de browser-cases tellen per engine, dus 157 × 3 + 20 + 41 = **532**
   (gemeten met `--list` op 3 december 2026).
-- De vier CIH-13-tests (perf-kaarten) en de zeven bestaande CI-history-tests staan in
-  `ci-history-functional.spec.ts` en tellen dus 11 per engine — de gemockte
+- De vijf CIH-13-tests (perf-kaarten, inclusief de streak-kaart) en de zeven bestaande
+  CI-history-tests staan in `ci-history-functional.spec.ts` en tellen dus 12 per engine
+  — de gemockte
   `data/perf-history.json`-route maakt de perf-kaarten deterministisch, als de
   suite-history-route (`TESTPLAN.md` §6.2).
 - `npm run test:ci-summary` → **41/41 geslaagd** (gemeten 3 december 2026: **10,4 s** op de
@@ -40,16 +41,16 @@
   CIH-11-suite — en html-validate op alle 10 pagina's, met de zes Lighthouse-kaarten
   in de TESTRESULTATEN-sectie van `automation.html`). Nieuw gemeten na de harness-filter
   in `playwright/tests/unit/perf-summary.spec.ts`: exit 0 op alle drie de poorten.
-- `npm run test:local` → **520 geslaagd, 9 skipped, 0 failed** (gemeten 3 december 2026
-  na de CIH-12/13-bouw: 1 worker, `retries: 0`, tegen de lokale `docs/` op poort
-  8080, in 5,1 m — 459 browser geslaagd (156 per engine min 9 conditional skips), 20 visual
+- `npm run test:local` → **523 geslaagd, 9 skipped, 0 failed** (gemeten 3 december 2026
+  na de perf-streak-kaart: 1 worker, `retries: 0`, tegen de lokale `docs/` op poort
+  8080, in 5,1 m — 462 browser geslaagd (157 per engine min 9 conditional skips), 20 visual
   en 41 datasuite). De 9 skips zijn de engine-conditional skips van de letterlijke Tab-reeks in
   `firefox` en `webkit` (3 tests × 2 engines) en de conditional skip van SEC-01, die op
   de lokale `docs/`-build niet bestaat (1 test × 3 engines); de contact-suite draaide
   21/21 groen in élke engine, de a11y-suite 66/72 in élke engine, en de CIH-13-kaarten
   zijn in élke engine gemockt via `data/perf-history.json`.
-- `npx playwright test --list` → **529 tests in 19 files** (gemeten 3 december 2026:
-  chromium 156, firefox 156, webkit 156, visual 20, unit 41).
+- `npx playwright test --list` → **532 tests in 19 files** (gemeten 3 december 2026:
+  chromium 157, firefox 157, webkit 157, visual 20, unit 41).
 - **Node-vloer is op de vloer gemeten (2 december 2026):** de repo-vereiste is
   `engines.node` `>= 24.8.0 < 25`. Op Node **v24.23.0** (via `npx -y node@24`) zijn de
   poorten groen: `tsc --noEmit` exit 0, `eslint . --max-warnings=0` exit 0,
@@ -117,13 +118,20 @@
   `pagesMeasured`, `complete`, `preset`, `lighthouseVersion`, de min/max van Perf/A11y/BP/SEO,
   de slechtste LCP/CLS/TBT, `assertFailures`, `runWarnings` en `green`. De perf-kaarten op
   `automation.html` (`ci-perf-score`, `ci-a11y-score`, `ci-lcp-max`, `ci-cls-max`,
-  `ci-perf-pages`, `ci-perf-asserts`, `ci-perf-note`) lezen die JSON in een eigen fetch,
+  `ci-perf-pages`, `ci-perf-streak`, `ci-perf-note`) lezen die JSON in een eigen fetch,
   en het `perf`-job is de enige schrijver van dat bestand — de suite-history in het
   `test`-job heeft een eigen schrijver, dus er is geen schrijfrace op één bestand. De
   visual-suite mockt de perf-route, dus de baseline van `automation.html` is niet
   nightly-gevoelig. De niet-gemeten scores zijn `null` en de kaarten tonen `—`, niet 0
   — een deelcollect is een meetbaar resultaat met `complete: false`. De a11y-kaartset van
-  CIH-08d is mitgebreid: zes extra kaarten in de TESTRESULTATEN-sectie.
+  CIH-08d is mitgebreid: zes extra kaarten in de TESTRESULTATEN-sectie. De zesde kaart is
+  sinds 3 december 2026 de **green streak van het perf-window** (`ci-perf-streak`, label
+  "Groene runs op rij", icoon 🔥): de kaart van de assert-uitval is daarvoor vervallen. De
+  kaart en de notering delen één formule in `src/ts/main.ts` (`calculatePerfStreak`), het
+  window is de `--max` van de producer (30), `assertFailures` blijft wél in de data en in
+  de datasuite CIH-12, en de visual-baselines van `automation.html` bewegen niet mee — de
+  VIS-01-snapshot is de viewport en de kaartset staat beneden de fold (gemeten: de twee
+  automation-baselines groen tegen de committed set, win32 en linux onaangeraakt).
 - **De browser-cache is niet-blokkerend (3 december 2026):** `actions/cache` v6.1.0 op
   `~/.cache/ms-playwright` in het `test`-job, met `continue-on-error: true` en key op de
   Playwright-versie uit `package-lock.json`. De cache dekt de CDN-download van de browsers

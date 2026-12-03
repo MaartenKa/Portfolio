@@ -680,10 +680,10 @@ producerende kant (`scripts/ci-summary.mjs`) en niet de CI/deploy-keten zelf
 | CIH-04 | Runs zonder noemer (`total = 0`) vallen buiten de totalen      | alleen 2 van 3 runs geteld: `ci-total-executed` = "80", `ci-pass-ratio` = "90%", `ci-streak` = "0", `ci-status` = "Geannuleerd"; notering bevat "2 van 3 CI-runs geteld"                                                             | Bestaand |
 | CIH-05 | Lege geschiedenis: placeholders en placeholder-rij             | alle kaarten tonen "—", `ci-history-body` bevat "Geen CI-historie beschikbaar."                                                                                                                                                      | Bestaand |
 | CIH-12 | De perf-producer is de formuleslaag van de perf-historie | min/max van de category-scores als percentages, de slechtste LCP/CLS/TBT, het aantal pagina's met assert-uitval uit `assertion-results.json`, het aantal `runWarnings` van de meting, `complete` op tien pagina's, `green` op een volledige reeks zonder uitval, niet-gemeten scores als `null` (niet als 0), `no-report` bij nul rapporten, dedup op `runId`, het `--max`-kap, de decoding van `--lhdir`/`--history`/`--max` en de valback van de run-URL | **Bestaand** (`playwright/tests/unit/perf-summary.spec.ts`, 9 datasuite-tests in de poort `npm run test:ci-summary`, browserloos `unit`-project, eigen temp-mappen — gemeten 3 december 2026, 41/41 in 10,4 s) |
-| CIH-13 | De perf-kaarten tonen de Lighthouse-meting uit de eigen JSON | de laatste meting op de kaarten (Perf-min-max, A11y-min-max, LCP, CLS, pagina's gemeten, assert-uitval), een deelcollect dat expliciet "6 van 10" toont, placeholders `—` bij een lege perf-historie (niet 0), en de notering die het venster poolt op complete, clean en green streak; de suite-kaarten blijven werken want de perf-fetch is een eigen bron | **Bestaand** (`playwright/tests/functional/ci-history-functional.spec.ts`, 4 tests met de `mockPerfHistory`-route in élke van de drie engines — gemeten lokaal: 66/72 groen met 6 engine-conditional skips) |
+| CIH-13 | De perf-kaarten tonen de Lighthouse-meting uit de eigen JSON | de laatste meting op de kaarten (Perf-min-max, A11y-min-max, LCP, CLS, pagina's gemeten), de green streak van het window op de streak-kaart, de streak van 0 bij een uitval bovenaan het window, een deelcollect dat expliciet "6 van 10" toont, placeholders `—` bij een lege perf-historie (niet 0), en de notering die het venster poolt op complete, clean en green streak — de kaart en de notering delen één streakformule; de suite-kaarten blijven werken want de perf-fetch is een eigen bron | **Bestaand** (`playwright/tests/functional/ci-history-functional.spec.ts`, 5 tests met de `mockPerfHistory`-route in élke van de drie engines — gemeten lokaal: 462 browser groen met 9 conditional skips in de suite van 532) |
 
-> **Bewijs:** `npx playwright test --list` telt 11 tests in dit spec-bestand (529 in
-> de hele suite, per engine 156 browser-cases). De tabel heeft in de markup 6 kolommen (Run, Datum, Status,
+> **Bewijs:** `npx playwright test --list` telt 12 tests in dit spec-bestand (532 in
+> de hele suite, per engine 157 browser-cases). De tabel heeft in de markup 6 kolommen (Run, Datum, Status,
 > Tests, Geslaagd, Flaky) en géén `data-testid` per rij; rijen worden via
 > `getByRole("row")` geteld. Er is **géén** aparte JSON-schema- of 404-fallback-test **in dit spec-bestand**.
 >
@@ -950,7 +950,7 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
 - De testdata en verwachtingen zijn deterministisch: gemockte endpoints, vaste
   fixtures en geen afhankelijkheid van live CI-cijfers.
 
-### Exit criteria — huidige baseline (suite zoals nu, 529 tests)
+### Exit criteria — huidige baseline (suite zoals nu, 532 tests)
 
 1. **Poorten groen** — `npm run check` (typecheck + lint + html-validate) en
    `npm run test:ci-summary` (24 datasuite-tests: CIH-06/07, CIH-09, CIH-10, SEC-02,
