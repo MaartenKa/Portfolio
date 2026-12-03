@@ -55,7 +55,7 @@ bijhouden" én "site publiceren".
 | Verslaggever | HTML- en JSON-reporter | HTML-rapport voor mensen, JSON voor machines |
 | Rekenmeester | `scripts/ci-summary.mjs` | Maakt van én run én rij in het dagboekje |
 | Baselines | de twee stappen `Regenerate VIS-01 baselines` en `Commit VIS-01 baselines` in het `test`-job, op de dispatch-input | Herbouwen de VIS-01-baselines op de runner (de uitvalfont is de maat) en commiten; de nightly schrijft nooit een baseline |
-| Drempelmeter | `npm run perf` (Lighthouse CI, `lhci.config.json`) | Meet de 10 live pagina's en assert de drempels uit `TESTPLAN.md` §5.2 — niet-blokkerend (`continue-on-error`), rapporten als artifact |
+| Drempelmeter | het `perf`-job: `npm run perf:collect` + `npm run perf:assert` (Lighthouse CI, `lhci.config.json`) | Meet de 10 live pagina's en assert de drempels uit `TESTPLAN.md` §5.2 — niet-blokkerend (`continue-on-error`), parallel aan de suite, met de rapporten als artifact; de drempelset zelf wordt getest door CIH-11 in de gate |
 | Postbode | `git`-stap als `github-actions[bot]` | Zet de JSON terug op `main`, zodat Pages publiceert |
 
 ## 4. De reis van én run, stap voor stap
@@ -86,16 +86,21 @@ bijhouden" én "site publiceren".
 7a. **Live-site-preflight** — `npm run check:site`: controleert alle live
    pagina's op HTTP 200 met retries. Een 5xx/timeout is een omgevingsfout, geen
    testflake; bij een rode check starten de Playwright-tests niet.
-7b. **Vierde poort** — `npm run test:ci-summary` (de datasuites CIH-06/07, CIH-09, CIH-10 en
+7b. **Vierde poort** — `npm run test:ci-summary` (de datasuites CIH-06/07, CIH-09, CIH-10, CIH-11, CIH-12 en
    de security-datasuite SEC-02/SEC-04): de datasuite op
    `scripts/ci-summary.mjs` (9 tests in `playwright/tests/unit/ci-summary.spec.ts`), de
    datasuite op de preflight `scripts/site-check.mjs` (8 tests in
    `playwright/tests/unit/site-check.spec.ts`), de datasuite op de kijkmodus-wrapper
    `scripts/view-tests.mjs` (5 tests in `playwright/tests/unit/view-tests.spec.ts`, met een
-   stub-CLI in een temp-map) en de datasuite op de site-publicatie (2 tests in
+   stub-CLI in een temp-map), de datasuite op de site-publicatie (2 tests in
    `playwright/tests/unit/security.spec.ts` — indexatie-uit als bestandscontract en
-   secretscan), draaiend in het browserloze `unit`-project via
-   `playwright.unit.config.ts` (eigen `outputDir`, `list`-reporter, `retries: 0`) - samen **24**
+   secretscan) en de datasuite op `lhci.config.json` (8 tests in
+   `playwright/tests/unit/lhci-config.spec.ts` — de drempelset van §5.2, de URL-reeks tegen
+   `docs/`, de desktop-preset met één capture per pagina en het ontbreken van de
+   `upload`-sectie) en de datasuite op `scripts/perf-summary.mjs` (9 tests in
+   `playwright/tests/unit/perf-summary.spec.ts` — de formules van de perf-historie,
+   met eigen LHR-stubjes in eigen temp-mappen), draaiend in het browserloze `unit`-project via
+   `playwright.unit.config.ts` (eigen `outputDir`, `list`-reporter, `retries: 0`) - samen **41**
    tests. De
    poort staat na `validate:html` en vóór `check:site` en de browserinstall, dus een
    rekenfout faalt zonder downloadkosten.
@@ -115,24 +120,30 @@ bijhouden" én "site publiceren".
     `playwright-json-report` en `playwright-history`, elk 30 dagen; bij een mislukking komt er
     één bij, `playwright-failure-artifacts` uit `playwright/test-results/` (trace, screenshots en
     video — gemeten 13 175 475 bytes in de rode nightly van run 88). De uploadstap van
-    `lhci-reports` staat wél in het `test`-job, maar de Lighthouse-rapporten zijn in runs 89, 91
+    `lhci-reports` staat in het `perf`-job, en de Lighthouse-rapporten zijn in runs 89, 91
     en 94 niet als artifact uitgekomen: `.lighthouseci/` staat in `.gitignore` en `hashFiles` laat
-    gitignore-paden buiten de hash, dus de CI-log is het bewiskanaal van die meting.
+    gitignore-paden buiten de hash, dus de CI-log van het `perf`-job is het bewiskanaal van die meting.
 
- 10a. **Drempelmeter** — `npm run perf` (Lighthouse CI, `lhci.config.json`): tien pagina's op
-    de live site met de desktop-preset; asserts op Perf ≥ 90, A11y ≥ 95, Best Practices ≥ 90,
-    LCP < 2,5 s, CLS < 0,1, TBT < 200 ms en de SEO-asserts per audit. De stap staat
-    `continue-on-error: true`, dus een rode drempel maakt de suite niet rood en het
-    history-record blijft intact: de meting is een target, geen regressie-contract
-    (`TESTPLAN.md` §10 fase 5, `BESTPRACTICES.md` §37). De SEO-category-score is buiten de
-    assert, omdat de site niet indexeerbaar is (`DEFECT-LOG.md` §4). De runner heeft al
-    Google Chrome, dus er is geen extra browser-download.
+ 10a. **Drempelmeter in een eigen job** — het `perf`-job, parallel aan het `test`-job en vóór
+     de suite niet afhankelijk van de browserinstall: `npm run perf:collect` en
+     `npm run perf:assert` (Lighthouse CI, `lhci.config.json`) meten de tien pagina's van de
+     live site met de desktop-preset en assert de drempels uit `TESTPLAN.md` §5.2 (Perf ≥ 90,
+     A11y ≥ 95, Best Practices ≥ 90, LCP < 2,5 s, CLS < 0,1, TBT < 200 ms, de SEO-asserts per
+     audit). Beide stappen staan `continue-on-error: true`, dus een rode drempel of een
+     afgebroken collect maakt het job niet rood en het history-record in het `test`-job blijft
+     intact: de meting is een target, geen regressie-contract (`TESTPLAN.md` §10 fase 5,
+     `BESTPRACTICES.md` §37). De SEO-category-score is buiten de assert, omdat de site niet
+     indexeerbaar is (`DEFECT-LOG.md` §4), en de drempelset zelf wordt gevalideerd door CIH-11
+     in de gate. De runner heeft al Google Chrome, dus er is geen browser-download nodig — de
+     `perf`-job heeft géén Playwright. De collect en de assert zijn twee stappen, niet één
+     `&&`-keten: bij een deelcollect draait de assert op wat er is, wat in de nightly van
+     2 december 2026 niet gebeurde (`CI-PLAYWRIGHT-HISTORY.md` §15.15).
  10b. **Leesrapport** — `npm run perf:report` (`scripts/perf-report.mjs`), direct ná de
      assert-stap: de tien LHR's uit `.lighthouseci/` worden met de environment-regel
      (formFactor uit `configSettings`, Lighthouse-versie, gatherMode, benchmarkIndex,
      host-user-agent), de tabel per pagina (Perf, A11y, BP, SEO, LCP, CLS, TBT en het aantal
      `runWarnings`) en de assert-uitval op de console gezet. De stap staat
-     `if: !cancelled() && hashFiles('.lighthouseci/lhr-*.json') != ''` in het `test`-job en
+     `if: !cancelled() && hashFiles('.lighthouseci/lhr-*.json') != ''` in het `perf`-job en
      exit 0: een rapport, geen gate. Zonder deze stap staan de runner-getallen uitsluitend in
      `.lighthouseci/`, dat in `.gitignore` staat — de artifact `lhci-reports` is in runs 89, 91 en
      94 niet uitgekomen, dus de log is het kanaal. Lokaal gemeten: de tabel geeft exact de
@@ -142,6 +153,19 @@ bijhouden" én "site publiceren".
      en deze rapportstap (1 s) op `success` op `ubuntu-latest`; de runner-getallen per pagina
      staan in de CI-log van die run en nog niet in de documentatie.
 
+
+  10c. **Dagboekje van de meting vullen** — `node scripts/perf-summary.mjs
+       --lhdir=.lighthouseci --history=docs/data/perf-history.json --max=30`, met
+       `CI_SUMMARY_STATUS: ${{ job.status }}` in de environment: de min/max van de
+       category-scores, de slechtste LCP/CLS/TBT, het aantal pagina's met assert-uitval
+       uit `assertion-results.json`, het aantal `runWarnings`, `complete` op tien
+       pagina's en `green` op een volledige reeks zonder uitval. De perf-kaarten op
+       `automation.html` lezen deze JSON, en de visual-suite mockt de perf-route, dus de
+       baseline van `automation.html` beweegt niet mee met de nightly (`TESTPLAN.md` §6.2).
+       De bot-commit op dit bestand eindigt op `[skip ci]`, en het `paths`-filter van de
+       gate sluit `docs/data/**` uit — dus deze push opent de gate niet. De suite-history
+       heeft een eigen schrijver in het `test`-job: twee schrijvers op één bestand
+       konsten mekaar bij de push verstoren, dus de twee JSON's zijn gescheiden.
 12. **Dagboekje vullen** — `node scripts/ci-summary.mjs`, met
     `CI_SUMMARY_STATUS: ${{ job.status }}` in de environment.
 13. **Terugsturen** — de bot commit `chore(ci): update Playwright history [skip ci]`
@@ -166,14 +190,14 @@ Paden zijn relatief aan de repo-root (`Portfolio/`).
 | `package.json` | Opdrachtenlijst en dev-afhankelijkheden (`@playwright/test`, `typescript`, `http-server`, `@types/node`) | CI roept `npm ci`, `npm run test:ci-summary` en `npm run test` op; `"test": "playwright test"` is het CI-commando van de suite en `"test:ci-summary"` dat van de datasuite | Commando hernoemen → de workflow-stap faalt |
 | `package-lock.json` | De exacte versie-lock | `npm ci` weigert te draaien zonder lockbestand; dit maakt CI reproduceerbaar | Handmatig aanpassen → `npm ci` crasht |
 | `playwright.config.ts` | De speelwijze van de suite: `testDir`, reporters, retries, workers, `baseURL`, timeouts, trace/screenshot/video | Bepaalt wat er draait, én dat er een JSON-report komt waar `ci-summary.mjs` uit leest; het is ook de bron voor `suiteTests` | JSON-reporter of `outputFile` veranderen → het dagboekje vult niet meer |
-| `lhci.config.json` | De Lighthouse-asserts van PERF-01: de 10 live URL's, desktop-preset, de drempels uit `TESTPLAN.md` §5.2 (plus SEO per audit, met `is-crawlable` expliciet buiten de assert) | De CI-stap `npm run perf` leest dit bestand; niet-blokkerend, dus de rapporten in `.lighthouseci/` zijn het bewijs | Drempel verlaten zonder registervermelding → de metric is er niet meer, zonder dat de CI erop valt (`DEFECT-LOG.md` §4) |
+| `lhci.config.json` | De Lighthouse-asserts van PERF-01: de 10 live URL's, desktop-preset, de drempels uit `TESTPLAN.md` §5.2 (plus SEO per audit, met `is-crawlable` expliciet buiten de assert) | De stappen `npm run perf:collect` en `npm run perf:assert` in het `perf`-job lezen dit bestand; niet-blokkerend, dus de rapporten in `.lighthouseci/` en de log zijn het bewijs. De drempelset zelf is de testcase van CIH-11 (`playwright/tests/unit/lhci-config.spec.ts`) in de gate | Drempel verlaten zonder registervermelding → de datasuite CIH-11 faalt de gate, dus de metric kan niet meer stilletjes verzwakken (`DEFECT-LOG.md` §4) |
 | `tsconfig.json` | Type-check-config (`noEmit`) voor `src/`, `playwright/tests`, `playwright/pages`, `playwright/utils`, `playwright/fixtures`, `playwright.config.ts`, `playwright.local.config.ts` en `playwright.unit.config.ts` | Haalt tests en site in én type-check, lokaal én via `npm run build` | Map weglaten → typefouten blijven onopgemerkt |
 | `tsconfig.site.json` | Bouwt uitsluitend `src/ts/` naar `docs/js/ts` | Dit is de build van de site-JS die de JSON rendert | `outDir` veranderen → `automation.html` mist zijn JS |
 | `.gitignore` | Negeert `playwright/playwright-report/`, `playwright/test-results/`, `node_modules/`, `dist/`, `.env*` | Houdt de rauwe rapporten uit de repo; `docs/data/` blijft wél getrackt | `docs/data/` per ongeluk negeren → de site krijgt een 404 op de fetch |
 | `.htmlvalidate.json` | HTML-regels (`html-validate:recommended`, lowercase doctype, selfclosing voids) | Bewaakt de HTML van `docs/*.html`, dus ook de `data-testid`-ankers van de CI-sectie | Regels versoepelen → kapotte HTML die de UI-tests niet vangen |
 | `eslint.config.mjs` | ESLint 10 flat config: `src/`, `playwright/` en `scripts/`, met de Playwright-plugin op de testbestanden | `npm run lint` is een van de vier poorten vóór de tests in de workflow | Config weglaten of rules uitzetten → de lint-poort in CI faalt of maskeert defects |
 | `playwright.local.config.ts` | Lokale override van de speelfile-config: neemt `playwright.config.ts` over en zet `baseURL` op `http://127.0.0.1:8080/` | Draait de suite tegen de lokale `docs/`-build, wanneer de live site de nieuwe markup nog niet bevat | In CI gebruiken: dan test je lokaal in plaats van live |
-| `playwright.unit.config.ts` | De gate-config van de datasuite CIH-06/07: browserloos project `unit`, `list`-reporter, eigen `outputDir` en `retries: 0` | `npm run test:ci-summary` is de vierde poort vóór de browserinstall; de suite-rapporten blijven erdoor schoon | `outputDir` of reporter veranderen → `ci-summary.mjs` leest een ander rapport dan de suite |
+| `playwright.unit.config.ts` | De gate-config van de datasuites CIH-06/07, CIH-09, CIH-10, CIH-11 en de security-datasuite: browserloos project `unit`, `list`-reporter, eigen `outputDir` en `retries: 0` | `npm run test:ci-summary` is de vierde poort vóór de browserinstall; de suite-rapporten blijven erdoor schoon | `outputDir` of reporter veranderen → `ci-summary.mjs` leest een ander rapport dan de suite |
 | `AGENTS.md` | Wijsplaatje naar de relevante documentatie | Verwijst naar de docs in `Project-documentation/` | — |
 
 ### 5.2 De CI-kern: vijf bestanden
@@ -200,12 +224,26 @@ en **met welke rechten**.
   `validate:html` → `test:ci-summary`. Geen browserinstall, geen suite,
   `timeout-minutes: 10`.
 - Job `test` (`needs: gate`, `if: github.event_name != 'push'`): checkout →
-  setup-node → `npm ci` → `check:site` → de drie engines installeren
+  setup-node → `npm ci` → `check:site` → `actions/cache` op `~/.cache/ms-playwright`
+  (niet-blokkerend, key op de Playwright-versie uit `package-lock.json`; de cache dekt
+  de CDN-download van de browsers, niet de apt-set van `--with-deps`, die in `/usr` van
+  een verse runner staat) → de drie engines installeren
   (`--with-deps chromium firefox webkit`, want de configs definiëren de projecten
   `chromium`, `firefox` en `webkit`) → `npm run test` →
   vier artifact-uploads (de vierde alleen bij een failure) → history-script → commit/push. De suite draait dus op
   nightly en dispatch, niet op een push: die test de live site, en die site
-  staat pas na de Pages-deploy van de commit.
+  staat pas na de Pages-deploy van de commit. `timeout-minutes: 30` — de hang-guard
+  boven de gemeten var van de apt-spiegel van `--with-deps` (17 min 13 s op 2 december
+  2026, tegen de dokumenteerde 41 s).
+- Job `perf` (`needs: gate`, `if: github.event_name != 'push'`, `timeout-minutes: 15`):
+  checkout → setup-node → `npm ci` → `check:site` → de Chrome-control → `npm run
+  perf:collect` → `npm run perf:assert` → `npm run perf:report` → de artifact
+  `lhci-reports` → `node scripts/perf-summary.mjs` → de artifact `perf-history` → de
+  bot-commit van `docs/data/perf-history.json`. Parallel aan het `test`-job, met géén
+  Playwright en géén browserinstall: `ubuntu-latest` heeft Google Chrome.
+  `continue-on-error` op collect en assert, dus de meting is niet-blokkerend en de
+  checklijst toont de warning bij een rode drempel. Dit job schrijft wél de repo —
+  zijn eigen JSON — maar niet de suite-history (`CI-PLAYWRIGHT-HISTORY.md` §15.15).
 - De commit-stap draait alleen op `refs/heads/main`, zet `github-actions[bot]` als
   auteur, doet `git pull --rebase --autostash`, voegt alleen de history-JSON toe,
   commit alleen bij echte wijziging, en pusht naar `HEAD:${{ github.ref }}`.
@@ -278,6 +316,28 @@ tussen de CI en de site.
 - Publiek, en alleen CI-metagegevens: geen testschermen, console logs, screenshots
   of video's.
 
+#### `docs/data/perf-history.json` — het dagboekje van de meting
+
+Het tweede CI-resultaat in de repo, geschreven door het `perf`-job. De suite-history en
+de perf-history zijn twee bestanden met elk één schrijver, damit de twee jobs mekaar bij
+de push niet verstoren (`CI-PLAYWRIGHT-HISTORY.md` §16).
+
+```json
+{ "schemaVersion": 1, "workflow": "playwright.yml", "updated": null, "runs": [] }
+```
+
+- Bevat per meting: `runId`, `runNumber`, `createdAt`, `event`, `branch`, `commit`,
+  `conclusion`, `pagesMeasured`, `complete`, `preset`, `lighthouseVersion`,
+  `perfMin`/`perfMax`, `a11yMin`/`a11yMax`, `bpMin`/`bpMax`, `seoMin`/`seoMax`,
+  `lcpMaxMs`, `clsMax`, `tbtMaxMs`, `assertFailures`, `runWarnings`, `green`, `runUrl`.
+- De niet-gemeten category-scores zijn `null`, niet 0 — een deelcollect is een meetbaar
+  resultaat met een eigen `pagesMeasured`, en `complete` is `false` als er minder dan tien
+  pagina's zijn (`CI-PLAYWRIGHT-HISTORY.md` §15.15).
+- De SEO-category-score (66) staat in de historie als context, niet als drempel: de site is
+  bewust niet indexeerbaar (`DEFECT-LOG.md` §4).
+- Bewust leeg in de repo: het bestand móét bestaan, anders krijgt `automation.html` een 404
+  op de perf-fetch, en de perf-kaarten blijven op de placeholders.
+
 #### `scripts/perf-report.mjs` — de leesbare meting
 
 Dit script maakt de Lighthouse-meting leesbaar: het is de bewijsbron van PERF-01 in de CI-log.
@@ -300,8 +360,8 @@ Dit script maakt de Lighthouse-meting leesbaar: het is de bewijsbron van PERF-01
 
 | Bestand | Rol in én zin | Wat het met CI te maken heeft |
 | --- | --- | --- |
-| `docs/automation.html` | De pagina met de sectie **TESTRESULTATEN** | Bevat de shields.io-badge, vijf kaarten voor suite en laatste run, zes QA-aggregaatkaarten, de toelichtingsregel en de history-tabel, met de `data-testid`-ankers `ci-suite-size`, `ci-runs`, `ci-total-tests`, `ci-pass-rate`, `ci-status`, `ci-total-executed`, `ci-total-passed`, `ci-pass-ratio`, `ci-streak`, `ci-flaky-runs`, `ci-failed-runs`, `ci-metrics-note`, `ci-history-table` en `ci-history-body` |
-| `src/ts/main.ts` | Bron-code van de site-JS | Fetch `data/playwright-history.json` met `cache: "no-store"`, normaliseert elke run inclusief `suiteTests`, poolt de totalen (Σ `passed` / Σ `total`), berekent streak / flaky / failed, rendert de laatste 10 rijen. Werkt alleen op pagina's met `ci-history-body` |
+| `docs/automation.html` | De pagina met de sectie **TESTRESULTATEN** | Bevat de shields.io-badge, vijf kaarten voor suite en laatste run, zes QA-aggregaatkaarten, zes Lighthouse-kaarten (Perf-min-max, A11y-min-max, LCP, CLS, pagina's gemeten, assert-uitval), de twee toelichtingsregels en de history-tabel, met de `data-testid`-ankers `ci-suite-size`, `ci-runs`, `ci-total-tests`, `ci-pass-rate`, `ci-status`, `ci-total-executed`, `ci-total-passed`, `ci-pass-ratio`, `ci-streak`, `ci-flaky-runs`, `ci-failed-runs`, `ci-metrics-note`, `ci-perf-score`, `ci-a11y-score`, `ci-lcp-max`, `ci-cls-max`, `ci-perf-pages`, `ci-perf-asserts`, `ci-perf-note`, `ci-history-table` en `ci-history-body` |
+| `src/ts/main.ts` | Bron-code van de site-JS | Fetch `data/playwright-history.json` en `data/perf-history.json` met `cache: "no-store"` — twee onafhankelijke bronnen, elk met eigen placeholder en eigen catch. Normaliseert elke run inclusief `suiteTests` en elke perf-meting inclusief `null`-scores, poolt de totalen (Σ `passed` / Σ `total`), berekent streak / flaky / failed voor de suite en complete / clean / green streak voor de perf-meting, rendert de laatste 10 rijen. Werkt alleen op pagina's met `ci-history-body` |
 | `docs/js/ts/main.js` | Het **gebouwde** resultaat van `main.ts` (via `tsconfig.site.json`) | Dit is wat de browser op GitHub Pages echt draait; het staat in de repo, dus Pages hoeft niets te bouwen |
 | `docs/css/style.css` | Stijl van de site | `.automation-latest-grid`, `.automation-metrics-grid`, `.automation-history`, `.automation-history-table-wrap` (horizontaal scrollen op mobiel), `.automation-history-table` (minimaal 640px), `.sr-only` |
 | `docs/index.html` | Home en navigatie | Linkt naar `automation.html`; de smoke-suite controleert die navigatie |
@@ -345,11 +405,13 @@ Twee dingen die opvallen:
 | `playwright/pages/responsive.page.ts` | Page object `ResponsivePage`: geen horizontale scroll, nav-contract per viewport, compacte layout (full-width knoppen, gestapelde hero-knoppen), hero-tilt, en `expectViewportContract()` met de viewport-vertakking in het page object |
 | `playwright/tests/responsive/responsive.spec.ts` | Responsive-suite (RESP-01, 8 tests) op 7 viewports uit `RESPONSIVE_VIEWPORTS`, alle 10 pagina's per viewport, inclusief de CSS-grenzen 850/849 en 500/499 |
 | `playwright/tests/unit/ci-summary.spec.ts` | **gebouwd (CIH-06/07)**: 9 datasuite-tests op `scripts/ci-summary.mjs` in het niet-browser `unit`-project — formules uit `stats`, `passRate`-afronding, `total = 0` en getalnormalisatie, `no-report`, `CI_SUMMARY_STATUS`, dedup op `runId`, `--max`-kappen en de CLI-args met de run-URL. Telling op die meting: **490 tests in 14 files**; de actuele telling is **500 tests in 17 files** (152 browser-cases × 3 engines + 20 visual + 24 datasuite) |
-| `playwright/tests/unit/site-check.spec.ts` | **gebouwd (CIH-09, 30 november 2026)**: 8 datasuite-tests op de preflight `scripts/site-check.mjs` in het niet-browser `unit`-project — HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder retry, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. Kappen op die meting: **165 tests in 13 files** (148 browser + 17 datasuite); de actuele telling is **500 tests in 17 files** (152 browser-cases × 3 engines + 20 visual in het `visual`-project + 24 datasuite) |
+| `playwright/tests/unit/site-check.spec.ts` | **gebouwd (CIH-09, 30 november 2026)**: 8 datasuite-tests op de preflight `scripts/site-check.mjs` in het niet-browser `unit`-project — HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder retry, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. Kappen op die meting: **165 tests in 13 files** (148 browser + 17 datasuite); de actuele telling is **508 tests in 18 files** (152 browser-cases × 3 engines + 20 visual in het `visual`-project + 32 datasuite, gemeten met `--list` op 3 december 2026) |
 | `playwright/pages/security.page.ts` | Page object `SecurityPage`: `expectHstsOnPages()` leest de `Strict-Transport-Security`-header van élke pagina via de `request`-fixture, zonder browserrendering; de ondergrens `max-age ≥ 31 556 920` is de gemeten waarde van de live site |
 | `playwright/tests/security/security.spec.ts` | **gebouwd (SEC-01, 1 december 2026)**: 1 test in élke van de drie engines, met conditional skip als de base URL niet de live host is — de lokale `docs/`-build heeft geen HSTS, dus dat is een contract van de host, niet van de site |
 | `playwright/tests/unit/security.spec.ts` | **gebouwd (SEC-02, SEC-04, 1 december 2026)**: 2 datasuite-tests op de site-publicatie — de indexatie-uit als bestandscontract (élke HTML in `docs/` + `robots.txt`) en de secretscan van HTML, CSS, gebouwde site-JS en `src/ts/main.ts`, met de Formward-form-ID als expliciet toelaatbaar. De suite leest alleen repo-bestanden: geen netwerk, geen browser, geen temp-map |
 | `playwright/tests/unit/view-tests.spec.ts` | **gebouwd (CIH-10, 1 december 2026)**: 5 datasuite-tests op de kijkmodus-wrapper `scripts/view-tests.mjs` — argumenten, omgeving (`PW_VIEW`), exit-code, startfout en import-gard; de module draait in een node-kinderprocess met een stub-CLI in een temp-map, dus er wordt nooit een browser gestart |
+| `playwright/tests/unit/perf-summary.spec.ts` | **gebouwd (CIH-12, 3 december 2026)**: 9 datasuite-tests op de perf-producer `scripts/perf-summary.mjs` — min/max van de category-scores, de slechtste LCP/CLS/TBT, assert-uitval per pagina uit `assertion-results.json`, `runWarnings`-telling, `complete` en `green`, `null` voor niet-gemeten scores (niet 0), `no-report` bij nul rapporten, dedup op `runId`, het `--max`-kap, de CLI-decoding van `--lhdir`/`--history`/`--max` en de valback van de run-URL; elke test bouwt eigen LHR-stubjes in een temp-map, dus `.lighthouseci/` en de echte perf-history blijven onaangeraakt |
+| `playwright/tests/unit/lhci-config.spec.ts` | **gebouwd (CIH-11, 3 december 2026)**: 8 datasuite-tests op `lhci.config.json` — de category- en metric-drempels van `TESTPLAN.md` §5.2 als `error`-assert, de vijf SEO-per-audit-asserts op `minScore` 1, de vier `off`-keys, de URL-reeks tegen de 10 `.html`-pagina's uit `docs/`, één capture per pagina in de desktop-preset, headless en no-sandbox, en het ontbreken van de `upload`-sectie. De suite leest alleen het config-bestand en `docs/`: geen netwerk, geen browser, geen temp-map. De Lighthouse-meting zelf is niet getest — die is een target op de runner (`BESTPRACTICES.md` §37) — wat getest is, is de drempelset |
 
 | `playwright/pages/flows.page.ts` | Page object `FlowPage`: journey-continuity voor de E2E-flows — landing op URL én `h1`, footerstate, run-link-contract en de 404-herstelroute |
 | `playwright/tests/e2e/e2e.spec.ts` | **gebouwd**: E2E-gebruikersflows (E2E-01…E2E-06, scenarios S1–S6) — navigatietour, contactjourney, mobiel menu, CI-dashboard, footerreis en 404-herstel. De pyramide-kern uit `TESTPLAN.md` §4 en §8.6 |

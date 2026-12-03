@@ -470,15 +470,30 @@ assert: de check die hier faalde, vond een echt mobiel defect. De fix staat op `
 run 73 draaide 139/139 groen op dezelfde runner.
 
 Gebruik Linux voor CI waar mogelijk (goedkoper en sneller). Schaal parallelism bewust via workers/sharding; een conservatieve default is één worker voor stabiliteit.
+> **Projectstatus — de var van de browserinstall (gemeten 2 december 2026 in de raw log van
+> de nightly):** de regel "installeer alleen wat de pipeline nodig heeft" is uitvoerd —
+> drie engines, drie projecten — maar de *kosten* van de install zijn niet de Playwright-
+> downloads: 533 MiB vanaf de CDN deed 18 s, de apt-set van `--with-deps` deed 15 min 43 s
+> voor 139 MB aan gstreamer/gtk4/font-deps van de `firefox`- en `webkit`-set op een spiegel
+> met 148 kB/s. Daarmee is `timeout-minutes` een hang-guard boven de var van die spiegel,
+> niet een budget dat op de gemiddelde run wordt afgestemd: het `test`-plafond is op 30
+> gezet en de Lighthouse-meting is naar het eigen `perf`-job verhuisd, dat géén
+> browserinstall nodig heeft omdat `ubuntu-latest` Google Chrome heeft. De regel is er niet
+> door verzwakt: de `perf`-job installeert géén browsers, en de suite houdt de drie engines
+> van de matrix (`CI-PLAYWRIGHT-HISTORY.md` §15.15).
 
-> **Projectstatus — supply-chain van de acties (2 december 2026):** de drie acties in
-> `playwright.yml` staan op SHA-pin — de commit-SHA van de tag in `uses`, met de versie
-> als commentaar — omdat een major-tag verplaatsbaar is en de code die de runner
-> uitvoert dus buiten de repo kan veranderen. `actions/checkout` v7.0.1,
-> `actions/setup-node` v7.2.0 en `actions/upload-artifact` v7.0.2: negen stappen.
-> Bij een bump horen SHA en commentaar samen te veranderen, en de `actions`-scope voor
-> de upload-stappen blijft expliciet (`CI-OVERVIEW.md` §4 en
-> `PLAN-DEPENDENCY-UPGRADES.md` §14 punt 5).
+
+> **Projectstatus — supply-chain van de acties (2 december 2026, vier acties sinds 3
+> december 2026):** de acties in `playwright.yml` staan op SHA-pin — de commit-SHA van de
+> tag in `uses`, met de versie als commentaar — omdat een major-tag verplaatsbaar is en de
+> code die de runner uitvoert dus buiten de repo kan veranderen. `actions/checkout` v7.0.1,
+> `actions/setup-node` v7.2.0, `actions/upload-artifact` v7.0.2 en `actions/cache` v6.1.0
+> (`55cc8345863c7cc4c66a329aec7e433d2d1c52a9`): elf stappen. Bij een bump horen SHA en
+> commentaar samen te veranderen, en de `actions`-scope voor de cache- en upload-stappen
+> blijft expliciet (`CI-OVERVIEW.md` §4 en `PLAN-DEPENDENCY-UPGRADES.md` §14 punt 5). De
+> cachestap staat `continue-on-error: true`: een egress-quota-faal van de cache-service is
+> een omgevingsfaal, en de browserinstall draait dan vanaf de Playwright-CDN — de suite
+> wordt er niet door rood (`CI-PLAYWRIGHT-HISTORY.md` §17).
 
 
 ## 19. TypeScript & linting
@@ -1102,12 +1117,42 @@ Conventies voor de twee meetbare nicht-functionele practiceen uit fase 5.
 - **Een niet-blokkerende meting is pas bewijs als de meetwaarden in de log staan.** De
   assert-status alleen (`continue-on-error`) bewijst dat de drempel is getest, niet wat er is
   gemeten: de getallen zitten in de artifact. Print de meetwaarden daarom in de log — hier
-  `scripts/perf-report.mjs` (`npm run perf:report`), als stap direct ná de assert-stap in het
-  `test`-job: de environment-regel (formFactor uit `configSettings`, Lighthouse-versie,
+  `scripts/perf-report.mjs` (`npm run perf:report`), als stap in het eigen `perf`-job, direct
+  ná de assert-stap van dat job: de environment-regel (formFactor uit `configSettings`, Lighthouse-versie,
   gatherMode, benchmarkIndex, host-user-agent), de tabel per pagina en de assert-uitval. De
   preset van de meting staat in `configSettings.formFactor`, en de meetkwaliteit staat in
   `runWarnings` — in Lighthouse v12 niet in `warnings`. De runner en de lokale machine zijn twee
   omgevingen, dus de environment-regel is deel van het bewijs.
+
+- **Een niet-blokkerende meting staat buiten het kritieke pad.** De Lighthouse-meting is een
+  target, dus ze hangt niet achter de suite in één job: ze staat in een eigen job, parallel,
+  met eigen plafond en eigen check. Een niet-blokkerende stap in een lang job is niet
+  veilig: bij een plafondoverschrijding valt de staart van het job af, en de niet-blokkerende
+  stap — de rapportstap, de artifact, de history, de commit — staat in die staart. Gemeten:
+  de nightly van 2 december 2026 verloor de Lighthouse-collect, de rapporten, de artifacts,
+  de history-entry en de commit van een groene suite van 494/500 (`CI-PLAYWRIGHT-HISTORY.md`
+  §15.15). Twee stappen in plaats van een `&&`-keten (`perf:collect` en `perf:assert`) horen
+  daarbij: een deelcollect moet de assert op wat er is laten draaien, niet de hele stap laten
+  falen.
+- **Een jobplafond is een hang-guard, niet de budgetplanning.** Het plafond is er om een
+  haperende download of een vastgelopen suite af te kappen. Het is niet het middel om de
+  run dentroeds te laten passen: de var in de browserinstall was gemeten 41 s en
+  17 min 13 s op dezelfde config, dus een plafond op de gemiddelde run is een gok. Verminder
+  de demand (bewaar wat niet-var is, haal niet-blokkerende metingen uit het kritieke pad),
+  en zet het plafond boven de observed var van de resterende componenten.
+
+- **Een niet-blokkerende meting mag op het dashboard staan, als de rapportage een eigen
+  bron en één schrijver heeft.** De perf-meting is geen gate, maar de meetwaarden horen wel
+  bewijsbaar te zijn: `scripts/perf-summary.mjs` schrijft `docs/data/perf-history.json`, en
+  het `perf`-job is de enige schrijver van dat bestand. De suite-history in het `test`-job
+  heeft een eigen schrijver, dus er is geen schrijfrace op één JSON — twee jobs die
+  dezelfde file committen, konsten mekaar bij de push verstoren. De kaarten tonen expliciet
+  `pagesMeasured` van `10`, niet alleen de scores, en de notering poolt het venster op
+  complete en clean runs: de niet-blokkerende status is een signaal in de data, niet in de
+  check. De visual-suite mockt de perf-route, dus de pixelbaseline van de dashboardpagina
+  beweegt niet mee met de nightly (`TESTPLAN.md` §6.2). De UI-laag en de datalaag worden
+  getest als elkanderszijde contracten: CIH-12 op de formules, CIH-13 op de rendering.
+
 
 
 ## Bronnen

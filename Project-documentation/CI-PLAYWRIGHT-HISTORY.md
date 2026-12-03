@@ -1152,17 +1152,65 @@ Wat de suite betreft: de suite draait vóór de perf-stap, en de history-stap he
 in `TEST-SUITE-STATUS.md` §1 en §3 punt 9 blijven op **1 van 5** tot die entry is
 nagelopen. Dit is een omgevingsfaal van de runner, geen site-defect
 (`DEFECT-LOG.md` §4 en §6).
+**De diagnose en de uitvoering (3 december 2026).** De afbreuk is het plafond, niet een
+trage test. De job startte om 15:06:50 met `timeout-minutes: 25` en de runner cancelde om
+15:32:02 — de 25-minutenlimiet. De tijdlijn uit de raw log: checkout + setup-node + `npm ci`
++ preflight 1 min (15:06:50 → 15:07:50); `npx playwright install --with-deps chromium
+firefox webkit` **17 min 13 s** (15:07:50 → 15:25:03); suite 5 min 36 s met 494 geslaagd
+en 6 skips (15:25:03 → 15:30:39); `npm run perf` 1 min 21 s met 6 van de 10 pagina's
+(15:30:40 → 15:32:01). Van die install was 15 min 43 s apt-get-download van 139 MB aan
+gstreamer/gtk4/font-deps voor `firefox` en `webkit` op 148 kB/s — de Playwright-CDN deed
+533 MiB in 18 s. De dokumenteerde optelsom (`suite 457 s, browsers 41 s, Lighthouse 120 s`)
+komt damit uit op ±24,5 min demand tegen een plafond van 25: de staart van het job —
+rapport, artifacts, history, commit — viel af vóór dat het aan bod kwam.
+
+Drie wijzigingen volgen in `playwright.yml`: (1) de Lighthouse-meting staat in een eigen
+`perf`-job, parallel aan het `test`-job — `needs: gate`, dezelfde trigger (nightly +
+dispatch), `timeout-minutes: 15`, géén Playwright en géén browserinstall want
+`ubuntu-latest` heeft Google Chrome, `continue-on-error` op collect en assert, het
+leesrapport en de artifact `lhci-reports` in dat job; (2) collect en assert zijn twee
+stappen (`npm run perf:collect`, `npm run perf:assert`) in plaats van de `&&`-keten van
+`npm run perf`, dus de assert draait op wat er verzameld is — in deze run werd de assert van
+tien pagina's nooit gedraaid; (3) het plafond van het `test`-job is op 30 gezet als
+hang-guard boven de observed var van de spiegel, met de eigen `globalTimeout` van 10 min in
+`playwright.config.ts` als eerste afbakening van de suite. De drempelset van §5.2 wordt
+sindsdien zelf getest door CIH-11 (`playwright/tests/unit/lhci-config.spec.ts`) in de gate,
+en de bewijsketen van PERF-01 is breder: een rode assert of een deel-collect staat nu als
+warning-annotatie op de checklijst van het eigen job, waar ze in het groene `test`-job in de
+log verdween. De bewijsketen werd in dezelfde stap breder: `scripts/perf-summary.mjs`
+schrijft `docs/data/perf-history.json` met een eigen schrijver in het `perf`-job, en de zes
+perf-kaarten op `automation.html` lezen die JSON — de suite-history behoudt zijn eigen
+schrijver in het `test`-job, dus er is geen schrijfrace op één bestand. De datasuite CIH-12
+(9 tests, 3 december 2026) en de render-tests CIH-13 (4 tests in élke engine) dragen die
+rapportage, en de visual-suite mockt de perf-route, zodat de baseline van `automation.html`
+niet meebeweegt met de nightly (`TESTPLAN.md` §6.2).
+
+**De grens van de cache.** `actions/cache` op `~/.cache/ms-playwright` lost de 18 s
+browserdownload van de CDN op, niet de 15 min apt: de dep-set van `--with-deps` staat in
+`/usr` van een verse runner, buiten de cache-map, dus die var is niet weg te cachen.
+`--with-deps` alleen voor `chromium` (de vorm uit `BESTPRACTICES.md` §18) vermijdt de 139 MB
+wél, maar trekt het risico op een `firefox`/`WebKit`-launch zonder media-bibliotheken — de
+187 pakketten in deze run waren grotendeels de WebKit/Firefox-set (`libwoff1`,
+`libgraphene-1.0-0`, `libhyphen0`, `libmanette-0.2-0`, de gstreamer-pluginset). De keus is
+het plafond boven de var. De browser-cache is op 3 december 2026 wél toegevoegd —
+`actions/cache` v6.1.0, `continue-on-error: true`, key op de Playwright-versie uit
+`package-lock.json` — omdat de CDN-download er wél door gedekt is en de restore niet-blokkerend
+is; de apt-set blijft erbuiten. De winst is de CDN-tijd, niet de spiegel.
+
 
 ## 16. Testsoort en vervolgplan
 
-De zeven tests in `playwright/tests/functional/ci-history-functional.spec.ts`
+De elf tests in `playwright/tests/functional/ci-history-functional.spec.ts`
 testen de **weergavelaag**: `main.ts` zet een history-JSON om naar kaarten en
-tabel, met de endpoint gemockt via `page.route()` zodat de verwachting
-deterministisch is. De **datalaag** (`scripts/ci-summary.mjs`: report → entry) is sinds november 2026 gedekt
-door de datasuite CIH-06/07; de **CI-keten** zelf (commit → Pages → browser) heeft géén
+tabel, met de endpoints gemockt via `page.route()` zodat de verwachting
+deterministisch is — sinds 3 december 2026 ook de perf-endpoint, met CIH-13a…d op de
+zes Lighthouse-kaarten. De **datalaag** (`scripts/ci-summary.mjs`: report → entry) is sinds november 2026 gedekt
+door de datasuite CIH-06/07; de **perd-datalaag** (`scripts/perf-summary.mjs`: LHR's +
+assert-resultaten → perf-entry) wordt gedekt door CIH-12 (9 tests), en de **configlaag**
+van de drempels door CIH-11 (8 tests). De **CI-keten** zelf (commit → Pages → browser) heeft géén
 geautomatiseerde test, en §15 is daarvan het handmatige bewijs.
 
-De indeling per laag, de testcase-IDs (CIH-01…CIH-08), de koppeling
+De indeling per laag, de testcase-IDs (CIH-01…CIH-13), de koppeling
 aan `TESTPLAN.md` en de roadmap staan in `PLAN-CI-HISTORY-TESTS.md`.
 
 De uitvoeringsvorm van de datasuites CIH-06/07/09/10 en de security-datasuite is **gebouwd**:
@@ -1228,6 +1276,9 @@ hoogst: ~2 runs per dag tegen ~150 MB per restore is ~300 MB per dag.
 | rode `Setup Node.js` in het `test`-job | die stap draait zonder cache — dus een Node-resolutie- of servicefaal, niet de cache | de log van die stap lezen; de preflight en de suite staan er ná |
 | badge rood, dashboardkaarten groen | de badge toont de **laatste** run, de kaarten tonen de history — een cancelled run schrijft géén entry | dispatch een groene run; de statistiek is niet aangetast |
 | `Upload Lighthouse reports` op `success`, geen `lhci-reports` in de artifactlijst | `.lighthouseci/` staat in `.gitignore` en `hashFiles` laat gitignore-paden buiten de hash, dus de uploadstap is geen bewijskanaal | lees de runner-meetwaarden in de CI-log van de rapportstap `npm run perf:report`; de artifact is hier niet het bewijs (meten in runs 89, 91 en 94) |
+| `##[error]The operation was canceled.` in een stap van het `test`- of `perf`-job | het jobplafond `timeout-minutes` is berekend op de demand van de run: gemeten 17 min 13 s browserinstall (apt-spiegel op 148 kB/s), 5,6 min suite, ±2 min collect — de staart van het job (rapport, artifacts, history, commit) valt als eerste af | de tijdlijn in de raw log optellen vóór alles andere verdacht: job-start plus plafond is de cancel, en de demand is install + suite + Lighthouse + staart. Het plafond is een hang-guard, niet de afstemming op de gemiddelde run (`playwright.yml`-comment vóór `timeout-minutes`, §15.15) |
+| `Cache restored from key: playwright-browsers-Linux-X64-pw-<hash>` in `Restore Playwright browsers` | hit op de browsercache van `~/.cache/ms-playwright` — de CDN-download van de engines is damit af | niets; de apt-set van `--with-deps` draait wél, want die staat in `/usr` van de verse runner |
+| `Failed to restore: Egress is over the account limit` in `Restore Playwright browsers` | egress-quota van de cache-service op, in het `test`-job | de stap is niet-blokkerend (`continue-on-error`), dus de install draait vanaf de Playwright-CDN en de suite blijft groen; controleer de quota in Settings → Actions → Usage/Caches en let op de 10-GB-grens per repo (de browsers zijn ±533 MiB per key) |
 
 **De convenctie.** Een uitval van de cache, de host of de runner is een omgevingsfaal
 en geen site-defect (`DEFECT-LOG.md` §4, `TESTPLAN.md` §12.1). Een cancelled run laat
