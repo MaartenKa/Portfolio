@@ -192,3 +192,345 @@ Het plan is af als:
 | 12 december 2026 | v1.0: review, F-01…F-21, R-01…R-21, batches en validatie vastgelegd. Code nog niet gewijzigd. |
 
 
+## 10. Detailbewijs per bevinding
+
+### F-01 — Formward `_redirect`
+
+`docs/contact.html` bevat:
+
+```html
+<input type="hidden" name="_redirect" value="bedankt.html" />
+```
+
+De officiële Formward-fields-documentatie zegt dat een relatieve `_redirect` **met één
+`/`** moet beginnen, bijvoorbeeld `/thank-you`; een absolute URL is alleen toegestaan
+als de origin in de allowed origins van het formulier staat. `bedankt.html` voldoet
+niet aan die vorm. De bewering in `PLAYWRIGHT.md` §631 en `TESTPLAN.md` §575 dat een
+relatief pad zonder leading slash “subpath-safe” is, is daarom niet onderbouwd.
+
+Impact: de live submit kan terugvallen op de geconfigureerde redirect of op
+Formward’s `/thanks`. De mock gebruikt `new URL(THANK_YOU_PAGE, this.page.url())` en
+negeert de echte `_redirect`-waarde; F1/F9 bewijzen dus alleen de mock-afhandeling.
+Fix: `/Portfolio/bedankt.html` of een geldige absolute URL, plus een live handcheck.
+
+### F-02 — Honeypot
+
+`docs/contact.html` verbergt `_gotcha` met `style="display: none"`. Formward adviseert
+off-screen-positionering (bijvoorbeeld `position:absolute; left:-9999px; opacity:0`),
+omdat sommige bots `display:none` detecteren. Dit is geen testfailure, maar verzwakt
+de spamfilter. Bij een wijziging moet de honeypot-test van `toBeHidden()` naar een
+off-screen-/tab-order-assert worden aangepast.
+
+### F-03 — LHCI-assertvorm
+
+`scripts/perf-summary.mjs` (`countAssertFailures`) en `scripts/perf-report.mjs`
+(`assertionLines`) lezen `result.properties`. LHCI 0.15.1 levert platte objecten:
+
+```js
+{
+  name: "minScore",
+  expected: 0.9,
+  actual: 0.71,
+  values: [0.71],
+  operator: ">=",
+  passed: false,
+  auditProperty: "performance",
+  auditId: "categories",
+  level: "error",
+  url: "https://.../automation.html"
+}
+```
+
+Daardoor is `assertFailures` altijd 0 en `green` onterecht true. De unit-test
+`perf-summary.spec.ts` gebruikt zelf een verzonnen `properties`-fixture en bevestigt
+daarmee de verkeerde aanname. Fix: platte velden lezen en per unieke URL tellen.
+
+### F-04 — Run 100 ten onrechte groen
+
+De GitHub-runpagina van run 100 meldt bij `Run Lighthouse CI assertions`:
+“Process completed with exit code 1.” Toch heeft `docs/data/perf-history.json`:
+
+```json
+"perfMin": 71,
+"perfMax": 100,
+"tbtMaxMs": 693,
+"assertFailures": 0,
+"green": true
+```
+
+De config assert Performance ≥ 0.9 en TBT ≤ 200. Minimaal één assert moet dus rood
+zijn. Het dashboard en de README-claims over groene perf zijn hierdoor onjuist.
+
+### F-05 — `lhci-reports`
+
+Run 100 meldt bij `Upload Lighthouse reports`: “No files were found with the provided
+path: .lighthouseci/. No artifacts will be uploaded.” `.lighthouseci` is verborgen en
+gitignored. Fix: `include-hidden-files: true`, of de stap en de artifactclaim
+verwijderen.
+
+### F-06/F-07/F-08 — Documentatie waarheidsronde
+
+Actueel: **532 tests in 19 spec-bestanden**, 157 browser-cases, 41 datasuite, 20 visual.
+Lokaal: 523 geslaagd + 9 conditional skips. Nieuwste logged run: **run 100**, 523
+passed, 6 skipped, `suiteTests` 529, `durationMs` 345 339.
+
+Verouderd: 500/17/152/24 in README, TESTPLAN, BESTPRACTICES, CI-OVERVIEW en
+CI-PLAYWRIGHT-HISTORY. README zegt “157 × 3 = 531” (moet 471 zijn). README noemt run
+94 als laatste; run 100 ontbreekt in de CI-history-documentatie. Historische
+500/490/470-opbouwclaims blijven als geschiedenis geldig, maar moeten als historisch
+worden gemarkeerd.
+
+### F-09 — Visual-baseline en dynamisch jaar
+
+`src/ts/main.ts` schrijft het copyright-jaar met `new Date().getFullYear()`. Alle 20
+VIS-01-snapshots bevatten dat jaar. In 2027 worden de visual tests rood zonder
+layoutwijziging. Fix: klok bevriezen in `visual.spec.ts` of het jaar uit de snapshot
+halen.
+
+### F-10 — Submit-guard
+
+`main.ts` zet `dataset.submitted = "true"` en `button.disabled = true`. Er is geen
+reset op `pageshow`/bfcache of bij een fout. Na browser-back of een mislukte POST kan
+de gebruiker niet opnieuw submitten. F10 controleert alleen de URL, niet de
+formulierbruikbaarheid.
+
+### F-11 — Build-parity
+
+`npm run check` draait typecheck, lint en html-validate, maar geen `npm run build`.
+`docs/js/ts/main.js` is gecommit en kan stale zijn. De CI bewijst dus niet dat de
+gecommitte site-JS bij `src/ts/main.ts` hoort. Fix: `npm run build` plus
+`git diff --exit-code -- docs/js/ts/main.js` in de gate, of een datasuite-test die de
+buildoutput vergelijkt.
+
+### F-12 — `gotoWithRetry`
+
+De comment in `base.page.ts` zegt dat de helper op 5xx- **en netwerkfouten** retryt,
+maar `page.goto()` gooit bij een netwerkfout en er is geen try/catch. Alleen 5xx komt
+in de retry-lus. Fix: echte try/catch-retry of de comment corrigeren.
+
+### F-13 — `perf-report` exitcode
+
+`perf-report.mjs` `main()` logt een error en `return` bij een ontbrekende LHCI-map of
+geen rapporten. De exitcode blijft 0, terwijl de comment zegt dat dit niet zo is.
+Fix: `process.exitCode = 1`.
+
+### F-14 — Null-normalisatie
+
+`main.ts` `normalizeRun` gebruikt `Number(run.runNumber)` en `Number.isFinite`.
+`Number(null) === 0`, dus een `null` voor `runNumber` of `suiteTests` wordt 0 in
+plaats van “—”. Het schema laat `null` toe. Fix: `raw == null` expliciet afvangen.
+
+### F-15 — Ontbrekend assertbestand
+
+`perf-summary.mjs` leest `assertion-results.json` met fallback `[]`. Een ontbrekend
+bestand leidt daardoor tot 0 failures en `green: true`, terwijl er geen bewijs is.
+Fix: ontbrekend bestand als niet-green behandelen en/of een expliciete
+`assertResultsAvailable`-boolean gebruiken.
+
+### F-16 — Dashboardkolom
+
+`automation.html` heeft de kolom “Geslaagd”; `createHistoryRow` zet daar
+`formatPassRate(run.passRate)`. De CIH-03-test verwacht `100%` in die kolom. De kolom is
+dus een pass-rate, geen passed-count. Fix: hernoem naar “Pass-rate” of voeg een
+passed-count-kolom toe.
+
+### F-17 — Workflowpermissies en commentaar
+
+`playwright.yml` zet `permissions: contents: write` en `actions: write` workflow-breed.
+De gate heeft geen write nodig; `actions: write` lijkt voor `upload-artifact` niet
+nodig. Het perf-commentaar zegt dat de perf-job de repo niet schrijft, maar dezelfde
+job commit `docs/data/perf-history.json`. Fix: job-level least privilege en commentaar
+corrigeren.
+
+### F-18 — Hardcoded host
+
+`playwright.config.ts` (`baseURL`), `lhci.config.json` (10 URL’s), scripts en
+`test-data.ts` hardcoden de live host. `SITE_BASE_URL` wordt alleen door
+`site-check.mjs` gebruikt. De suite is daardoor niet portable naar forks of andere
+hosts. Fix: env-driven met fallback, of de vaste demo-host expliciet documenteren.
+
+### F-19 — Coverage-gaten
+
+- `docs/index.html` heeft `card-link-scrum`, maar `CARD_LINK_TEST_IDS` bevat alleen
+  testing/automation/projects.
+- `cta-projects-bottom` staat in `HOME_TAB_TRAIL`, maar heeft geen functionele
+  navigatietest.
+- E2E-04 heet “van de homepage naar het dashboard”, maar navigeert direct naar
+  `automation.html`.
+- Het formulier `action`/`method` wordt niet expliciet geassert.
+- F10 controleert geen reset/usable formulier na back.
+
+### F-20 — SEO/portfolio
+
+Alle pagina’s hebben `noindex, nofollow`; `robots.txt` heeft `Disallow: /`; de sitemap
+publiceert acht contentpagina’s. Dit is in de docs als bewuste keus beschouwd, maar
+voor een portfolio is het een belangrijke productbeperking en de sitemap/robots zijn
+in spanning. Fix: productbeslissing expliciet maken of indexatie heroverwegen.
+
+### F-21 — Taal en formaat
+
+Voorbeelden: `damit`, `var`, `uitvalfont`, `bekerking`, `onverandert`,
+`vergeweigeren`, `gemekte`, `konsten`, `schoonde`, `focuikbaar`, `afgekapte`.
+`playwright/utils/test-data.ts` heeft vrijwel tussen elke regel een lege regel. Dit is
+een zichtbaar kwaliteitsprobleem voor een showcase-repo.
+
+## 11. Detailtaakkaarten
+
+### R-01 — Formward `_redirect` geldig maken
+
+- **Wijziging:** `docs/contact.html` `_redirect` naar `/Portfolio/bedankt.html` of een
+  geldige absolute URL met allowed origin.
+- **Testdata:** voeg een aparte constante toe voor de verwachte payloadwaarde; houd
+  de mock-redirect relatief voor de lokale docs-build.
+- **Mock:** `FormwardMock` mag de `_redirect` uit de payload lezen of expliciet
+  documenteren dat hij alleen de afhandeling test, niet de echte Formward-validatie.
+- **Tests:** assert de `_redirect`-waarde in F1/E2E-02; voeg een live-handcheck toe.
+- **Documentatie:** corrigeer `PLAYWRIGHT.md` §631 en `TESTPLAN.md` §575.
+- **Acceptatie:** posted payload bevat de nieuwe waarde; mock-redirect landt op
+  `/Portfolio/bedankt.html`; live submit wordt handmatig bevestigd.
+
+### R-02 — Honeypot volgens Formward
+
+- **Wijziging:** `docs/contact.html` honeypot naar off-screen CSS, bijvoorbeeld
+  `position:absolute; left:-9999px; opacity:0`.
+- **Tests:** vervang `expectHoneypotHidden()` door een off-screen-/tab-order-assert;
+  behoud `tabindex="-1"` en `autocomplete="off"`.
+- **Documentatie:** noteer de Formward-aanbeveling.
+- **Acceptatie:** honeypot is niet zichtbaar voor gebruikers, niet tabbaar, maar wel
+  in de POST aanwezig.
+
+### R-03 — LHCI-assertresultaten correct lezen
+
+- **Wijziging:** `scripts/perf-summary.mjs` telt `passed === false` per unieke `url`;
+  `scripts/perf-report.mjs` leest `name`, `auditId`, `auditProperty`, `expected`,
+  `actual`, `operator`.
+- **Tests:** vervang de `properties`-fixture in `perf-summary.spec.ts` door de platte
+  LHCI-vorm; voeg een test toe met twee asserties op één pagina.
+- **Documentatie:** corrigeer de comments die “properties” noemen.
+- **Acceptatie:** een fixture met één failing assert op één pagina geeft
+  `assertFailures: 1` en `green: false`.
+
+### R-04 — Run 100 opnieuw waarheidsgetrouw maken
+
+- **Wijziging:** genereer de run-100-entry opnieuw met de gefixte producer, of werk
+  `docs/data/perf-history.json` handmatig bij met minimaal `green: false` en het
+  juiste aantal failing pages.
+- **Bewijs:** de joblog/het artifact van run 100 gebruiken voor de exacte pagina’s.
+- **Acceptatie:** `perfMin`/`tbtMaxMs` en `assertFailures` zijn consistent met de
+  assertuitval; `green` is false zolang er failing asserts zijn.
+
+### R-05 — `lhci-reports` upload
+
+- **Wijziging:** `actions/upload-artifact` met `include-hidden-files: true`, of de
+  stap/claim verwijderen.
+- **Acceptatie:** na een perf-run bestaat `lhci-reports` met de LHR’s, of de
+  documentatie claimt geen artifact meer.
+
+### R-06 — Actuele suitecijfers
+
+- **Wijziging:** 532 tests / 19 files / 157 browser-cases / 41 datasuite / 20 visual.
+- **Acceptatie:** alle “huidige status”-claims in README, TESTPLAN, BESTPRACTICES,
+  CI-OVERVIEW en CI-PLAYWRIGHT-HISTORY zijn consistent; historische 500-opbouwclaims
+  blijven als historisch gemarkeerd.
+
+### R-07 — README-rekenfout
+
+- **Wijziging:** `157 × 3 = 531` → `157 × 3 = 471`, met de correcte optelling
+  `471 + 41 + 20 = 532`.
+
+### R-08 — Run 100 documenteren
+
+- **Wijziging:** README “Laatste gelogde CI-run” naar run 100 met 523 passed, 6
+  skipped, suiteTests 529, duration 345 339 ms; voeg een run-100-sectie toe aan
+  `CI-PLAYWRIGHT-HISTORY.md` en de perf-uitval.
+- **Acceptatie:** geen docsclaim noemt run 94 als “laatste” run.
+
+### R-09 — Visual-clock
+
+- **Wijziging:** bevries de klok in `visual.spec.ts` of haal het copyright-jaar uit
+  de snapshot. Documenteer de gekozen methode.
+- **Acceptatie:** de visual-suite blijft in 2027 deterministisch zonder baseline-
+  herbouw.
+
+### R-10 — Submit-guard reset
+
+- **Wijziging:** reset `dataset.submitted` en de submitknop bij `pageshow`/bfcache en
+  bij een fout; voeg een F10-test toe die de knop na back weer enabled assert.
+- **Acceptatie:** na back is het formulier opnieuw bruikbaar; F10 dekt dat.
+
+### R-11 — Build-parity
+
+- **Wijziging:** voeg `npm run build` + `git diff --exit-code -- docs/js/ts/main.js`
+  toe aan de gate, of een datasuite-test die de buildoutput vergelijkt.
+- **Acceptatie:** een stale `docs/js/ts/main.js` faalt de gate.
+
+### R-12 — `gotoWithRetry`
+
+- **Wijziging:** voeg echte try/catch-retry toe voor netwerkfouten, of corrigeer de
+  comment.
+- **Acceptatie:** comment en gedrag zijn consistent; een netwerkfout wordt volgens
+  de afgesproken regel behandeld.
+
+### R-13 — `perf-report` exitcode
+
+- **Wijziging:** `process.exitCode = 1` bij geen LHCI-map of geen rapporten.
+- **Acceptatie:** `npm run perf:report` zonder rapporten faalt; met rapporten exit 0.
+
+### R-14 — Null-normalisatie
+
+- **Wijziging:** `normalizeRun` behandelt `null`/`undefined` voor `runNumber` en
+  `suiteTests` als `null`, niet als 0.
+- **Acceptatie:** een fixture met `runNumber: null` toont “—” en niet “Run 0”.
+
+### R-15 — Ontbrekend assertbestand
+
+- **Wijziging:** `perf-summary` behandelt een ontbrekend `assertion-results.json`
+  als “geen bewijs”, dus niet green.
+- **Acceptatie:** een fixture zonder assertbestand geeft `green: false`.
+
+### R-16 — Dashboardkolom
+
+- **Wijziging:** hernoem “Geslaagd” naar “Pass-rate”, of voeg een passed-count-kolom
+  toe.
+- **Acceptatie:** de tabel/CIH-03-test en de header betekenen hetzelfde.
+
+### R-17 — Workflowpermissies en commentaar
+
+- **Wijziging:** job-level `contents: write` alleen voor commit-jobs; `actions: write`
+  controleren/verwijderen; perf-commentaar corrigeren.
+- **Acceptatie:** minimale rechten; geen tegenstrijdig commentaar.
+
+### R-18 — Portability
+
+- **Wijziging:** lees `SITE_BASE_URL`/repo-URL uit env met fallback in
+  `playwright.config.ts`, `lhci.config.json` en scripts; of documenteer de vaste
+  demo-host expliciet.
+- **Acceptatie:** de suite kan op een fork of andere host draaien zonder code-
+  wijziging.
+
+### R-19 — Coverage
+
+- **Wijziging:** voeg `card-link-scrum` toe aan `CARD_LINK_TEST_IDS`; test
+  `cta-projects-bottom`; laat E2E-04 echt vanaf de homepage starten of corrigeer de
+  testnaam; assert form `action`/`method`; voeg F10-reset toe.
+- **Acceptatie:** de vier genoemde gaten zijn gedekt of expliciet als niet-gedekt
+  gedocumenteerd.
+
+### R-20 — SEO-beslissing
+
+- **Wijziging:** maak de noindex-keuze expliciet in README/TESTPLAN, of heroverweeg
+  indexatie van contentpagina’s en de sitemap/robots-spanning.
+- **Acceptatie:** productbeslissing en documentatie zijn consistent.
+
+### R-21 — Taal en formaat
+
+- **Wijziging:** `test-data.ts` normaliseren; typo’s en Duits/Engelse artefacten
+  corrigeren; BOM’s en inconsistente schrijfwijzen normaliseren.
+- **Acceptatie:** docs en comments zijn in correct Nederlands; `test-data.ts` is
+  leesbaar en zonder dubbele lege regels.
+
+
+
+
+
+
