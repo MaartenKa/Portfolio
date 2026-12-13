@@ -218,7 +218,7 @@ typescript-eslint-preset. De basislijn is na de upgrade gemeten:
 1. `npm run lint` is met ESLint 10 schoon; er waren geen nieuwe echte bevindingen.
 2. De drempel is naar **0** gezet. "0 warnings" is het sterkste cijfer dat deze repo
    in de CI kan laten zien; `--max-warnings=4` was een ratchet, geen doel.
-3. De config-comment noemt nu `--max-warnings=0` en dezelfde reden (dezelfde discipline
+3. De config-comment noemt nu `--max-warnings=0` en dezelfde redenn (dezelfde discipline
    als §12.1-2 in `CI-OVERVIEW.md`).
 
 ## 11. Documentatie-impact (zes plekken, bijgewerkt)
@@ -295,7 +295,7 @@ Op de lokale systeem-Node v22.16.0 deed `npm install --dry-run` exact twee
 `SHASUMS256.txt` van de Node-gereedschapsindex — gemeten
 `5e6c7258bab9ddd24238a9382baefc29367aa08ed95667e5221a0436f30489ad`, match — en de MSI is
 gestart via `msiexec /i … /quiet /norestart` met verhoogde rechten (UAC door de
-gebruiker), install-exit 0. De systeeminstall op `C:\Program Files\nodejs` is damit
+gebruiker), install-exit 0. De systeeminstall op `C:\Program Files\nodejs` is daarmee
 vervangen: `node -v` → **v24.23.0**, `npm -v` → **11.6.4**, de PATH-ingang
 `C:\Program Files\nodejs\` in de machine-PATH is behouden. De poorten draaien nu op de
 vloer: `npm run check` exit 0 zonder `ExperimentalWarning`, `npm install --dry-run
@@ -465,7 +465,7 @@ Statuslog:
   niet de baseline — is leeggezet en de collect is schoon herhaald: 10 verse rapporten,
   assert exit 0, environment `benchmarkIndex 3198.5` op Windows, Perf 99-100, LCP
   620-699 ms, één `runWarning` per rapport, geen uitval. De lokale claims in `README.md`
-  en `TESTPLAN.md` §5.2 zijn damit op de eigen vloer bevestigd; de runner blijft de
+  en `TESTPLAN.md` §5.2 zijn daarmee op de eigen vloer bevestigd; de runner blijft de
   snellere omgeving (nul `runWarnings`, LCP 241-342 ms).
 - **Niet te bewijzen claim, bijgesteld:** `report.json` kent geen top-level `version`-veld
   (`node -e "...r.version"` gaf `undefined`). De versie van de draaiende Playwright-tak is

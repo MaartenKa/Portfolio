@@ -73,7 +73,7 @@ TBT 0 ms, één `runWarning` per rapport, geen assert-uitval. De vloer is perman
 gezet op 2 december 2026: de officiële `node-v24.23.0-x64.msi` is met SHA-256 nagerekend
 tegen `SHASUMS256.txt` en geïnstalleerd, `node -v` → **v24.23.0** en `npm -v` →
 **11.6.4** op `C:\Program Files\nodejs` (`PLAN-DEPENDENCY-UPGRADES.md` §13). De poorten
-draaien damit op de vloer: `npm run check` exit 0 zonder `ExperimentalWarning`, geen
+draaien daarmee op de vloer: `npm run check` exit 0 zonder `ExperimentalWarning`, geen
 `EBADENGINE` bij `npm install --dry-run`, datasuite 24/24 en preflight 10 pagina's
 HTTP 200. Vóór die zet stond de systeem-Node op **v22.16.0**: npm printte toen twee
 `EBADENGINE`-warns (het project en `html-validate@11.21.0`, dat `^22.22.0 || >= 24.8.0`
@@ -233,8 +233,8 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   host wordt door `npm run check:site` vóór de suite afgevangen en geldt als
   infrastructuurprobleem, niet als testflake.
 - **De layout is font-metric-gevoelig.** De responsive-suite (RESP-01) meet de
-  documentbreedte, en die hangt af van de glyphbreedtes van de system-uitvalfont. De
-  runner heeft een bredere uitvalfont dan de lokale "Segoe UI", dus kan de min-content
+  documentbreedte, en die hangt af van de glyphbreedtes van het system-fallback-font. De
+  runner heeft een breder fallback-font dan de lokale "Segoe UI", dus kan de min-content
   van een lange, onbreekbare tekst (een h1, een h2, een URL) breder zijn dan de kolom —
   dan loopt de pagina horizontaal op een smalle viewport. De site-CSS breekt lange
   woorden en URLs (`overflow-wrap: break-word` op `body`), en de hertest draait lokaal
@@ -324,7 +324,7 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   `colorScheme: "light"` en `reducedMotion: "reduce"`. `automation.html` wordt met de
   CI-sectie-mock gemockt, zodat de baseline niet meebewegt met de nightly-cijfers. De snapshotnamen
   zijn `<pagina>-<breedte>x<hoogte>-visual-<platform>.png`: élke platform-set is eigen, want de
-  uitvalfont van `ubuntu-latest` is niet de lokale "Segoe UI" — precies de bevinding die run 72 op
+  fallback-font van `ubuntu-latest` is niet de lokale "Segoe UI" — precies de bevinding die run 72 op
   de RESP-01-cases gaf. De **`linux`-set ontstaat op de runner** via `workflow_dispatch` met de vlag
   `update_baselines`; de `win32`-set volgt uit `npm run test:localVisual:update`. De nightly schrijft
   nooit een baseline. Gemeten op de werkbom: 20 tests groen in een genereer- én een vergelijkingsrun;
@@ -392,7 +392,7 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
   Kwaliteit van die meetrun: élke van de 10 rapporten draagt de
   Lighthouse-waarschuwing "The page loaded too slowly to finish within the time limit" in
   `runWarnings` van élk rapport, dus de cijfers zijn een lokale target met een trage
-  paginalading. De runner-meetbasis is damit leesbaar gemaakt: `scripts/perf-report.mjs`
+  paginalading. De runner-meetbasis is daarmee leesbaar gemaakt: `scripts/perf-report.mjs`
   (`npm run perf:report`) print de environment (formFactor uit `configSettings`,
   Lighthouse-versie, gatherMode, benchmarkIndex, host-user-agent), de tabel per pagina met
   Perf/A11y/BP/SEO/LCP/CLS/TBT en de asserts, en de stap staat in het `test`-job direct ná
@@ -437,4 +437,4 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de download.
 - E-mail: <Maarten.kamps.bee@outlook.com>
 - LinkedIn: <https://www.linkedin.com/in/maarten-kamps-a6909527/>
 - GitHub: <https://github.com/MaartenKa/Portfolio>
-- Licentie: MIT met bekerking zie [LICENSE](LICENSE)
+- Licentie: MIT met beperking zie [LICENSE](LICENSE)

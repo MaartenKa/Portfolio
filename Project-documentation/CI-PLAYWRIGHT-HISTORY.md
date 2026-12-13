@@ -655,7 +655,7 @@ echte CI-cijfers tonen.
    (`workflow_dispatch`, 29 november 2026, 165/165, `flaky` 0, `passRate` 100) — de CI-bewijsrun
    van de site-JS
   met de nightly in run 82 die de 165-opbouw bevestigde (165/165, `suiteTests` 165, `flaky` 0), en met run 84, dat de eerste `suiteTests`-waarde van de **470-opbouw** schreef: **470** met 464 geslaagd en 6 conditional skips in `firefox` en `webkit` — de producer telt `suiteTests = total + skipped`, dus de `passRate` blijft 100
-  (de submit-guard, als D-08 in `DEFECT-LOG.md`) is damit binnen; de runs 82 en 84 zijn de CI-bewijzen van de 165- en van de 470-opbouw — zie §15.9 en §15.10.
+  (de submit-guard, als D-08 in `DEFECT-LOG.md`) is daarmee binnen; de runs 82 en 84 zijn de CI-bewijzen van de 165- en van de 470-opbouw — zie §15.9 en §15.10.
   Zie `PLAN-CI-HISTORY-TESTS.md` §7 en `TEST-SUITE-STATUS.md` §2.
 - **De lokale Node is de runner-vloer.** `engines.node` is `>= 24.8.0 < 25` en
   `actions/setup-node` lost die range op tot Node 24 op `ubuntu-latest`. Sinds
@@ -723,7 +723,7 @@ Chromium-only install. Per schakel, uit de CI-log van de run:
 | History-record | JSON op `main` | `runNumber 72`, `conclusion failure`, `total 139`, `passed 135`, `failed 4`, `passRate 97.1` |
 | Bot-commit | git-log | `chore(ci): update Playwright history [skip ci]`, direct na de run |
 
-De vier faalden zijn environment-gevoelig — de runner-uitvalfont is breder dan het lokale
+De vier faalden zijn environment-gevoelig — het runner-fallback-font is breder dan het lokale
 "Segoe UI", zodat de min-content van lange woorden en de URL-link de kolom overschreed —
 en niet flaky: ze kwamen in elke retry met dezelfde maten terug. De site-CSS-fix
 (`overflow-wrap: break-word` op `body`) staat op `main` en is gedeployed.
@@ -865,7 +865,7 @@ Drie kanttekeningen bij dit record:
    gate-commit en run 79 triggerden géén gate-run.
 2. **Run 78 staat op een ander commit dan run 77** (`2df3710` tegen `2bcd50a`). De
    vijf opeenvolgende groene runs op één commit uit `TESTPLAN.md` §11 release-target 5 zijn
-   damit niet geleverd: runs 73 t/m 78 zijn zes groene runs op zes commits, en run 81 is de
+   daarmee niet geleverd: runs 73 t/m 78 zijn zes groene runs op zes commits, en run 81 is de
    zevende groene run op een zevende commit.
 3. **De nightly van 29 november is niet uitgevoerd.** De cron staat op 18:17 UTC, en tussen
    run 78 en de eerste push van 29 november is geen `schedule`-run — de best-effort-scheduler
@@ -918,7 +918,7 @@ uit de joblijst van GitHub Actions en het record in `docs/data/playwright-histor
 | ------- | ---------- | ------ |
 | Trigger | `event` | `workflow_dispatch` op `main` — de opvang van de gemiste nightly |
 | `gate`-job | `conclusion` | `success`, van 20:49:54 tot 20:51:07 UTC, met de datasuite-stap `CI-history data gate (CIH-06/07/09)` — 17 tests |
-| `test`-job | `conclusion` | `success`, van 20:51 tot 20:53 UTC — de `if` op `github.event_name` staat de dispatch toe, het `needs`-contract met het gate-job is damit in de CI gemeten |
+| `test`-job | `conclusion` | `success`, van 20:51 tot 20:53 UTC — de `if` op `github.event_name` staat de dispatch toe, het `needs`-contract met het gate-job is daarmee in de CI gemeten |
 | Preflight | stap `Check live site availability` | `success` vóór de Chromium-install |
 | Tests | history-record | `total` **165**, `passed` **165**, `failed` 0, `flaky` 0, `skipped` 0 — 148 browser-tests + 17 datasuite-tests, inclusief de zes E2E-flows, de vier CIH-08-tests, de vijf F8-tests en de acht CIH-09-tests |
 | History-record | JSON op `main` | `runNumber 81`, `suiteTests` **165**, `passRate` 100, `flaky` 0, `durationMs` 78305, `event` `workflow_dispatch`, `commit` `f61c0b0` |
@@ -1004,7 +1004,7 @@ Per schakel, uit het record in `docs/data/playwright-history.json` en de jobstru
 | `gate`-job | `conclusion` | `success` — het `test`-job heeft `needs: gate`, dus de vier poorten draaiden vóór de suite |
 | Preflight | stap `Check live site availability` | `success` vóór de browserinstall |
 | Baselines | stap `Regenerate VIS-01 baselines` | `npx playwright test -c playwright.config.ts --project=visual --update-snapshots` op `ubuntu-latest` — 20 `*-visual-linux.png` |
-| Baseline-commit | stap `Commit VIS-01 baselines` | `chore(visual): update VIS-01 baselines [skip ci]` op `main` — 20 PNG's, 5,4 MB; de snapshotmap telt damit 40 PNG's (20 `win32` + 20 `linux`) |
+| Baseline-commit | stap `Commit VIS-01 baselines` | `chore(visual): update VIS-01 baselines [skip ci]` op `main` — 20 PNG's, 5,4 MB; de snapshotmap telt daarmee 40 PNG's (20 `win32` + 20 `linux`) |
 | Tests | history-record | `total` **484**, `passed` **484**, `failed` 0, `flaky` 0, `skipped` **6** — de 20 visual-tests vergelijken nu tegen de runner-set van dezelfde run |
 | History-record | JSON op `main` | `runNumber` **89**, `suiteTests` **490**, `passRate` **100**, `flaky` 0, `durationMs` 451317 (7,5 min), `conclusion` `success`, 1 worker |
 | Artefacten | artifactlijst van de run (Actions-API) | **3**: `playwright-report` (476 684 bytes), `playwright-json-report` (22 963 bytes) en `playwright-history` (1 756 bytes); géén `lhci-reports` en géén failure-artefacten, want de run was groen |
@@ -1098,7 +1098,7 @@ dezelfde ene: `privacy.html` 98, de overige negen 100 — boven de drempel van 9
 66 op élke pagina, de category-score die bewust buiten de assert staat
 (`DEFECT-LOG.md` §4).
 
-De 5-groene-runs-metric van `TESTPLAN.md` §11 op de **500-opbouw** staat damit op
+De 5-groene-runs-metric van `TESTPLAN.md` §11 op de **500-opbouw** staat daarmee op
 **1 van 5**. Run 93 telt niet mee (géén entry), en de rode runs 87 en 88 staan in de
 history op de 490-opbouw. De twee bewijspunten uit §15.12 zijn beide gemeten: de rapportstap
 in run 94 print de runner-tabel per pagina in de CI-log, en de artifactlijst van de rode
@@ -1143,7 +1143,7 @@ hele stap faalt. De stap is niet-blokkerend (`continue-on-error: true` in het
 `test`-job), dus de volgende stap `Report Lighthouse metrics on the runner` draait wél
 met `hashFiles('.lighthouseci/lhr-*.json') != ''` en print de tabel van de pagina's die
 al een LHR hebben — een deelrapport van zes tot zeven pagina's, geen tien-pagina-meting.
-De runner-tabel van deze run is damit niet bruikbaar als PERF-01-bewijs; de
+De runner-tabel van deze run is daarmee niet bruikbaar als PERF-01-bewijs; de
 tien-paginatale van run 94 (§15.13) blijft de gedocumenteerde runner-meting.
 
 Wat de suite betreft: de suite draait vóór de perf-stap, en de history-stap heeft
@@ -1161,7 +1161,7 @@ en 6 skips (15:25:03 → 15:30:39); `npm run perf` 1 min 21 s met 6 van de 10 pa
 (15:30:40 → 15:32:01). Van die install was 15 min 43 s apt-get-download van 139 MB aan
 gstreamer/gtk4/font-deps voor `firefox` en `webkit` op 148 kB/s — de Playwright-CDN deed
 533 MiB in 18 s. De dokumenteerde optelsom (`suite 457 s, browsers 41 s, Lighthouse 120 s`)
-komt damit uit op ±24,5 min demand tegen een plafond van 25: de staart van het job —
+komt daarmee uit op ±24,5 min demand tegen een plafond van 25: de staart van het job —
 rapport, artifacts, history, commit — viel af vóór dat het aan bod kwam.
 
 Drie wijzigingen volgen in `playwright.yml`: (1) de Lighthouse-meting staat in een eigen
@@ -1172,7 +1172,7 @@ leesrapport en de artifact `lhci-reports` in dat job; (2) collect en assert zijn
 stappen (`npm run perf:collect`, `npm run perf:assert`) in plaats van de `&&`-keten van
 `npm run perf`, dus de assert draait op wat er verzameld is — in deze run werd de assert van
 tien pagina's nooit gedraaid; (3) het plafond van het `test`-job is op 30 gezet als
-hang-guard boven de observed var van de spiegel, met de eigen `globalTimeout` van 10 min in
+hang-guard boven de gemeten variatie van de spiegel, met de eigen `globalTimeout` van 10 min in
 `playwright.config.ts` als eerste afbakening van de suite. De drempelset van §5.2 wordt
 sindsdien zelf getest door CIH-11 (`playwright/tests/unit/lhci-config.spec.ts`) in de gate,
 en de bewijsketen van PERF-01 is breder: een rode assert of een deel-collect staat nu als
@@ -1187,17 +1187,17 @@ niet meebeweegt met de nightly (`TESTPLAN.md` §6.2).
 
 **De grens van de cache.** `actions/cache` op `~/.cache/ms-playwright` lost de 18 s
 browserdownload van de CDN op, niet de 15 min apt: de dep-set van `--with-deps` staat in
-`/usr` van een verse runner, buiten de cache-map, dus die var is niet weg te cachen.
+`/usr` van een verse runner, buiten de cache-map, dus die variatieiatie is niet weg te cachen.
 `--with-deps` alleen voor `chromium` (de vorm uit `BESTPRACTICES.md` §18) vermijdt de 139 MB
 wél, maar trekt het risico op een `firefox`/`WebKit`-launch zonder media-bibliotheken — de
 187 pakketten in deze run waren grotendeels de WebKit/Firefox-set (`libwoff1`,
 `libgraphene-1.0-0`, `libhyphen0`, `libmanette-0.2-0`, de gstreamer-pluginset). De keus is
-het plafond boven de var. De browser-cache is op 3 december 2026 wél toegevoegd —
+het plafond boven de variatie. De browser-cache is op 3 december 2026 wél toegevoegd —
 `actions/cache` v6.1.0, `continue-on-error: true`, key op de Playwright-versie uit
 `package-lock.json` — omdat de CDN-download er wél door gedekt is en de restore niet-blokkerend
 is; de apt-set blijft erbuiten. De winst is de CDN-tijd, niet de spiegel.
 
-### 15.16 De gate-run op commit `7b4d5bd` — de harness van de datasuite verft de CI-omgeving van de runner (3 december 2026)
+### 15.16 De gate-run op commit `7b4d5bd` — de harness van de datasuite erft de CI-omgeving van de runner (3 december 2026)
 
 De `push` op commit `7b4d5bd` (3 december 2026 om 13:51 UTC, `runId` 47120141442) opende
 de gate en de datasuite-poort `npm run test:ci-summary` werd rood op **39 van de 41** in
@@ -1214,7 +1214,7 @@ testproces door als `env: { ...process.env, ...env }`. De twee cases simuleren e
 zonder CI-omgeving door géén omgevingsvariabelen mee te geven, dus in het `gate`-job
 erft het kinderprocess de zeven variabelen die `scripts/perf-summary.mjs` leest —
 `GITHUB_SERVER_URL`, `GITHUB_REPOSITORY`, `GITHUB_RUN_ID`, `GITHUB_RUN_NUMBER`,
-`GITHUB_EVENT_NAME`, `GITHUB_REF_NAME` en `GITHUB_SHA` — en de producer bouwt damit de
+`GITHUB_EVENT_NAME`, `GITHUB_REF_NAME` en `GITHUB_SHA` — en de producer bouwt daarmee de
 echte run-URL. De valback van de producer is dan niet meetbaar, en de defaults van de
 valback (`runId` null, `runNumber` null, `event` unknown, `branch` main, `commit` "")
 evenmin. Op de werkbom zijn er geen GitHub-variabelen, dus de lokale meting van
@@ -1240,7 +1240,7 @@ html-validate op de 10 pagina's). De datasuite is **41/41 in 10,4 s** op de werk
 `GITHUB_SHA=7b4d5bd…`, `GITHUB_SERVER_URL=https://github.com`,
 `GITHUB_REPOSITORY=MaartenKa/Portfolio` en `CI_SUMMARY_STATUS=success` in de omgeving van
 de run. Dat is de eerste meting van deze poort tegen de runner-omgeving, en de uitval uit
-§15.16 is damit reproduced en opgeheven op de werkbom. De bevestigingsrun op de runner is
+§15.16 is daarmee reproduced en opgeheven op de werkbom. De bevestigingsrun op de runner is
 confirmation testing (`TESTPLAN.md` §5.4) en staat nog te leveren: de volgende `push` of
 `workflow_dispatch` draait de poort in het `gate`-job. Het `test`-job draaide in de rode
 run niet (`if: github.event_name != 'push'`), dus er is géén history-entry en de tellings
@@ -1286,13 +1286,13 @@ suite groen: 139 geslaagd, 0 faalden en `passRate` 100. De 152-suite met schema 
 de eerste 157-suite-run, met de vijf F8-tests mee) en de nightly in run 78 (157/157,
 `suiteTests` 157, `flaky` 0), en run 81 (`workflow_dispatch`, 29 november 2026) met 165/165,
    `suiteTests` 165, `flaky` 0 en `passRate` 100 — de eerste CI-run van de 165-suite, met de
-   17 datasuite-tests en het `gate`-job mee op `success`; de nightly in run 82 bevestigde die 165-opbouw (165/165, `suiteTests` 165, `flaky` 0), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`, de drie engines geïnstalleerd). Zie §15.4 t/m §15.7, §15.9 t/m §15.12 — de eerste twee suite-runs op de 490-opbouw (87 en 88) waren rood op de 20 visual-tests met een ontbrekende `linux`-baseline, en **run 89 is de eerste groene 490-suite-run** na de baseline-dispatch (484 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 490, `passRate` 100, 7,5 min op 1 worker). **De security- en CIH-10-bouw van 1 december 2026 zet de opbouw op 500 tests in 17 spec-bestanden, en run 94 (`workflow_dispatch` op 1 december 2026 om 19:44 UTC op merge-commit `96435dc`) is de eerste groene CI-run op die opbouw: 494 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 500, `passRate` 100, `flaky` 0, 456 761 ms op 1 worker. De 5-groene-runs-metric van `TESTPLAN.md` §11 staat damit op 1 van 5 op de 500-opbouw** — de datasuite-poort telt 24 tests, `npm run check` is groen, en run 93 (afgebroken in `Setup Node.js`) laat géén entry na: de history-stap heeft `if: !cancelled()`. Zie §15.13 en §17.
+   17 datasuite-tests en het `gate`-job mee op `success`; de nightly in run 82 bevestigde die 165-opbouw (165/165, `suiteTests` 165, `flaky` 0), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`, de drie engines geïnstalleerd). Zie §15.4 t/m §15.7, §15.9 t/m §15.12 — de eerste twee suite-runs op de 490-opbouw (87 en 88) waren rood op de 20 visual-tests met een ontbrekende `linux`-baseline, en **run 89 is de eerste groene 490-suite-run** na de baseline-dispatch (484 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 490, `passRate` 100, 7,5 min op 1 worker). **De security- en CIH-10-bouw van 1 december 2026 zet de opbouw op 500 tests in 17 spec-bestanden, en run 94 (`workflow_dispatch` op 1 december 2026 om 19:44 UTC op merge-commit `96435dc`) is de eerste groene CI-run op die opbouw: 494 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 500, `passRate` 100, `flaky` 0, 456 761 ms op 1 worker. De 5-groene-runs-metric van `TESTPLAN.md` §11 staat daarmee op 1 van 5 op de 500-opbouw** — de datasuite-poort telt 24 tests, `npm run check` is groen, en run 93 (afgebroken in `Setup Node.js`) laat géén entry na: de history-stap heeft `if: !cancelled()`. Zie §15.13 en §17.
 
 ## 17. Diagnose bij een omgevingsfaal in de runner (1 december 2026)
 
 De CI-keten heeft twee uitvalrichten die niet uit de repo komen: de live host
 (preflight, §3) en de dependency-cache van de runner. De tweede is op 1 december 2026
-gemeten en damit is de triage een lijst geworden in plaats van een sessie.
+gemeten en daarmee is de triage een lijst geworden in plaats van een sessie.
 
 **Wat `cache: npm` doet.** `actions/setup-node@v7` cachi de npm-global-cache — de map
 die `npm config get cache` op de runner teruggeeft. De key is exact:
@@ -1329,9 +1329,9 @@ hoogst: ~2 runs per dag tegen ~150 MB per restore is ~300 MB per dag.
 | badge rood, dashboardkaarten groen | de badge toont de **laatste** run, de kaarten tonen de history — een cancelled run schrijft géén entry | dispatch een groene run; de statistiek is niet aangetast |
 | `Upload Lighthouse reports` op `success`, geen `lhci-reports` in de artifactlijst | `.lighthouseci/` staat in `.gitignore` en `hashFiles` laat gitignore-paden buiten de hash, dus de uploadstap is geen bewijskanaal | lees de runner-meetwaarden in de CI-log van de rapportstap `npm run perf:report`; de artifact is hier niet het bewijs (meten in runs 89, 91 en 94) |
 | `##[error]The operation was canceled.` in een stap van het `test`- of `perf`-job | het jobplafond `timeout-minutes` is berekend op de demand van de run: gemeten 17 min 13 s browserinstall (apt-spiegel op 148 kB/s), 5,6 min suite, ±2 min collect — de staart van het job (rapport, artifacts, history, commit) valt als eerste af | de tijdlijn in de raw log optellen vóór alles andere verdacht: job-start plus plafond is de cancel, en de demand is install + suite + Lighthouse + staart. Het plafond is een hang-guard, niet de afstemming op de gemiddelde run (`playwright.yml`-comment vóór `timeout-minutes`, §15.15) |
-| `Cache restored from key: playwright-browsers-Linux-X64-pw-<hash>` in `Restore Playwright browsers` | hit op de browsercache van `~/.cache/ms-playwright` — de CDN-download van de engines is damit af | niets; de apt-set van `--with-deps` draait wél, want die staat in `/usr` van de verse runner |
+| `Cache restored from key: playwright-browsers-Linux-X64-pw-<hash>` in `Restore Playwright browsers` | hit op de browsercache van `~/.cache/ms-playwright` — de CDN-download van de engines is daarmee af | niets; de apt-set van `--with-deps` draait wél, want die staat in `/usr` van de verse runner |
 | `Failed to restore: Egress is over the account limit` in `Restore Playwright browsers` | egress-quota van de cache-service op, in het `test`-job | de stap is niet-blokkerend (`continue-on-error`), dus de install draait vanaf de Playwright-CDN en de suite blijft groen; controleer de quota in Settings → Actions → Usage/Caches en let op de 10-GB-grens per repo (de browsers zijn ±533 MiB per key) |
-| rode datasuite-poort (`npm run test:ci-summary`) met `expect(received).toBeNull()` en een `Received`-waarde die een run-`runId` is, of een `runUrl`-vergelijking die `/actions/runs/<runId>` krijgt in plaats van `/actions/workflows/playwright.yml` | de harness van de datasuite verft de GitHub-omgeving van het `gate`-job door aan het kinderprocess, dus een case die "geen CI-omgeving" simuleert, meet de run van de runner in plaats van de valback van de producer — de site en de producer zijn er niet in geraakt | de omgeving van het kinderprocess filteren: de acht variabelen van `CI_LEAK_KEYS` uit `process.env` halen vóór de spawn (`cleanEnv()` in `playwright/tests/unit/perf-summary.spec.ts`), en de poort draaien met een gesimuleerde gate-omgeving als pariteitbewijs vóór de push (meten: 41/41, §15.16) |
+| rode datasuite-poort (`npm run test:ci-summary`) met `expect(received).toBeNull()` en een `Received`-waarde die een run-`runId` is, of een `runUrl`-vergelijking die `/actions/runs/<runId>` krijgt in plaats van `/actions/workflows/playwright.yml` | de harness van de datasuite erft de GitHub-omgeving van het `gate`-job door aan het kinderprocess, dus een case die "geen CI-omgeving" simuleert, meet de run van de runner in plaats van de valback van de producer — de site en de producer zijn er niet in geraakt | de omgeving van het kinderprocess filteren: de acht variabelen van `CI_LEAK_KEYS` uit `process.env` halen vóór de spawn (`cleanEnv()` in `playwright/tests/unit/perf-summary.spec.ts`), en de poort draaien met een gesimuleerde gate-omgeving als pariteitbewijs vóór de push (meten: 41/41, §15.16) |
 
 **De convenctie.** Een uitval van de cache, de host of de runner is een omgevingsfaal
 en geen site-defect (`DEFECT-LOG.md` §4, `TESTPLAN.md` §12.1). Een cancelled run laat
@@ -1342,7 +1342,7 @@ geregistreerde sessie van deze observatie.
 
 **De grens van de convenctie.** Een rode datasuite-gate is géén omgevingsfaal: die poort
 heeft geen host, geen browser, geen cache en geen netwerk nodig. De twee uitvallen van
-§15.16 stonden in de harness zelf, en een harness die de gate-omgeving doorverft maakt de
+§15.16 stonden in de harness zelf, en een harness die de gate-omgeving doorerft maakt de
 valback van een producer onmeetbaar. De scheidslijn is de oorzaak: de runner is buiten de
 repo, de harness staat in de repo en hoort dus bij de poort.
 
@@ -1350,5 +1350,5 @@ repo, de harness staat in de repo en hoort dus bij de poort.
 concludeerde `success` in 34 s: `Setup Node.js` 4 s zonder kwade melding, `npm ci` 7 s, de vier
 poorten en de datasuite-poort CIH-06/07/09 in 10 s. Het `test`-job draaide niet (`if: github.event_name
 != 'push'`), dus er is géén history-entry en de tellings op het dashboard bleven op run 94. De
-cache-brandprijs van de gate is damit opnieuw bevestigd: de restore is een hit en kost 4 s van de
+cache-brandprijs van de gate is daarmee opnieuw bevestigd: de restore is een hit en kost 4 s van de
 26 s gate-job (zie §15.14).

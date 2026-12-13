@@ -21,7 +21,7 @@ import { defineConfig, devices } from "@playwright/test";
 // De kijkmodus (npm run test:localVideo, of PW_VIEW=1 bij een eigen commando) laat
 // élke run een video, trace en screenshot achter, zodat ook een geslaagde test na te
 // kijken is. Zonder die vlag blijven de artefacten beperkt tot mislukkingen — dezelfde
-// lichte standaardrun als in de CI. De standaardconfig en de workflow blijven onverandert.
+// lichte standaardrun als in de CI. De standaardconfig en de workflow blijven onveranderd.
 const viewMode = !!process.env.PW_VIEW;
 
 export default defineConfig({
@@ -121,7 +121,7 @@ export default defineConfig({
       testDir: "./playwright/tests/unit",
     },
     {
-      // VIS-01: de visuele baselines, chromium-only — dezelfde rede als in de
+      // VIS-01: de visuele baselines, chromium-only — dezelfde reden als in de
       // standaardconfig: de baseline is één contract in één engine, niet drie.
       // Lokaal draait deze map met `npm run test:localVisual` (vergelijken) en
       // `npm run test:localVisual:update` (snapshot lokaal bijwerken, niet voor

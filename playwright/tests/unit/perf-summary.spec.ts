@@ -16,12 +16,12 @@
 // niet-gemeten scores, `conclusion`-valback `no-report` bij nul rapporten, dedup
 // op `runId`, het `--max`-kap en de decoding van `--lhdir`/`--history`/`--max`.
 //
-// Determinisme: vaste statistiek per LHR, vaste CI-omgeving per run, een schoonde
+// Determinisme: vaste statistiek per LHR, vaste CI-omgeving per run, een schone
 // erfenis van de omgeving van het testproces, en `retries: 0` via
-// `playwright.unit.config.ts`. De schoonde erfenis is het punt: het `gate`-job van
-// de CI verft de GitHub-variabelen door aan élke kinderprocess, dus een case die
+// `playwright.unit.config.ts`. De schone erfenis is het punt: het `gate`-job van
+// de CI erft de GitHub-variabelen door aan élke kinderprocess, dus een case die
 // "geen CI-omgeving" simuleert, meet zonder strip de echte run van de runner — de
-// gate-run op commit `7b4d5bd` was damit rood op CIH-12a en CIH-12i (zie
+// gate-run op commit `7b4d5bd` was daarmee rood op CIH-12a en CIH-12i (zie
 // `CI-PLAYWRIGHT-HISTORY.md` §15.16).
 
 import { spawnSync } from "node:child_process";
@@ -90,7 +90,7 @@ type PerfHistory = {
 
 /**
  * Eén LHR-stub met de standaardstatistiek van een groen rapport. De overrides
- * zijn de uitvalfont van de test: scores, metrics en runWarnings.
+ * zijn de fallback-waarden van de test: scores, metrics en runWarnings.
  *
  * @param overrides - De velden die van de standaard afwijken.
  * @returns De LHR-stub.
@@ -187,7 +187,7 @@ const CI_LEAK_KEYS = [
  *
  * De valkuil is `{ ...process.env, ...env }`: op de werkbom zijn er geen GitHub-
  * variabelen, dus de valback van de producer is daar meetbaar; in het `gate`-job
- * verft het testproces ze door, en de producer bouwt dan de run-URL van de
+ * erft het testproces ze door, en de producer bouwt dan de run-URL van de
  * runner-run. De filter houdt `PATH` en de systeemvariabelen intact, dus de spawn
  * werkt op de werkbom en op de runner.
  *
@@ -208,12 +208,12 @@ const cleanEnv = (extra: Record<string, string> = {}): Record<string, string> =>
 };
 
 /**
- * Draait de producer als kinderprocess met de eigen fixture en een schoonde
+ * Draait de producer als kinderprocess met de eigen fixture en een schone
  * omgeving.
  *
  * @param fixture - De tempfixture van de test.
  * @param env - De CI-omgevingsvariabelen van de run; leeg is een run zonder CI.
- * @param max - De `--max`-optie, als de test die varieert.
+ * @param max - De `--max`-optie, als de test die variatieieert.
  * @returns De exitstatus en de output van het kinderprocess.
  */
 const runProducer = (

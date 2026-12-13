@@ -110,7 +110,7 @@ body {
      deze regel is de min-content van zo'n woord breder dan de beschikbare
      kolom, en de pagina loopt dan horizontaal op een smalle viewport. De
      responsive-suite (RESP-01) meten de documentbreedte en viel in CI op de
-     runner, waar de system-uitvalfont breder is dan het lokale "Segoe UI". */
+     runner, waar het system-fallback-font breder is dan het lokale "Segoe UI". */
   overflow-wrap: break-word;
 }
 

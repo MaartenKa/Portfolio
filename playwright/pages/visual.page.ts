@@ -12,7 +12,7 @@ import { BasePage } from "./base.page";
  * contracten staan in RESP-01 (`responsive.page.ts`); deze suite duplicert die
  * asserts niet, want een baseline beweegt mee met de opmaak en niet met de markup.
  *
- * De baseline ontstaat op de runner: de uitvalfont van `ubuntu-latest` is de maat,
+ * De baseline ontstaat op de runner: het fallback-font van `ubuntu-latest` is de maat,
  * niet de lokale "Segoe UI" (`TESTPLAN.md` §6.3, en run 72 waar vier RESP-01-cases
  * op de runner faalden vóór de CSS-fix). Een lokaal gegenereerde baseline faalt dus
  * in de CI — de suite is er op gebouwd dat de runner de baseline schrijft.

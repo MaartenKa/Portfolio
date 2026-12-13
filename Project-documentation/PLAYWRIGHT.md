@@ -202,7 +202,7 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
   `testing.html` en de URL-link op `privacy.html`. Zonder die regel is hun min-content
   breder dan de beschikbare kolom, en de pagina loopt dan horizontaal op een smalle
   viewport. De responsive-suite (RESP-01) meet dat; in CI (run 72) faalden vier cases vóór
-  deze regel, op de runner met zijn bredere uitvalfont. Met de regel op `main` is run 73
+  deze regel, op de runner met zijn breder fallback-font. Met de regel op `main` is run 73
   groen op dezelfde runner (139/139).
 
 ## 5. Testautomatisering (`playwright/`)
@@ -348,7 +348,7 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
    staat in `ResponsivePage.expectViewportContract()`, niet in het test-lichaam.
    Page object: `pages/responsive.page.ts`.
    In CI (run 72) faalden de vier smalle viewport-cases op 500, 499, 390 en 320: de
-   runner-uitvalfont is breder dan het lokale "Segoe UI", dus overschreed de min-content
+   runner-fallback-font is breder dan het lokale "Segoe UI", dus overschreed de min-content
    van lange woorden en de URL-link de kolom. De site-CSS breekt die nu met
    `overflow-wrap: break-word` op `body`; de hertest is lokaal met een wide-font proxy op
    de lokale `docs/`-build (10 pagina's × 7 viewports, `scrollWidth == innerWidth`).

@@ -1,4 +1,4 @@
-﻿import { test } from "../../fixtures/test-fixtures";
+import { test } from "../../fixtures/test-fixtures";
 
 const FOOTER_LINKS = [
   { testId: "footer-contact", href: "contact.html", external: false },

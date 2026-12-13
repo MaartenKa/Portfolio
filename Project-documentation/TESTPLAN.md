@@ -44,7 +44,7 @@ op de site (skip-link, decoratieve `aria-hidden`-iconen, Nederlandse
 section-labels, placeholder-contrast en `forced-colors` fallback) zijn sinds
 november 2026 gedekt door de accessibility-suite: 24 tests in
 `accessibility.spec.ts` (A11Y-01…A11Y-04 + CIH-08a…e), in élke van de drie engineprojecten.
-Vlak **(4)** is damit gedekt: responsive (RESP-01, 8), accessibility (24), SEO (32),
+Vlak **(4)** is daarmee gedekt: responsive (RESP-01, 8), accessibility (24), SEO (32),
 content-integriteit (LINK-01/LINK-02/IMG-01, 11), visual-regression (VIS-01, 20 tests in
 het `visual`-project) en performance (PERF-01, Lighthouse CI op de 10 live pagina's) zijn
 sinds 30 november 2026 geautomatiseerd. Buiten de automatische dekking blijven de echte
@@ -221,7 +221,7 @@ checks**. De "unit-laag" wordt gedeeltelijk vervangen door directe DOM/ARIA-asse
   `playwright.unit.config.ts`. De suite telt **500 tests in 17 spec-bestanden**
   (152 browser-cases in élke van de drie engineprojecten `chromium`, `firefox` en `webkit`
   + 20 visual-tests in het `visual`-project + 24 datasuite: CIH-06/07, CIH-09, CIH-10 en de
-  security-datasuite) — `PLAN-CI-HISTORY-TESTS.md` §7 fase B is damit gebouwd, en de preflight
+  security-datasuite) — `PLAN-CI-HISTORY-TESTS.md` §7 fase B is daarmee gebouwd, en de preflight
   heeft nu eigen bewijs. De matrix is config: de datasuite telt één keer, de browser-cases
   per engine (§6.3).
 
@@ -309,7 +309,7 @@ uitgevoerde UAT.
   committed PNG-baselines in `visual.spec.ts-snapshots/`. De suite draait in het eigen
   `visual`-project, chromium-only: de baseline is één pixelcontract in één engine, niet
   drie, en de platform-set is de maat — `linux` uit de runner, `win32` uit de lokale loop
-  (§6.3: de uitvalfont is de omgeving). `automation.html` wordt met de CI-sectie-mock
+  (§6.3: het fallback-font is de omgeving). `automation.html` wordt met de CI-sectie-mock
   gemockt, zodat de baseline niet van de nightly-cijfers afhangt (§6.2).
 - **Performance:** **bestaand** (30 november 2026, fase 5): Lighthouse CI (`@lhci/cli` +
   `lhci.config.json`) meet de 10 live pagina's met de desktop-preset en assert
@@ -408,7 +408,7 @@ De concrete techniek bepaalt _hoe_ de tests worden afgeleid:
   voor het contactformulier staan als conditie-actietabel in §7.1 (regels R1–R8 met de
   F-cases), en de zes gebruikersflows zijn als scenario-tests gebouwd in §8.6
   (E2E-01…E2E-06, `playwright/tests/e2e/e2e.spec.ts`). De vroegere casolijst zonder
-  condities × acties is damit vervuld (audit `TEST-SUITE-STATUS.md` §4.2).
+  condities × acties is daarmee vervuld (audit `TEST-SUITE-STATUS.md` §4.2).
 
 ---
 
@@ -480,8 +480,8 @@ De concrete techniek bepaalt _hoe_ de tests worden afgeleid:
   `NAV_LINK_TEST_IDS` in dezelfde testdata.
 - **Font-metrics als environment-variabele (vinding uit RESP-01 in CI):** de check
   "geen horizontale scroll" vergelijkt `documentElement.scrollWidth` met `innerWidth`, en
-  de documentbreedte volgt uit de glyphbreedtes van de system-uitvalfont. De runner heeft
-  een bredere uitvalfont dan het lokale "Segoe UI", dus kan de min-content van een lang
+  de documentbreedte volgt uit de glyphbreedtes van het system-fallback-font. De runner heeft
+  een breder fallback-font dan het lokale "Segoe UI", dus kan de min-content van een lang
   onbreekbaar woord de kolom overschrijden: h1 "Automatiseren" op `automation.html`, h1
   "Laten we kennismaken" op `contact.html`, h2 "Van handmatig naar geautomatiseerd" op
   `testing.html` en de URL-link op `privacy.html`. De site-CSS breekt lange woorden en
@@ -734,7 +734,7 @@ hergebruikt.
 > **Bewijs:** `npx playwright test --list` telt 6 tests in dit spec-bestand (157 in
 > de hele suite, 12 spec-bestanden). Lokaal gemeten op 27 november 2026: 6/6 groen
 > en de suite 148/148 (`npm run test:local`, 1 worker, `retries: 0`, lokale `docs/`
-> op poort 8080). De E2E-laag vult damit de kern van de pyramide (§4) — de open
+> op poort 8080). De E2E-laag vult daarmee de kern van de pyramide (§4) — de open
 > regel in de audit (`TEST-SUITE-STATUS.md` §4.2) is gesloten. De eerste CI-run van
 > het productiebewijs is binnen: run 74 (de E2E-laag, 145/145) en run 76 (de volledige
 > 152-suite met de vier CIH-08-tests, 152/152 en `suiteTests` 152); run 77 is de eerste
@@ -800,7 +800,7 @@ impact: eerst de grootste functionele gap, dan non-functioneel, tenslotte polish
 |  6   | CI-keten (GitHub Actions, bestaand: `playwright.yml`): npm ci → typecheck → lint → html-validate → datasuite CIH-06/07/09/10/11/12 + security-datasuite (41 tests) → test → Lighthouse in het eigen `perf`-job, parallel aan het `test`-job, niet-blokkerend, met collect en assert als twee stappen, het rapport op de log van dat job, de perf-historie als eigen JSON met eigen bot-commit en de kaarten op het dashboard   | Playwright HTML-report, JSON-report, `lhci-reports` en CI-history als artifact; history op `main` gecommit; de browserinstall is **drie engines** (`--with-deps chromium firefox webkit`) sinds de matrix van 30 november 2026 — in runs 72 t/m 81 was die install Chromium-only, zoals de records meten; de history-**data** is gedekt door de datasuite CIH-06 (`npm run test:ci-summary`) vóór de browserinstall — in run 72 met die poort gedraaid (record `total = 139`, 135 geslaagd), en in run 73 groen met 139 geslaagd en `passRate` 100; de 152-suite draaide in run 76 (152/152) en de 157-suite in run 77 (157/157) en in de nightly in run 78, en `suiteTests` is in runs 75, 76, 77, 78 en 81 door de echte producer geschreven; run 81 (`workflow_dispatch`, 29 nov 2026) is de eerste CI-run van de 165-suite (165/165, `suiteTests` 165, `flaky` 0), met de gate-job mee op `success` en de failure-artefactenstap op `skipped`                                |
 |  7   | **Pre-deploy gate — gebouwd** (29 nov 2026: `gate`-job op de vier poorten, `push`-trigger op `main` met `paths`-filter, suite blijft nightly + dispatch) en **cross-browser — gebouwd** (30 nov 2026: drie engineprojecten `chromium`/`firefox`/`webkit` in beide configs, browserinstall van die drie engines in de CI). De exploratoire device-sessies staan nog open | Het gate-besluit is gesloten in §10.2, en het CI-bewijs is binnen in runs 79 en 80 (29 nov 2026: `gate` op `success`, `test` op `skipped`). De browser-coverage is gebouwd (§6.3, COMP-01 in §8.4): 151 browser-cases × 3 engines + 20 visual-tests + 17 datasuite = 490 tests, lokaal 484 geslaagd + 6 conditional skips + 0 faalden. De handmatige device-sessies staan als SES-04…SES-09 in `EXPLORATORY-LOG.md` §2; het CI-bewijs van de 470-opbouw is binnen in run 84, dat van de 490-opbouw staat open tot de eerste groene run met de `linux`-baselines. |
 | 8  | Showcase-media: video's van de suite op de portfolio-site, wanneer de portfolio-inrichting vastligt | Kijkmodus-artifacten uit §10.4 gekozen, als site-asset opgeslagen en ingebet op automation.html; de site-copy is bijgewerkt |
-| 9  | **E2E-laag: de zes gebruikersflows S1–S6 — af** (november 2026, E2E-01…E2E-06 in `playwright/tests/e2e/e2e.spec.ts`, page object `pages/flows.page.ts`) | Doel G14 in §2, zes cases in §8.6 met een plaats in de §15-traceability, de F-matrix als conditie-actietabel (§7.1), lokaal 6/6 en de suite 148/148 groen. De pyramide-kern (§4) is damit gevuld; het productiebewijs is binnen: run 76 draaide de 152-suite 152/152 in de CI en run 77 de 157-suite 157/157 (28 november 2026) |
+| 9  | **E2E-laag: de zes gebruikersflows S1–S6 — af** (november 2026, E2E-01…E2E-06 in `playwright/tests/e2e/e2e.spec.ts`, page object `pages/flows.page.ts`) | Doel G14 in §2, zes cases in §8.6 met een plaats in de §15-traceability, de F-matrix als conditie-actietabel (§7.1), lokaal 6/6 en de suite 148/148 groen. De pyramide-kern (§4) is daarmee gevuld; het productiebewijs is binnen: run 76 draaide de 152-suite 152/152 in de CI en run 77 de 157-suite 157/157 (28 november 2026) |
 
 ### 10.1 CI-pipeline (fase 6, in lijn met BestPractices §18)
 
@@ -824,7 +824,7 @@ jobs:
 > **Uitgevoerd (30 november 2026):** de workflow installeert de drie engines uit de matrix
 > — `npx playwright install --with-deps chromium firefox webkit` — want beide configs
 > definiëren de projecten `chromium`, `firefox` en `webkit` (`devices["Desktop Safari"]`).
-> De vroegere beperking — alle engines installeren bij één project — is damit opgelost
+> De vroegere beperking — alle engines installeren bij één project — is daarmee opgelost
 > (§10.3 punt 3, BESTPRACTICES §18, `CI-OVERVIEW.md` §3 en §12).
 >
 > **Gebouwd:** de vierde poort `npm run test:ci-summary` — CIH-06, de datasuite op
@@ -854,7 +854,7 @@ vallen. De `concurrency`-groep op `github.ref` blijft één writer op `main`.
 smoke-rol uit §5.4 ("bij elke build/deploy") blijft dus gedeeld, en de
 PR-reviewrol uit §13 blijft zonder PR-workflow: pushes gaan direct naar `main` en
 de history-commit komt van de bot. De G12-claim "vóór deploy gevalideerd" is
-damit waargemaakt voor de poorten, niet voor de suite. **Het CI-bewijs van de gate
+daarmee waargemaakt voor de poorten, niet voor de suite. **Het CI-bewijs van de gate
 is binnen in runs 79 en 80** (29 november 2026, de eerste twee `push`-runs op `main`
 na de gate-commit): in beide draaiden checkout, setup-node, `npm ci`, typecheck, lint,
 html-validate en de datasuite-poort op `success`, en stond het `test`-job op `skipped`.
@@ -869,13 +869,13 @@ documentatie-commits tussen de gate-commit en run 79 triggerden géén gate-run.
 | --- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | 1   | CI draait met `workers: 1`                                                           | De CI-run is niet parallel; `fullyParallel: true` betekent alleen dat tests parallel-draaibaar zijn ontworpen | Bewust; lokaal draait de suite met default workers                              |
 | 2   | `retries: 2` in CI; de smoke-set heeft `retries: 0`                                   | Een retry kan flakiness maskeren; smoke-hostfouten moeten juist failen                        | Bewust vangnet; een test die alleen via een retry slaagt telt als flaky (§12.1) |
-| 3   | `npx playwright install --with-deps chromium firefox webkit` — élke engine die de configs definiëren | De matrix kost downloadtijd en runnerbandbreedte (drie engines, 152 × 3 browser-cases). De var is niet Playwright maar de apt-spiegel van `--with-deps`: gemeten 15 min 43 s voor 139 MB gstreamer/gtk4/font-deps van de `firefox`- en `webkit`-set op 148 kB/s, tegen 18 s voor 533 MiB vanaf de Playwright-CDN — de Playwright-browsers zijn niet cachebaar via `actions/cache` voor dat deel, want de dep-set staat in `/usr` van een verse runner en niet in `~/.cache/ms-playwright` | **Actueel sinds 30 november 2026:** de vroegere beperking — alle engines installeren bij één project — was opgelost; nu zijn drie engines géén ruis meer, maar de deckingsvereiste van Compatibility (§6.3, COMP-01, BESTPRACTICES §17/§18). **Gemeten var op 2 december 2026:** de install steeg van 41 s naar 17 min 13 s, en het plafond van 25 min werd daarmee te laag voor de demand van ±24,5 min — het `test`-plafond is op 30 gezet en de Lighthouse-meting is naar het eigen `perf`-job verhuisd, zodat de staart van het suite-job niet langer als eerste afvalt (`CI-PLAYWRIGHT-HISTORY.md` §15.15) |
+| 3   | `npx playwright install --with-deps chromium firefox webkit` — élke engine die de configs definiëren | De matrix kost downloadtijd en runnerbandbreedte (drie engines, 152 × 3 browser-cases). De variatie is niet Playwright maar de apt-spiegel van `--with-deps`: gemeten 15 min 43 s voor 139 MB gstreamer/gtk4/font-deps van de `firefox`- en `webkit`-set op 148 kB/s, tegen 18 s voor 533 MiB vanaf de Playwright-CDN — de Playwright-browsers zijn niet cachebaar via `actions/cache` voor dat deel, want de dep-set staat in `/usr` van een verse runner en niet in `~/.cache/ms-playwright` | **Actueel sinds 30 november 2026:** de vroegere beperking — alle engines installeren bij één project — was opgelost; nu zijn drie engines géén ruis meer, maar de deckingsvereiste van Compatibility (§6.3, COMP-01, BESTPRACTICES §17/§18). **Gemeten variatie op 2 december 2026:** de install steeg van 41 s naar 17 min 13 s, en het plafond van 25 min werd daarmee te laag voor de demand van ±24,5 min — het `test`-plafond is op 30 gezet en de Lighthouse-meting is naar het eigen `perf`-job verhuisd, zodat de staart van het suite-job niet langer als eerste afvalt (`CI-PLAYWRIGHT-HISTORY.md` §15.15) |
 | 4   | **Opgelost 30 november 2026:** de upload-stap in het `test`-job draait `if: failure()` op `playwright/test-results/` (30 dagen), dus de trace, de screenshots en de video van een mislukking staan in de artifacts | Failure-debugging via trace is daarmee in CI mogelijk                                                                   | Bewijs: de eerste rode CI-run na de commit; de stap is `if: failure() && hashFiles('playwright/test-results/**') != ''`, dus bij een groene run draait hij niet                              |
 | 5   | Pre-deploy gate op de poorten, niet op de suite                                     | Een push naar `main` wordt op de vier poorten gevalideerd; de suite blijft nightly + dispatch, want die test de live site | **Besloten, gebouwd en in de CI bewezen** (§10.2; runs 79 en 80 — `gate` op `success` met alle acht stappen groen, `test` op `skipped`) |
 | 6   | Live host kan tijdelijk 5xx/timeout geven                                            | Smoke-tests kunnen als flaky worden geregistreerd als de host niet beschikbaar is                             | Mitigatie: `check:site`-preflight; `BasePage.gotoWithRetry()` voor smoke; hostfout telt als infra, niet als testflake |
 | 7   | De lokale Node is niet de runner-Node: `engines.node` is `>= 24.8.0 < 25`, de systeem-Node op de werkplaats is v22.16.0 | `html-validate@11.21.0` vraagt `^22.22.0 || >= 24.8.0`; npm print `EBADENGINE` voor het project en voor die package, en `npm run check` print de `globSync`-`ExperimentalWarning` van Node 22 — de poorten slagen wél, dus de meetrun is niet de CI-omgeving | **Gemeten en gezet op 2 december 2026:** de vier poorten zijn op de vloer gevalideerd met `npx -y node@24` (v24.23.0): typecheck, lint met `--max-warnings=0`, html-validate en de datasuite 24/24 groen. De permanente Node-zet is een gebruikerstap (`PLAN-DEPENDENCY-UPGRADES.md` §13); de CI is de gezaghebbende omgeving, want setup-node lost de range uit `package.json` op (§10.1) |
 | 8   | De drie acties in de workflow staan op SHA-pin (commit-SHA van de tag, versie als commentaar) | Een major-tag is verplaatsbaar, dus de code die de runner uitvoert kan buiten de repo veranderen; een pin is vast en de commentaar blijft leesbaar | **Uitgevoerd op 2 december 2026:** `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0 en `actions/upload-artifact` v7.0.2 in de negen stappen van `playwright.yml`; inputs, permissies en `node-version-file` zijn onveranderd. Het CI-bewijs is de eerste run na de commit (`PLAN-DEPENDENCY-UPGRADES.md` §14 punt 5) — de vierde actie, `actions/cache` v6.1.0, is op 3 december 2026 op dezelfde manier gepind |
-| 9   | De perf-historie `docs/data/perf-history.json` is de vijfde artifact, met een eigen schrijver in het `perf`-job | De Lighthouse-kaarten op het dashboard lezen een eigen JSON; twee schrijvers op één bestand konsten mekaar bij de push verstoren, dus de suite-history en de perf-history zijn gescheiden | **Gebouwd 3 december 2026:** `scripts/perf-summary.mjs`, de datasuite CIH-12 (9 tests in de gate-poort) en de render-tests CIH-13 (4 tests in élke engine); de bot-commit op het eigen bestand met `[skip ci]`; de visual-suite mockt de perf-route, dus de baseline van `automation.html` beweegt niet mee met de nightly |
+| 9   | De perf-historie `docs/data/perf-history.json` is de vijfde artifact, met een eigen schrijver in het `perf`-job | De Lighthouse-kaarten op het dashboard lezen een eigen JSON; twee schrijvers op één bestand konden mekaar bij de push verstoren, dus de suite-history en de perf-history zijn gescheiden | **Gebouwd 3 december 2026:** `scripts/perf-summary.mjs`, de datasuite CIH-12 (9 tests in de gate-poort) en de render-tests CIH-13 (4 tests in élke engine); de bot-commit op het eigen bestand met `[skip ci]`; de visual-suite mockt de perf-route, dus de baseline van `automation.html` beweegt niet mee met de nightly |
 | 10  | `actions/cache` op `~/.cache/ms-playwright` in het `test`-job, niet-blokkerend | De cache dekt de CDN-download van de browsers (gemeten 18 s voor 533 MiB), niet de apt-set van `--with-deps` — die staat in `/usr` van een verse runner, buiten de cache-map | **Toegevoegd 3 december 2026:** key op de Playwright-versie via `hashFiles('package-lock.json')`, dus een versie-bump is een miss en de post-step legt een nieuwe cache aan; een egress-quota-faal degradeert tot een warning en de install draait vanaf de CDN (`CI-PLAYWRIGHT-HISTORY.md` §17) |
 
 ### 10.4 Open taak: showcase-media (video's) op de portfolio
@@ -972,8 +972,8 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
     (`workflow_dispatch`, 30 november 2026 om 13:49 UTC) is de eerste CI-run van de 470-opbouw**:
     464 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100,
     5 m 58 s op 1 worker, met het `gate`-job mee op `success` — precies de documenteerde skips,
-    dus dit exit-criterium is damit in de CI bewezen. De vier RESP-01-cases die in run 72 op de
-   smalle viewports faalden door de bredere runner-uitvalfont zijn opgeheven; de CSS-fix
+    dus dit exit-criterium is daarmee in de CI bewezen. De vier RESP-01-cases die in run 72 op de
+   smalle viewports faalden door het bredere runner-fallback-font zijn opgeheven; de CSS-fix
    (`overflow-wrap: break-word` op `body`) staat op `main` en run 73 bevestigt dat.
    **De 490-opbouw had geen CI-bewijs toen de criteria werden geherformuleerd:** de
    stabiliteitsmetriek telt runs met dezelfde opbouw, dus de 1-van-5 van run 84 (470-opbouw)
@@ -987,7 +987,7 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
    (`workflow_dispatch` om 09:37 UTC, 1 december 2026, met de input `update_baselines`) is de
    eerste groene suite-run op de 490-opbouw**: **484 geslaagd, 6 conditional skips, 0 faalden**,
    `flaky` 0, `passRate` 100, `suiteTests` 490, 7,5 min op 1 worker, gate en preflight
-   `success`. De 490-telling staat damit op **1 van 5**. De site zelf bleef in élke van die
+   `success`. De 490-telling staat daarmee op **1 van 5**. De site zelf bleef in élke van die
    runs groen: de uitval was de baseline-set, niet de markup — dezelfde 20 tests waren lokaal
    20/20 groen.
     **De opbouw is op 1 december 2026 veranderd naar 500 tests in 17 spec-bestanden**
@@ -1005,7 +1005,7 @@ moeten definitief zijn; dan wordt deze taak uitgevoerd. Nu is er de taakomschrij
     die opbouw staat op **1 van 5** en vier groene runs volgen, per nightly (cron `17 18 * * *`)
     of dispatch. Run 93 (afgebroken in `Setup Node.js` met de cache-egress-quota) laat géén entry
     na en telt niet mee, want de history-stap heeft `if: !cancelled()`. Dit exit-criterium is
-    damit in de suite én in de CI bewezen, met de vier runs van de 500-opbouw nog open.
+    daarmee in de suite én in de CI bewezen, met de vier runs van de 500-opbouw nog open.
 3. **Geen blokkerende of hoge defects** in de gedekte gebieden; bekende
    niet-blokkerende issues zijn gedocumenteerd. De sitemap/robots-contradictie (SEO-04)
    en de compacte-layout-dekking (8 van de 10 pagina's hebben `.button`-elementen) zijn
@@ -1134,7 +1134,7 @@ Na de laatste run van een release-target worden vastgelegd:
 - de flaky-analyse (tests die alleen via een retry slaagden);
 - de open defecten met severity en workaround;
 - de actuele traceabilitytabel (§15), inclusief welke cases **Bestaand** zijn;
-- lessons learned en de reden van een planwijziging; bij een volgende release
+- lessons learned en de redenn van een planwijziging; bij een volgende release
   wordt de planversie in de kop van dit document bijgewerkt.
 
 De closure-log staat als §8 in `TEST-SUITE-STATUS.md`, de sessies en de open
@@ -1238,7 +1238,7 @@ werk, niet als bewijs.
 | F7 | `contact-functional.spec.ts` | `F7: speciale tekens worden geaccepteerd` |
 | F10 | `contact-functional.spec.ts` | `F10: browser back na redirect werkt` |
 | F8a, F8b | `contact-functional.spec.ts` | `F8a: de submit-guard staat niet op bij een ongeldige submit`; `F8b: de dubbele submit-actie levert maximaal één POST op` |
-| F8c, F8d, F8e | `contact-functional.spec.ts` | `F8c: de maxlength-limieten staan in het formulier`; `F8d: de limietwaarden vullen het formulier volledig`; `F8e: bericht boven de limiet wordt afgekapte tot de limiet` |
+| F8c, F8d, F8e | `contact-functional.spec.ts` | `F8c: de maxlength-limieten staan in het formulier`; `F8d: de limietwaarden vullen het formulier volledig`; `F8e: bericht boven de limiet wordt afgekapt tot de limiet` |
 | CIH-01 | `ci-history-functional.spec.ts` | `laatste-run kaarten tonen de nieuwste CI-run` |
 | CIH-02 | `ci-history-functional.spec.ts` | `aggregate kaarten poolen alle runs en de ratio is Σ passed / Σ total` |
 | CIH-03 | `ci-history-functional.spec.ts` | `geschiedenis toont een rij per run met een werkende run-link` |
@@ -1269,7 +1269,7 @@ werk, niet als bewijs.
 | SEC-02, SEC-04 | `unit/security.spec.ts` | `SEC-02: elke HTML-pagina sluit indexering uit en robots.txt verbiedt de site`; `SEC-04: geen secret-patronen in de site-publicatie` |
 | CIH-10a…e | `unit/view-tests.spec.ts` | `CIH-10a: de argumenten zijn de local-config met de extra filters in volgorde`; `CIH-10b: de omgeving zet PW_VIEW op 1 en behoudt de bestaande variabelen`; `CIH-10c: de exit-status van het kind is de exit-code van de wrapper`; `CIH-10d: een proces dat niet start geeft de melding en exit 1`; `CIH-10e: een import van de module start géén Playwright-run` |
 
-> De suite is damit compleet voor de niet-functionele doelen: VIS-01 staat sinds
+> De suite is daarmee compleet voor de niet-functionele doelen: VIS-01 staat sinds
 > 30 november 2026 in de tabel en PERF-01 is een CI-meting, geen Playwright-test. F8 is op
 > 28 november 2026 gebouwd en staat sindsdien in deze tabel. De tabel beschrijft de bestaande suite — inclusief de non-functionele suites
 > uit stap 2 (RESP-01, SEO-01…04, LINK-01/LINK-02/IMG-01) en de accessibility-suite.

@@ -178,7 +178,7 @@ het alternatief; het is niet gekozen, omdat die cases dan buiten de suite-tellin
 de traceability vallen. CIH-09 is op 30 november 2026 op dezelfde wijze gebouwd: 8 tests in
 `playwright/tests/unit/site-check.spec.ts` op de preflight `scripts/site-check.mjs`, in
 dezelfde poort `npm run test:ci-summary` en hetzelfde browserloze `unit`-project, met een
-localhost-stub in de test zelf als bron van de statussen - de telling is damit 165 tests in
+localhost-stub in de test zelf als bron van de statussen - de telling is daarmee 165 tests in
 13 files.
 
 ## 8. Openstaande kleine punten
@@ -215,11 +215,11 @@ Volgorde die werkt, met de cache in gedachten (`CI-PLAYWRIGHT-HISTORY.md` §14):
 **Uitgevoerd op 28 november 2026, langs runs 75 en 76:** de JSON op `main` telt 30 entries met
 `runNumber 76` als nieuwste en `suiteTests` in de entries van runs 75 (148) en 76 (152). De
 bot-commit en de Pages-deploy volgden direct, en `automation.html` toont "Suite omvang" 152
-tests uit de producer-waarde. Het protocol is damit gesloten voor schema v2. De nightly in
+tests uit de producer-waarde. Het protocol is daarmee gesloten voor schema v2. De nightly in
 run 78 (28 november 2026 om 23:41 UTC, commit `2df3710`, 157/157, `suiteTests` 157) en run 81
    (29 november 2026 om 20:53 UTC, 165/165, `suiteTests` 165, `flaky` 0, `passRate` 100) zijn nu
    de
-nieuwste entries; het protocol was damit ook op de 157- en op de 165-suite bevestigd.
+nieuwste entries; het protocol was daarmee ook op de 157- en op de 165-suite bevestigd.
 
 Voor werk vóór deploy: `playwright.local.config.ts` (zie `PLAYWRIGHT.md` §7).
 

@@ -39,7 +39,7 @@ test.describe("Accessibility test – Toetsenbordnavigatie (A11Y-01)", () => {
   // De engine-neutrale kern van het tabcontract: de markupvolgorde van de
   // focusbare elementen is in élke engine gelijk, en dat is wat de site moet
   // halen. De focus-indicator wordt op de skip-link gemeten, dus op een element
-  // dat in élke engine focuikbaar is.
+  // dat in élke engine focusbaar is.
   test("A11Y-01: de focusbare elementen volgen de markupvolgorde op de homepage", async ({
     a11yPage,
   }) => {

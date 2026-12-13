@@ -44,7 +44,7 @@ on:
 
   # Handmatig starten via GitHub Actions, met de vlag voor de VIS-01-baselines.
   # De nightly schrijft nooit een baseline: de baseline-stand is een expliciete,
-  # bewuste handeling op de runner, waar de uitvalfont de maat is (`TESTPLAN.md`
+  # bewuste handeling op de runner, waar het fallback-font de maat is (`TESTPLAN.md`
   # §8.4 en §6.3). Zie de stap `Regenerate VIS-01 baselines` in het `test`-job.
   workflow_dispatch:
     inputs:
@@ -157,16 +157,16 @@ jobs:
     # Beschermt tegen een run die door een haperende browserdownload of een
     # vastgelopen suite tegen de 60-minutenlimiet van GitHub aanloopt: het plafond is
     # een hang-guard, niet de afstemming op de gemiddelde run. De limiet was op 25
-    # gezet met de gemekte optelsom suite 457 s + browsers 41 s + Lighthouse 120 s.
+    # gezet met de gemaakte optelsom suite 457 s + browsers 41 s + Lighthouse 120 s.
     # Die som is op 2 december 2026 gemeten als onjuist: de browserinstall steeg van
     # 41 s naar 17 min 13 s, waarvan 15 min 43 s apt-get-download van 139 MB aan
     # gstreamer/gtk4/font-deps voor `firefox` en `webkit` op een spiegel met
-    # 148 kB/s. De Playwright-CDN deed 533 MiB in 18 s — de var is de spiegel, niet
+    # 148 kB/s. De Playwright-CDN deed 533 MiB in 18 s — de variatie is de spiegel, niet
     # Playwright. Daarmee is de demand 1 + 17,2 + 5,6 + staart ≈ 24,5 min: boven 25,
     # en de staart van het job (PERF-01, rapport, artifacts, history, commit) viel als
     # eerste af. De LHCI-meting is uit dit job gehaald naar het `perf`-job hieronder,
     # dus de demand hier is install + suite + suite-artifacts: het plafond is op 30
-    # gezet — boven de observed var van de spiegel, met de eigen `globalTimeout` van
+    # gezet — boven de gemeten variatie van de spiegel, met de eigen `globalTimeout` van
     # 10 minuten in `playwright.config.ts` als de eerste afbakening van de suite.
     timeout-minutes: 30
 
@@ -221,7 +221,7 @@ jobs:
       # Playwright-versie uit `package-lock.json`, dus een versie-bump is een miss
       # en de post-step legt een nieuwe cache aan. De retentie is één run per dag.
       # De 139 MB apt-set van `--with-deps` staat in `/usr` van een verse runner,
-      # buiten de cache-map, dus die var (gemeten 15 min 43 s op 148 kB/s) wordt
+      # buiten de cache-map, dus die variatie (gemeten 15 min 43 s op 148 kB/s) wordt
       # hier niet gedekt — de cache wint de CDN-tijd, niet de spiegel.
       # `continue-on-error: true`: een egress-quota-faal van de cache-service is
       # een omgevingsfaal, geen suite-faal — dezelfde vangnet-architectuur als de
@@ -238,7 +238,7 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox webkit
 
-      # VIS-01: de baselines moeten op de runner ontstaan, want de uitvalfont van
+      # VIS-01: de baselines moeten op de runner ontstaan, want het fallback-font van
       # `ubuntu-latest` is de maat — niet de lokale "Segoe UI". De vier RESP-01-cases
       # van run 72 faalden op de runner vóór de CSS-fix: de omgeving is de variabele,
       # niet de markup (`TESTPLAN.md` §6.3). Alleen op een expliciete dispatch met de
@@ -347,8 +347,8 @@ jobs:
   # De meting heeft géén Playwright en géén browserinstall nodig: `ubuntu-latest` heeft
   # Google Chrome, en LHCI gebruikt die system Chrome. Daarmee is de demand van dit job
   # ~1 min setup + ~2 min collect van tien pagina's + assert + rapport + upload: het
-  # plafond van 15 min is de hang-guard, en de apt-var van het `test`-job raakt hier
-  # niets. De niet-blokkerende semantics blijven: `continue-on-error` op collect en
+  # plafond van 15 min is de hang-guard; de apt-installatie van het `test`-job
+  # speelt hier geen rol. De niet-blokkerende semantics blijven: `continue-on-error` op collect en
   # assert, dus een rode assert of een afgebroken collect laat het job groen met een
   # warning-annotatie op de checklijst — een signaal dat nu in de checklijst staat, waar
   # het in het `test`-job in de log verdween. De meetwaarden staan in de log van dit job
@@ -426,7 +426,7 @@ jobs:
       # De perf-historie: `scripts/perf-summary.mjs` schrijft een **eigen** JSON,
       # `docs/data/perf-history.json`. De suite-history in het `test`-job heeft een
       # eigen schrijver, dus er is geen schrijfrace op één bestand — twee jobs die
-      # dezelfde JSON committen, konsten mekaar bij de push verstoren
+      # dezelfde JSON committen, konden mekaar bij de push verstoren
       # (`CI-PLAYWRIGHT-HISTORY.md` §16). De stap draait ook na een deelcollect: de
       # entry toont dan `pagesMeasured` en `complete: false` als meetbaar resultaat,
       # niet als leeg. De perf-kaarten op `automation.html` lezen deze JSON, en de

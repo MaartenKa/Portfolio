@@ -1,4 +1,4 @@
-﻿import { test } from "../../fixtures/test-fixtures";
+import { test } from "../../fixtures/test-fixtures";
 import {
   AT_LIMIT_CONTACT,
   BOUNDARY_CONTACT,
@@ -191,12 +191,12 @@ test.describe("Contactpagina - functionele tests", () => {
       await formwardMock.expectPostedLength("message", MESSAGE_MAX_LENGTH);
     });
 
-    test("F8e: bericht boven de limiet wordt afgekapte tot de limiet", async ({
+    test("F8e: bericht boven de limiet wordt afgekapt tot de limiet", async ({
       contactPage,
       formwardMock,
     }) => {
       // Eén teken boven de limiet: `fill()` omzeilt de maxlength, dus de afkapping
-      // is meetbaar door te typen. De POST draagt het afgekapte bericht.
+      // is meetbaar door te typen. De POST draagt het afgekapt bericht.
       await contactPage.fillForm(AT_LIMIT_CONTACT);
       await contactPage.typeMessage(EXCESS_CHAR);
       await contactPage.expectMessageLength(MESSAGE_MAX_LENGTH);

@@ -456,10 +456,10 @@ Installeer alleen browsers die de pipeline daadwerkelijk nodig heeft.
 > `playwright.config.ts` en `playwright.local.config.ts` de projecten `chromium`, `firefox`
 > en `webkit` kennen (compatibiliteitsmatrix, `TESTPLAN.md` §6.3 en §8.4 COMP-01, gebouwd
 > 30 november 2026). De vroegere beperking — alle engines bij één project — is opgelost; de
-> rule "installeer alleen wat de pipeline nodig heeft" is damit onveranderd, want de matrix
+> rule "installeer alleen wat de pipeline nodig heeft" is daarmee onveranderd, want de matrix
 > is nu de deckingsvereiste van Compatibility. Zie `TESTPLAN.md` §10.1 en §10.3 punt 3.
 
-De runner is niet de lokale machine: de system-uitvalfont is er breder. Een layout-assert
+De runner is niet de lokale machine: het system-fallback-font is er breder. Een layout-assert
 op documentbreedte ("geen horizontale scroll") is environment-gevoelig, dus een groene
 live-run op eigen machine is geen bewijs voor CI. Reproduceer de CI-stand lokaal door een
 brede font te forceren — `page.addStyleTag` met `* { font-family: Verdana, sans-serif
@@ -470,12 +470,12 @@ assert: de check die hier faalde, vond een echt mobiel defect. De fix staat op `
 run 73 draaide 139/139 groen op dezelfde runner.
 
 Gebruik Linux voor CI waar mogelijk (goedkoper en sneller). Schaal parallelism bewust via workers/sharding; een conservatieve default is één worker voor stabiliteit.
-> **Projectstatus — de var van de browserinstall (gemeten 2 december 2026 in de raw log van
+> **Projectstatus — de variatie van de browserinstall (gemeten 2 december 2026 in de raw log van
 > de nightly):** de regel "installeer alleen wat de pipeline nodig heeft" is uitvoerd —
 > drie engines, drie projecten — maar de *kosten* van de install zijn niet de Playwright-
 > downloads: 533 MiB vanaf de CDN deed 18 s, de apt-set van `--with-deps` deed 15 min 43 s
 > voor 139 MB aan gstreamer/gtk4/font-deps van de `firefox`- en `webkit`-set op een spiegel
-> met 148 kB/s. Daarmee is `timeout-minutes` een hang-guard boven de var van die spiegel,
+> met 148 kB/s. Daarmee is `timeout-minutes` een hang-guard boven de variatie van die spiegel,
 > niet een budget dat op de gemiddelde run wordt afgestemd: het `test`-plafond is op 30
 > gezet en de Lighthouse-meting is naar het eigen `perf`-job verhuisd, dat géén
 > browserinstall nodig heeft omdat `ubuntu-latest` Google Chrome heeft. De regel is er niet
@@ -956,7 +956,7 @@ Dezelfde hulp-config kent een kijkmodus met de env-vlag `PW_VIEW=1`
 kijken is. `retain-on-failure` verwijdert de video van de geslaagde runs; er is dan
 niets te kijken. De standaardrun blijft die lichte variant. Artifacten staan in
 `playwright/test-results/` (gitignore-gebied) en als bijlage in het HTML-rapport;
-de CI en de `report.json`-flow (`CI-PLAYWRIGHT-HISTORY.md §11.3`) blijven onverandert.
+de CI en de `report.json`-flow (`CI-PLAYWRIGHT-HISTORY.md §11.3`) blijven onveranderd.
 
 ## 36. Commentaar en documentatie
 
@@ -1092,11 +1092,11 @@ Conventies voor de twee meetbare nicht-functionele practiceen uit fase 5.
 - **De platform-set is de maat, niet de intentie.** Snapshotnamen dragen het platform
   (`<naam>-visual-<platform>.png`). De `linux`-set ontstaat op de runner, de `win32`-set
   lokaal; gemengde sets vergelijken is een klassieke valstrik van `toHaveScreenshot`.
-  De uitvalfont is de omgeving, niet de markup (zie §18 en `TESTPLAN.md` §6.3). De valstrik is
+  Het fallback-font is de omgeving, niet de markup (zie §18 en `TESTPLAN.md` §6.3). De valstrik is
   gemeten: de eerste suite-run op de 490-opbouw viel uit op élke van de 20 visual-tests met `A
   snapshot doesn't exist … writing actual` op de ontbrekende `linux`-set, terwijl dezelfde 20
   lokaal groen draaiden. Leg élke set op het platform waar hij gaat vergelijken — de runner-set
-  op de runner, de lokale set lokaal — en is damit gesloten: run 89 (1 december 2026,
+  op de runner, de lokale set lokaal — en is daarmee gesloten: run 89 (1 december 2026,
   dispatch-vlag `update_baselines`) legde de `linux`-set op de runner, en de suite vergelijkt
   sindsdien groen in CI (484 geslaagd, 6 conditional skips, 0 faalden, `suiteTests` 490).
 - **Determinisme vóór de snapshot:** `colorScheme` en `reducedMotion` vastzetten in
@@ -1136,17 +1136,17 @@ Conventies voor de twee meetbare nicht-functionele practiceen uit fase 5.
   falen.
 - **Een jobplafond is een hang-guard, niet de budgetplanning.** Het plafond is er om een
   haperende download of een vastgelopen suite af te kappen. Het is niet het middel om de
-  run dentroeds te laten passen: de var in de browserinstall was gemeten 41 s en
+  run binnen de tijd te laten passen: de variatie in de browserinstall was gemeten 41 s en
   17 min 13 s op dezelfde config, dus een plafond op de gemiddelde run is een gok. Verminder
-  de demand (bewaar wat niet-var is, haal niet-blokkerende metingen uit het kritieke pad),
-  en zet het plafond boven de observed var van de resterende componenten.
+  de demand (bewaar wat niet-variabel is, haal niet-blokkerende metingen uit het kritieke pad),
+  en zet het plafond boven de gemeten variatie van de resterende componenten.
 
 - **Een niet-blokkerende meting mag op het dashboard staan, als de rapportage een eigen
   bron en één schrijver heeft.** De perf-meting is geen gate, maar de meetwaarden horen wel
   bewijsbaar te zijn: `scripts/perf-summary.mjs` schrijft `docs/data/perf-history.json`, en
   het `perf`-job is de enige schrijver van dat bestand. De suite-history in het `test`-job
   heeft een eigen schrijver, dus er is geen schrijfrace op één JSON — twee jobs die
-  dezelfde file committen, konsten mekaar bij de push verstoren. De kaarten tonen expliciet
+  dezelfde file committen, konden mekaar bij de push verstoren. De kaarten tonen expliciet
   `pagesMeasured` van `10`, niet alleen de scores, en de notering poolt het venster op
   complete en clean runs: de niet-blokkerende status is een signaal in de data, niet in de
   check. De visual-suite mockt de perf-route, dus de pixelbaseline van de dashboardpagina

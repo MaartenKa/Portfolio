@@ -1,4 +1,4 @@
-﻿# CI/CD Playwright — overzicht in gewone taal
+# CI/CD Playwright — overzicht in gewone taal
 
 > **Doel van dit bestand:** het CI/CD-proces van deze repo uitleggen zoals je het aan
 > een collega uitlegt die er voor het eerst naar kijkt: wat er gebeurt, waarom, en
@@ -54,7 +54,7 @@ bijhouden" én "site publiceren".
 | Uitvoerder | Playwright via `npm run test` | Opent Chromium en draait de suite op de live site |
 | Verslaggever | HTML- en JSON-reporter | HTML-rapport voor mensen, JSON voor machines |
 | Rekenmeester | `scripts/ci-summary.mjs` | Maakt van én run én rij in het dagboekje |
-| Baselines | de twee stappen `Regenerate VIS-01 baselines` en `Commit VIS-01 baselines` in het `test`-job, op de dispatch-input | Herbouwen de VIS-01-baselines op de runner (de uitvalfont is de maat) en commiten; de nightly schrijft nooit een baseline |
+| Baselines | de twee stappen `Regenerate VIS-01 baselines` en `Commit VIS-01 baselines` in het `test`-job, op de dispatch-input | Herbouwen de VIS-01-baselines op de runner (het fallback-font is de maat) en commiten; de nightly schrijft nooit een baseline |
 | Drempelmeter | het `perf`-job: `npm run perf:collect` + `npm run perf:assert` (Lighthouse CI, `lhci.config.json`) | Meet de 10 live pagina's en assert de drempels uit `TESTPLAN.md` §5.2 — niet-blokkerend (`continue-on-error`), parallel aan de suite, met de rapporten als artifact; de drempelset zelf wordt getest door CIH-11 in de gate |
 | Postbode | `git`-stap als `github-actions[bot]` | Zet de JSON terug op `main`, zodat Pages publiceert |
 
@@ -112,7 +112,7 @@ bijhouden" én "site publiceren".
    `TESTPLAN.md` §6.3 en §8.4 COMP-01).
  8a. **Baselines (alleen op de dispatch-input `update_baselines`)** — `npx playwright test
     -c playwright.config.ts --project=visual --update-snapshots` op de runner, dan de commit
-    `chore(visual): update VIS-01 baselines [skip ci]`. De uitvalfont van de runner is de
+    `chore(visual): update VIS-01 baselines [skip ci]`. Het fallback-font van de runner is de
     maat, dus de `linux`-set ontstaat hier — niet op een lokale machine (`TESTPLAN.md` §6.3).
 9. **Tests** — `npm run test` → `playwright test`. De suite gaat naar
    `https://maartenka.github.io/Portfolio/`, dus de live site en niet lokaal.
@@ -167,7 +167,7 @@ bijhouden" én "site publiceren".
        De bot-commit op dit bestand eindigt op `[skip ci]`, en het `paths`-filter van de
        gate sluit `docs/data/**` uit — dus deze push opent de gate niet. De suite-history
        heeft een eigen schrijver in het `test`-job: twee schrijvers op één bestand
-       konsten mekaar bij de push verstoren, dus de twee JSON's zijn gescheiden.
+       konden mekaar bij de push verstoren, dus de twee JSON's zijn gescheiden.
 12. **Dagboekje vullen** — `node scripts/ci-summary.mjs`, met
     `CI_SUMMARY_STATUS: ${{ job.status }}` in de environment.
 13. **Terugsturen** — de bot commit `chore(ci): update Playwright history [skip ci]`
@@ -235,7 +235,7 @@ en **met welke rechten**.
   vier artifact-uploads (de vierde alleen bij een failure) → history-script → commit/push. De suite draait dus op
   nightly en dispatch, niet op een push: die test de live site, en die site
   staat pas na de Pages-deploy van de commit. `timeout-minutes: 30` — de hang-guard
-  boven de gemeten var van de apt-spiegel van `--with-deps` (17 min 13 s op 2 december
+  boven de gemeten variatie van de apt-spiegel van `--with-deps` (17 min 13 s op 2 december
   2026, tegen de dokumenteerde 41 s).
 - Job `perf` (`needs: gate`, `if: github.event_name != 'push'`, `timeout-minutes: 15`):
   checkout → setup-node → `npm ci` → `check:site` → de Chrome-control → `npm run
@@ -321,7 +321,7 @@ tussen de CI en de site.
 #### `docs/data/perf-history.json` — het dagboekje van de meting
 
 Het tweede CI-resultaat in de repo, geschreven door het `perf`-job. De suite-history en
-de perf-history zijn twee bestanden met elk één schrijver, damit de twee jobs mekaar bij
+de perf-history zijn twee bestanden met elk één schrijver, daarmee de twee jobs mekaar bij
 de push niet verstoren (`CI-PLAYWRIGHT-HISTORY.md` §16).
 
 ```json
@@ -648,7 +648,7 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    CIH-10-bouw van 1 december 2026).
    De CI-cijfers van run 72 toonden de 139-suite op de
    runner met 135 geslaagd en 4 faalden — de RESP-01 op de smalle viewports (500, 499, 390
-   en 320), door de bredere runner-uitvalfont; na de CSS-fix is dat in run 73 omgezet naar
+   en 320), door het bredere runner-fallback-font; na de CSS-fix is dat in run 73 omgezet naar
    139 geslaagd en 0 faalden. Run 75 is de eerste CI-run met een `suiteTests`-entry (148/148)
    en run 76 is de eerste CI-run van de 152-suite: 152/152, `suiteTests` 152, en run 77 is
    de eerste CI-run van de 157-suite: 157/157, `suiteTests` 157; de nightly in run 78
@@ -691,7 +691,7 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    geslaagd, 0 faalden en `passRate` 100, run 75 met `suiteTests` 148, run 76 met
    `suiteTests` 152, run 77 met `suiteTests` 157, run 78 met `suiteTests` 157, run 81 met `suiteTests` 165, run 82 met `suiteTests` 165 (nightly) en run 84 met `suiteTests` **470** —
     de eerste CI-run van de 165-suite (165/165, `flaky` 0, `passRate` 100, `workflow_dispatch` op
-    29 november 2026), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`). **Run 89 is de eerste groene suite-run van de 490-opbouw** (484 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 490, `flaky` 0, 7,5 min, dispatch met de vlag `update_baselines`) en **run 94 de eerste van de 500-opbouw** (494 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 500, `flaky` 0, `passRate` 100, 456 761 ms op 1 worker, gate en preflight mee op `success`) — de 5-groene-runs-metric van `TESTPLAN.md` §11 staat damit op **1 van 5** op de 500-opbouw.
+    29 november 2026), en **run 84 is de eerste CI-run van de 470-opbouw** (464 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 470, `flaky` 0, `passRate` 100, 5 m 58 s op 1 worker, gate mee op `success`). **Run 89 is de eerste groene suite-run van de 490-opbouw** (484 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 490, `flaky` 0, 7,5 min, dispatch met de vlag `update_baselines`) en **run 94 de eerste van de 500-opbouw** (494 geslaagd + 6 conditional skips + 0 faalden, `suiteTests` 500, `flaky` 0, `passRate` 100, 456 761 ms op 1 worker, gate en preflight mee op `success`) — de 5-groene-runs-metric van `TESTPLAN.md` §11 staat daarmee op **1 van 5** op de 500-opbouw.
 7. **De suite draait tegen de live site.** Nieuwe UI-tests slagen pas ná deploy plus
    de cache-periode uit §11. Voor lokaal werk aan `docs/` staat er een vaste
    hulpm-config in de repo: `playwright.local.config.ts` (`npm run test:local`,

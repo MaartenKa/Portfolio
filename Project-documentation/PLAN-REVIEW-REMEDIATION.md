@@ -53,7 +53,7 @@ samen groen zijn. De agent commit niet; de werkbom blijft voor review staan.
 | F-18 | **Middel** | Hardcoded host | `playwright.config.ts`, `lhci.config.json` en scripts hardcoden de live host; `SITE_BASE_URL` wordt niet overal gebruikt. | R-18 |
 | F-19 | **Middel** | Coverage-gaten | `card-link-scrum`, `cta-projects-bottom`, E2E-04-start, form-action en F10-reset zijn niet of niet juist gedekt. | R-19 |
 | F-20 | **Laag/Middel** | SEO/portfolio-spanning | Alle pagina’s noindex; robots `Disallow: /`; sitemap publiceert 8 pagina’s. Bewuste keuze, maar productmatig beperkend. | R-20 |
-| F-21 | **Laag** | Taal- en formaatartefacten | `damit`, `bekerking`, `onverandert`, `focuikbaar`, `afgekapte`; `test-data.ts` heeft lege regels tussen vrijwel elke regel. | R-21 |
+| F-21 | **Laag** | Taal- en formaatartefacten | `daarmee`, `beperking`, `onveranderd`, `focusbaar`, `afgekapt`; `test-data.ts` heeft lege regels tussen vrijwel elke regel. | R-21 |
 
 
 ## 4. Backlog
@@ -82,7 +82,7 @@ Status: `open`, `in uitvoering`, `geblokkeerd`, `klaar`, `geannuleerd`.
 | R-18 | F-18 | C | Middel | — | open |
 | R-19 | F-19 | C | Middel | — | open |
 | R-20 | F-20 | D | Laag/Middel | — | open |
-| R-21 | F-21 | D | Laag | — | open |
+| R-21 | F-21 | D | Laag | — | klaar |
 
 ### 4.1 Taken en acceptatie
 
@@ -190,6 +190,7 @@ Het plan is af als:
 | Datum | Wijziging |
 | --- | --- |
 | 12 december 2026 | v1.0: review, F-01…F-21, R-01…R-21, batches en validatie vastgelegd. Code nog niet gewijzigd. |
+| 12 december 2026 | R-21 uitgevoerd: `test-data.ts` genormaliseerd, BOM’s verwijderd, terugkerende taal-/formaatartefacten in docs en comments gecorrigeerd; `npm run check`, `npm run build`, `test:ci-summary` 41/41 en `--list` 532/19 groen. |
 
 
 ## 10. Detailbewijs per bevinding
@@ -369,8 +370,8 @@ in spanning. Fix: productbeslissing expliciet maken of indexatie heroverwegen.
 
 ### F-21 — Taal en formaat
 
-Voorbeelden: `damit`, `var`, `uitvalfont`, `bekerking`, `onverandert`,
-`vergeweigeren`, `gemekte`, `konsten`, `schoonde`, `focuikbaar`, `afgekapte`.
+Voorbeelden: `daarmee`, `var`, `fallback-font`, `beperking`, `onveranderd`,
+`weigeren`, `gemaakte`, `konden`, `schone`, `focusbaar`, `afgekapt`.
 `playwright/utils/test-data.ts` heeft vrijwel tussen elke regel een lege regel. Dit is
 een zichtbaar kwaliteitsprobleem voor een showcase-repo.
 

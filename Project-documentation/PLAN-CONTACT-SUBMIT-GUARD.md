@@ -44,7 +44,7 @@ formulier doet de code niets.
 - `<form>` krijgt `id="contact-form"` — de site-JS selecteert het formulier
   semantisch, niet via de `data-testid` (het testcontract uit PLAYWRIGHT §8).
 - `maxlength="60"` op naam, `maxlength="100"` op onderwerp, `maxlength="500"` op bericht.
-- De `data-testid`-contracten blijven onverandert; `html-validate` en de
+- De `data-testid`-contracten blijven onveranderd; `html-validate` en de
   unique-id-check uit SEO-04 blijven de poorten.
 
 ### Site-JS (`src/ts/main.ts`, gebouwd naar `docs/js/ts/main.js`)
@@ -74,7 +74,7 @@ formulier doet de code niets.
 | --- | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | F8c | `F8c: de maxlength-limieten staan in het formulier` | de `maxlength`-attribute op naam (60), onderwerp (100) en bericht (500) |
 | F8d | `F8d: de limietwaarden vullen het formulier volledig` | geldige submit, één POST, en de payload-lengtes 60 / 100 / 500 |
-| F8e | `F8e: bericht boven de limiet wordt afgekapte tot de limiet` | één teken boven de limiet: `value.length === 500`, en de POST draagt de afgekapte lengte |
+| F8e | `F8e: bericht boven de limiet wordt afgekapt tot de limiet` | één teken boven de limiet: `value.length === 500`, en de POST draagt de afgekapt lengte |
 | F8a | `F8a: de submit-guard staat niet op bij een ongeldige submit` | geen redirect, formulier ongeldig, geen guard-markering, knop nog actief, 0 POSTs |
 | F8b | `F8b: de dubbele submit-actie levert maximaal één POST op` | de guard markeert het formulier en deaktiveert de knop; de tweede submit voegt geen POST toe; de redirect blijft idempotent |
 
@@ -91,7 +91,7 @@ formulier doet de code niets.
 - **Negatieve controle:** de guard werd tijdelijk offline gezet in het gebouwde JS.
   F8b faalde dan op "De submit-guard heeft het formulier niet gemarkeerd" — daarmee is
   bewezen dat de test de guard meet en niet het toeval van de klik. De eerste versie
-  van F8b (met `dblclick`) slaagde ook zonder guard en was damit geen bewijs; die is
+  van F8b (met `dblclick`) slaagde ook zonder guard en was daarmee geen bewijs; die is
   vervangen.
 - **Geen nieuwe formuliervelden:** F5 asserteert dat de POST exact de zes
   Formward-velden bevat, dus de guard is pure JS-state zonder hidden velden.
@@ -141,7 +141,7 @@ Acceptatiecriteria:
 ## 8. Roadmap-koppeling
 
 - `TESTPLAN.md` §7 F8 en §7.1 regel R8: van Gepland naar Bestaand.
-- `TESTPLAN.md` fase 3 ("F8 blijft gepland") is damit af.
+- `TESTPLAN.md` fase 3 ("F8 blijft gepland") is daarmee af.
 - `TEST-SUITE-STATUS.md` §3 rij 1 en §6 stap 6: gesloten.
 - `README.md`, `PLAYWRIGHT.md` en `CI-OVERVIEW.md`: telling 157 tests in 12 files.
 - De CI-bewijsrun van de guard op de live site is binnen: **run 77** (28 november 2026,

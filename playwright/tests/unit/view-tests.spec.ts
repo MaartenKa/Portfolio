@@ -175,7 +175,7 @@ test.describe("Kijkmodus-wrapper (CIH-10, scripts/view-tests.mjs)", () => {
     const view = JSON.parse(result.stdout) as { status: number | null; code: number };
 
     // Een kind zonder code is een falende run, niet een stil succes: de afwezigheid van
-    // Playwright is damit meetbaar in de wrapper. De melding zelf gaat op de stderr van
+    // Playwright is daarmee meetbaar in de wrapper. De melding zelf gaat op de stderr van
     // het kinderprocess, waar de probe hem leest — niet in de `r.stderr` van het kind.
     expect(view.status).toBeNull();
     expect(view.code).toBe(1);

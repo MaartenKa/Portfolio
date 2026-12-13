@@ -324,7 +324,7 @@ const formatMs = (value) => `${numberFormatter.format(value)} ms`;
 /**
  * De green streak van de perf-historie: het aantal opeenvolgende groene metingen
  * vanaf de nieuwste. De streak is een window-eigenschap, niet de status van één
- * run — de kaart en de notering delen damit één enkele formule, als `calculateStreak`
+ * run — de kaart en de notering delen daarmee één enkele formule, als `calculateStreak`
  * van de suite-aggregaten.
  */
 const calculatePerfStreak = (runs) => {
@@ -367,8 +367,8 @@ const setPerfStats = (runs) => {
 };
 /**
  * De perf-historie is een eigen bestand, geschreven door het `perf`-job: de
- * De fetch van de suite-history en van de perf-historie zijn damit twee onafhankelijke
- * bronnen, en een 404 op de perf-JSON laat de suite-kaarten onverandert.
+ * De fetch van de suite-history en van de perf-historie zijn daarmee twee onafhankelijke
+ * bronnen, en een 404 op de perf-JSON laat de suite-kaarten onveranderd.
  */
 const loadPerfHistory = async () => {
     try {
