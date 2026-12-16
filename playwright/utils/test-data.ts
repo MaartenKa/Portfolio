@@ -252,7 +252,7 @@ export const SITE_BASE_URL = "https://maartenka.github.io/Portfolio/";
 
 /** Delingsafbeelding van de site, in OG en Twitter op elke pagina identiek. */
 
-export const OG_IMAGE_URL = `${SITE_BASE_URL}images/`;
+export const OG_IMAGE_URL = `${SITE_BASE_URL}`;
 
 /** Titelvoorvoetsel dat op elke pagina in de `<title>` staat (SEO-01). */
 
@@ -310,7 +310,7 @@ export const NON_SITEMAP_PAGES = ["404.html", "bedankt.html"] as const;
 export const SITE_ASSETS = [
   "css/style.css",
   "js/ts/main.js",
-  "images/",
+  "",
   "data/playwright-history.json",
   "robots.txt",
   "sitemap.xml",
@@ -318,7 +318,7 @@ export const SITE_ASSETS = [
 
 /** IMG-01: de lokale afbeelding-bron van de site (placeholder-asset). */
 
-export const LOCAL_IMAGE_SOURCES = ["images/"] as const;
+export const LOCAL_IMAGE_SOURCES = [""] as const;
 
 /**
  * RESP-01: de viewports van de responsive-suite, inclusief de CSS-grenzen

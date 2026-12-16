@@ -169,7 +169,7 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
     `og:locale=nl_NL`, `og:site_name`, `og:url`, `og:image` (+ `width` 400,
     `height` 326, `alt`), Twitter: `twitter:card=summary`, `twitter:title`,
     `twitter:description`, `twitter:image`.
-  - `og:image`/`twitter:image` wijzen op `images/` —
+  - `og:image`/`twitter:image` wijzen op `` —
     placeholder-logo (bewust, zie §8).
   - `meta[name="robots"]` = `noindex, nofollow` op álle pagina's: de site is
     nog indexatie-afgeschermd. OG/Twitter cards werken wél (social sharing),
@@ -180,7 +180,7 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
     `https://maartenka.github.io/Portfolio/sitemap.xml`.
 - **Favicon:** `link[rel="icon"] href="data:,"` — lege data-URI, bewust als
   placeholder (voorkomt impliciete `/favicon.ico`-request).
-- **Logo:** `<img src="images/">` is een placeholder-bestand;
+- **Logo:** `<img src="">` is een placeholder-bestand;
   de `alt` is overal identiek: ``.
 - **Toegankelijkheid (P2-fixes):** alle 10 pagina's hebben een skip-link
   `<a href="#hoofdinhoud" class="skip-link">Ga naar hoofdinhoud</a>` vóór de
@@ -728,7 +728,7 @@ kan ook: `npm run test:localUi` (UI mode met watch mode) of `--debug`
 - GitHub: `https://github.com/MaartenKa/Portfolio`
 - LinkedIn: `https://www.linkedin.com/in/maarten-kamps-a6909527/`
 - Sitemap: `https://maartenka.github.io/Portfolio/sitemap.xml` (8 pagina's)
-- OG/Twitter image: `https://maartenka.github.io/Portfolio/images/`
+- OG/Twitter image: `https://maartenka.github.io/Portfolio/`
 - Logo-`alt`: ``
 - Skip-link: `Ga naar hoofdinhoud` → `#hoofdinhoud` (10 pagina's)
 - Decoratieve icons: `aria-hidden="true"` (44 `.card-icon`-emoji’s + pijlen)
