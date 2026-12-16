@@ -7,9 +7,6 @@ import {
   MAX_TITLE_LENGTH,
   MIN_DESCRIPTION_LENGTH,
   MIN_TITLE_LENGTH,
-  OG_IMAGE_HEIGHT,
-  OG_IMAGE_URL,
-  OG_IMAGE_WIDTH,
   OG_LOCALE,
   OG_SITE_NAME,
   OG_TYPE,
@@ -29,14 +26,9 @@ const META_KEYS = [
   "og:locale",
   "og:site_name",
   "og:url",
-  "og:image",
-  "og:image:width",
-  "og:image:height",
-  "og:image:alt",
   "twitter:card",
   "twitter:title",
   "twitter:description",
-  "twitter:image",
 ] as const;
 
 /** De SEO-waarden van één pagina, uit de DOM. */
@@ -186,14 +178,9 @@ export class SeoPage extends BasePage {
     expect(metas["og:type"], `og:type is niet "${OG_TYPE}"`).toBe(OG_TYPE);
     expect(metas["og:locale"], `og:locale is niet "${OG_LOCALE}"`).toBe(OG_LOCALE);
     expect(metas["og:site_name"], `og:site_name is niet "${OG_SITE_NAME}"`).toBe(OG_SITE_NAME);
-    expect(metas["og:image"], `og:image is niet de site-asset`).toBe(OG_IMAGE_URL);
-    expect(metas["og:image:width"], `og:image:width is niet ${OG_IMAGE_WIDTH}`).toBe(OG_IMAGE_WIDTH);
-    expect(metas["og:image:height"], `og:image:height is niet ${OG_IMAGE_HEIGHT}`).toBe(OG_IMAGE_HEIGHT);
-    expect(metas["og:image:alt"], "og:image:alt ontbreekt").not.toBe("");
     expect(metas["twitter:card"], `twitter:card is niet "${TWITTER_CARD}"`).toBe(TWITTER_CARD);
     expect(metas["twitter:title"], "twitter:title ontbreekt").not.toBe("");
     expect(metas["twitter:description"], "twitter:description ontbreekt").not.toBe("");
-    expect(metas["twitter:image"], `twitter:image is niet de site-asset`).toBe(OG_IMAGE_URL);
   }
 
   /**

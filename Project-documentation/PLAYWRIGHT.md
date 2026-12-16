@@ -166,11 +166,9 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
   - `meta[name="description"]` en `link[rel="canonical"]` (absolute URL,
     `https://maartenka.github.io/Portfolio/<pagina>.html`).
   - Open Graph: `og:title`, `og:description`, `og:type=website`,
-    `og:locale=nl_NL`, `og:site_name`, `og:url`, `og:image` (+ `width` 400,
-    `height` 326, `alt`), Twitter: `twitter:card=summary`, `twitter:title`,
-    `twitter:description`, `twitter:image`.
-  - `og:image`/`twitter:image` wijzen op `` —
-    placeholder-logo (bewust, zie §8).
+    `og:locale=nl_NL`, `og:site_name`, `og:url`; Twitter: `twitter:card=summary`,
+    `twitter:title`, `twitter:description`. Er is geen OG-/Twitter-afbeelding:
+    de site heeft geen logo meer.
   - `meta[name="robots"]` = `noindex, nofollow` op álle pagina's: de site is
     nog indexatie-afgeschermd. OG/Twitter cards werken wél (social sharing),
     canonical/sitemap zijn nu effectloos maar onschadelijk (zie §8).
@@ -180,8 +178,8 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
     `https://maartenka.github.io/Portfolio/sitemap.xml`.
 - **Favicon:** `link[rel="icon"] href="data:,"` — lege data-URI, bewust als
   placeholder (voorkomt impliciete `/favicon.ico`-request).
-- **Logo:** `<img src="">` is een placeholder-bestand;
-  de `alt` is overal identiek: ``.
+- **Geen logo:** de header bevat geen logo-afbeelding en geen logo-link; de
+  navigatie begint met de menu-toggle en de navigatielijst.
 - **Toegankelijkheid (P2-fixes):** alle 10 pagina's hebben een skip-link
   `<a href="#hoofdinhoud" class="skip-link">Ga naar hoofdinhoud</a>` vóór de
   header, met `main id="hoofdinhoud" tabindex="-1"` als doel — de `tabindex` is
@@ -333,7 +331,7 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
    - SEO-02 per pagina: precies één `<h1>`, geen duplicaten in `id`-attributen en
      `robots` = `noindex, nofollow` — de indexatie-keus van de site staat op elke pagina;
    - SEO-03 per pagina: canonical, `og:url`, `og:type`, `og:locale`, `og:site_name`,
-     `og:image` met `width`/`height`/`alt`, `twitter:card` met titel, description en image;
+     `twitter:card` met titel en description; er is geen OG-/Twitter-afbeelding;
    - SEO-04: `sitemap.xml` dekt exact de 8 content-pagina's (via de `request`-fixture),
      `404.html` en `bedankt.html` staan er niet in, en `robots.txt` sluit indexering uit.
      De sitemap-URLs zijn publiek terwijl de site niet indexeerbaar is — die spanning is
@@ -611,9 +609,9 @@ kan ook: `npm run test:localUi` (UI mode met watch mode) of `--debug`
   de dataset `AT_LIMIT_CONTACT` op de limiet en `EXCESS_CHAR` voor de afkapping.
   Voor de non-functionele suites: `RESPONSIVE_VIEWPORTS`
   (7 viewports), `NAV_BREAKPOINT` (850), `COMPACT_BREAKPOINT` (500),
-  `NAV_LINK_TEST_IDS`, `SITE_BASE_URL`, `OG_IMAGE_URL`, `TITLE_PREFIX`, de titel- en
+  `NAV_LINK_TEST_IDS`, `SITE_BASE_URL`, `TITLE_PREFIX`, de titel- en
   description-lengtegrenzen, `ROBOTS_CONTENT`, de OG-waarden, `SITEMAP_PAGES` (8),
-  `NON_SITEMAP_PAGES` (2), `SITE_ASSETS` (6) en `LOCAL_IMAGE_SOURCES`. De grenswaarden zijn
+  `NON_SITEMAP_PAGES` (2), `SITE_ASSETS` (5) en `LOCAL_IMAGE_SOURCES` (leeg). De grenswaarden zijn
   gemeten op de 10 pagina's.
 - De website is **Nederlands**; test-namen en UI-teksten zijn dus in het
   Nederlands.
@@ -644,9 +642,7 @@ kan ook: `npm run test:localUi` (UI mode met watch mode) of `--debug`
   `rel` steeds in diezelfde volgorde; interne pagina-links blijven zonder
   `target`.
 
-- **Logo-`alt`:** op alle 10 pagina's exact dezelfde tekst
-  `` — beschrijvend én
-  functie-beschrijvend (de logo-link gaat naar `index.html`).
+- **Geen logo-`alt`:** er is geen logo-afbeelding en dus ook geen logo-`alt`.
 
 - **HTML-validiteit:** structuur van de site-pagina's valideren met
   `npm run validate:html` (`html-validate "docs/*.html"`; config
@@ -728,8 +724,7 @@ kan ook: `npm run test:localUi` (UI mode met watch mode) of `--debug`
 - GitHub: `https://github.com/MaartenKa/Portfolio`
 - LinkedIn: `https://www.linkedin.com/in/maarten-kamps-a6909527/`
 - Sitemap: `https://maartenka.github.io/Portfolio/sitemap.xml` (8 pagina's)
-- OG/Twitter image: `https://maartenka.github.io/Portfolio/`
-- Logo-`alt`: ``
+- Geen OG/Twitter-afbeelding en geen logo-`alt`
 - Skip-link: `Ga naar hoofdinhoud` → `#hoofdinhoud` (10 pagina's)
 - Decoratieve icons: `aria-hidden="true"` (44 `.card-icon`-emoji’s + pijlen)
 - HTML-validering: `npx html-validate "docs/*.html"`

@@ -186,8 +186,8 @@ export const PAGE_SECTION_LABELS: Record<string, readonly string[]> = {
 
 /**
  * A11Y-01: de tabvolgorde van de `data-testid`-elementen op de homepage, in
- * desktopviewport. De skip-link en de logo-link hebben geen testid, dus de
- * page object leest die als `skip-link` en `logo`.
+ * desktopviewport. De skip-link heeft geen testid, dus de page object leest
+ * die als `skip-link`; de eerste navigatielink is `nav-home`.
  */
 
 export const HOME_TAB_TRAIL = [
@@ -250,10 +250,6 @@ export const MIN_CONTRAST_AA = 4.5;
 
 export const SITE_BASE_URL = "https://maartenka.github.io/Portfolio/";
 
-/** Delingsafbeelding van de site, in OG en Twitter op elke pagina identiek. */
-
-export const OG_IMAGE_URL = `${SITE_BASE_URL}`;
-
 /** Titelvoorvoetsel dat op elke pagina in de `<title>` staat (SEO-01). */
 
 export const TITLE_PREFIX = "Maarten Kamps";
@@ -282,10 +278,6 @@ export const OG_LOCALE = "nl_NL";
 
 export const OG_SITE_NAME = "Maarten Kamps";
 
-export const OG_IMAGE_WIDTH = "400";
-
-export const OG_IMAGE_HEIGHT = "326";
-
 export const TWITTER_CARD = "summary";
 
 /** SEO-04: de pagina's die in de sitemap horen (8 content-pagina's). */
@@ -310,15 +302,14 @@ export const NON_SITEMAP_PAGES = ["404.html", "bedankt.html"] as const;
 export const SITE_ASSETS = [
   "css/style.css",
   "js/ts/main.js",
-  "",
   "data/playwright-history.json",
   "robots.txt",
   "sitemap.xml",
 ] as const;
 
-/** IMG-01: de lokale afbeelding-bron van de site (placeholder-asset). */
+/** IMG-01: de site bevat geen lokale afbeeldingsbronnen meer. */
 
-export const LOCAL_IMAGE_SOURCES = [""] as const;
+export const LOCAL_IMAGE_SOURCES = [] as const;
 
 /**
  * RESP-01: de viewports van de responsive-suite, inclusief de CSS-grenzen

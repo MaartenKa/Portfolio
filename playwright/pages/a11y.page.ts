@@ -23,8 +23,8 @@ const FOCUS_OUTLINE = {
   offset: "3px",
 };
 
-/** Markers voor focusbare elementen zonder `data-testid` (skip-link, logo, notice, button). */
-const TRAIL_MARKERS = ["skip-link", "logo", "notice", "button"] as const;
+/** Markers voor focusbare elementen zonder `data-testid` (skip-link, notice, button). */
+const TRAIL_MARKERS = ["skip-link", "notice", "button"] as const;
 
 /** De velden van het contactformulier en hun `data-testid`-contract. */
 const FORM_LABEL_TEST_IDS: Record<string, string> = {
@@ -234,7 +234,6 @@ export class AccessibilityPage extends BasePage {
           if (testId) return testId;
 
           if (active.classList.contains("skip-link")) return "skip-link";
-          if (active.classList.contains("logo")) return "logo";
           if (active.classList.contains("notice")) return "notice";
           if (active.classList.contains("button")) return "button";
 
@@ -261,7 +260,9 @@ export class AccessibilityPage extends BasePage {
     expect(trail[0], "De tabvolgorde begint niet bij de skip-link").toBe(
       "skip-link",
     );
-    expect(trail[1], "De tabvolgorde gaat niet door de logo-link").toBe("logo");
+    expect(trail[1], "De tabvolgorde gaat niet door de eerste navigatielink").toBe(
+      "nav-home",
+    );
 
     const known = new Set<string>([...TRAIL_MARKERS, ...expected]);
     const unexpected = trail.filter(
@@ -312,7 +313,6 @@ export class AccessibilityPage extends BasePage {
           const testId = element.getAttribute("data-testid");
           if (testId) return testId;
           if (element.classList.contains("skip-link")) return "skip-link";
-          if (element.classList.contains("logo")) return "logo";
           return element.tagName.toLowerCase();
         });
     });
@@ -323,8 +323,8 @@ export class AccessibilityPage extends BasePage {
     ).toBe("skip-link");
     expect(
       markers[1],
-      "De focusbare elementen gaan niet door de logo-link",
-    ).toBe("logo");
+      "De focusbare elementen gaan niet door de eerste navigatielink",
+    ).toBe("nav-home");
 
     const ids = markers.filter((marker) => expected.includes(marker));
     expect(

@@ -119,8 +119,6 @@ export class ContentIntegrityPage extends BasePage {
       [...knownAssets],
     );
 
-    expect(probes.length, "De pagina bevat geen afbeeldingen").toBeGreaterThan(0);
-
     const noAlt = probes.filter((p) => p.alt === "").map((p) => p.src);
     expect(noAlt, `Afbeeldingen zonder alt-tekst: ${noAlt.join(", ")}`).toEqual([]);
 

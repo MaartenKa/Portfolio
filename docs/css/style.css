@@ -392,13 +392,6 @@ p {
   justify-content: space-between;
 }
 
-.logo img {
-  width: 50px;
-  height: auto;
-  max-width: 100px;
-  display: block;
-}
-
 .nav-links {
   display: flex;
   align-items: center;
