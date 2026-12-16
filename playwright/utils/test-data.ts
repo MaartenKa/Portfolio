@@ -307,7 +307,7 @@ export const SITE_ASSETS = [
   "sitemap.xml",
 ] as const;
 
-/** IMG-01: de site bevat geen lokale afbeeldingsbronnen meer. */
+/** IMG-01: de site bevat geen lokale afbeeldingsbronnen. */
 
 export const LOCAL_IMAGE_SOURCES = [] as const;
 

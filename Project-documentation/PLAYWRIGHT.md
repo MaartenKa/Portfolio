@@ -168,7 +168,7 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
   - Open Graph: `og:title`, `og:description`, `og:type=website`,
     `og:locale=nl_NL`, `og:site_name`, `og:url`; Twitter: `twitter:card=summary`,
     `twitter:title`, `twitter:description`. Er is geen OG-/Twitter-afbeelding:
-    de site heeft geen logo meer.
+    de site heeft geen logo.
   - `meta[name="robots"]` = `noindex, nofollow` op álle pagina's: de site is
     nog indexatie-afgeschermd. OG/Twitter cards werken wél (social sharing),
     canonical/sitemap zijn nu effectloos maar onschadelijk (zie §8).
