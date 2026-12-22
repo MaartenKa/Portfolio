@@ -2,6 +2,7 @@
   "name": "qa-portfolio",
   "version": "1.0.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "description": "Personal QA and Test Automation portfolio",
   "scripts": {
     "build": "tsc --project tsconfig.site.json && tsc",

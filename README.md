@@ -4,7 +4,7 @@
 [![Live site](https://img.shields.io/badge/website-live-2ea043)](https://maartenka.github.io/Portfolio/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)](https://www.typescriptlang.org/)
 [![Playwright](https://img.shields.io/badge/Playwright-1.65-2e8555)](https://playwright.dev/)
-[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 **Live:** [maartenka.github.io/Portfolio](https://maartenka.github.io/Portfolio/) · **Dashboard:** [automation.html](https://maartenka.github.io/Portfolio/automation.html)
 
@@ -304,7 +304,7 @@ De cijfers in deze README komen uit `docs/data/playwright-history.json` en
 - E-mail: <Maarten.kamps.bee@outlook.com>
 - LinkedIn: <https://www.linkedin.com/in/maarten-kamps-a6909527/>
 - GitHub: <https://github.com/MaartenKa/Portfolio>
-- Licentie: MIT met beperking zie [LICENSE](LICENSE)
+- Licentie: MITNC-1.0 (MIT + NO CLAUDE) zie [LICENSE](LICENSE)
 
 
 
