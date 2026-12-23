@@ -9,8 +9,8 @@ import {
 } from "../../pages/flows.page";
 import {
   FORM_POST_FIELDS,
+  FORM_REDIRECT,
   MOBILE_VIEWPORT,
-  THANK_YOU_PAGE,
   VALID_CONTACT,
 } from "../../utils/test-data";
 
@@ -120,7 +120,7 @@ test.describe("E2E – Gebruikersflows (E2E-01…E2E-06, TESTPLAN §7 S1–S6)",
       await formwardMock.expectRequestCount(1);
       await formwardMock.expectRequestMethod("POST");
       await formwardMock.expectPostedFieldNames(FORM_POST_FIELDS);
-      await formwardMock.expectPostedValue("_redirect", THANK_YOU_PAGE);
+      await formwardMock.expectPostedValue("_redirect", FORM_REDIRECT);
     });
   });
 

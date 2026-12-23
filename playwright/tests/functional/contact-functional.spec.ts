@@ -4,6 +4,7 @@ import {
   BOUNDARY_CONTACT,
   EXCESS_CHAR,
   FORM_POST_FIELDS,
+  FORM_REDIRECT,
   HONEYPOT_FILLED,
   INVALID_EMAIL_CONTACT,
   MESSAGE_MAX_LENGTH,
@@ -11,7 +12,6 @@ import {
   OPTIONAL_SUBJECT_CONTACT,
   SUBJECT_MAX_LENGTH,
   SPECIAL_CHARS_CONTACT,
-  THANK_YOU_PAGE,
   VALID_CONTACT,
 } from "../../utils/test-data";
 
@@ -33,8 +33,10 @@ test.describe("Contactpagina - functionele tests", () => {
       await contactPage.expectFieldVisible("Bericht");
     });
 
-    test("honeypot-veld is verborgen", async ({ contactPage }) => {
-      await contactPage.expectHoneypotHidden();
+    test("honeypot-veld staat off-screen en is niet focusbaar", async ({
+      contactPage,
+    }) => {
+      await contactPage.expectHoneypotOffscreen();
     });
 
     test("privacyverklaring-link verwijst naar privacy-pagina", async ({
@@ -72,6 +74,7 @@ test.describe("Contactpagina - functionele tests", () => {
       // met een lege waarde, dus de spamfilter is geen lege payload-structuur.
       await formwardMock.expectPostedFieldNames(FORM_POST_FIELDS);
       await formwardMock.expectPostedValue("_gotcha", "");
+      await formwardMock.expectPostedValue("_redirect", FORM_REDIRECT);
     });
 
     test("formulier zonder verplichte velden redirect niet", async ({
@@ -124,7 +127,7 @@ test.describe("Contactpagina - functionele tests", () => {
       await formwardMock.expectRequestMethod("POST");
       await formwardMock.expectPostedFieldNames(FORM_POST_FIELDS);
       await formwardMock.expectPostedValue("_gotcha", HONEYPOT_FILLED);
-      await formwardMock.expectPostedValue("_redirect", THANK_YOU_PAGE);
+      await formwardMock.expectPostedValue("_redirect", FORM_REDIRECT);
     });
 
     test("F5: tabvolgorde laat het honeypot-veld overslaan", async ({

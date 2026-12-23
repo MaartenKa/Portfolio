@@ -210,8 +210,13 @@ export class AccessibilityPage extends BasePage {
         ),
       );
 
-      // Een `display:none`-toggle heeft geen offsetParent en is dus niet focusbaar.
-      return nodes.filter((element) => element.offsetParent !== null).length;
+      // Niet focusbaar: `display:none` (geen offsetParent) en een expliciete
+      // `tabindex="-1"`. De honeypot staat off-screen en heeft dus een offsetParent.
+      return nodes.filter(
+        (element) =>
+          element.offsetParent !== null &&
+          element.getAttribute("tabindex") !== "-1",
+      ).length;
     });
   }
 
@@ -306,9 +311,14 @@ export class AccessibilityPage extends BasePage {
         ),
       );
 
-      // Een `display:none`-element is niet focusbaar, dus buiten de reeks.
+      // Niet focusbaar: `display:none` (geen offsetParent) en een expliciete
+      // `tabindex="-1"`. De honeypot staat off-screen en heeft dus een offsetParent.
       return nodes
-        .filter((element) => element.offsetParent !== null)
+        .filter(
+          (element) =>
+            element.offsetParent !== null &&
+            element.getAttribute("tabindex") !== "-1",
+        )
         .map((element) => {
           const testId = element.getAttribute("data-testid");
           if (testId) return testId;

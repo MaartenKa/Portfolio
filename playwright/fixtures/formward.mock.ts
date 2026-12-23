@@ -50,6 +50,13 @@ export class FormwardMock {
 
   constructor(private readonly page: Page) {}
 
+  /**
+   * Installeert de mock-route. De redirect-target is bewust relatief (`THANK_YOU_PAGE`,
+   * resolved tegen de huidige pagina-URL) en de mock leest `_redirect` niet uit de
+   * payload: hij bewijst de afhandeling van de redirect en formaliseert geen
+   * Formward-allowed-origins (R-01). De lokale `docs/`-build staat op de root, dus
+   * `/Portfolio/bedankt.html` bestaat daar niet.
+   */
   async install(): Promise<void> {
     await this.page.route(FORMWARD_URL, async (route) => {
       const request = route.request();
@@ -59,6 +66,8 @@ export class FormwardMock {
         fields: parseFormFields(await readPostBody(request)),
       });
 
+      // De mock leest `_redirect` niet uit de payload: de relatieve target landt
+      // op zowel de live subpath als de lokale root-build op `bedankt.html` (R-01).
       const redirectUrl = new URL(THANK_YOU_PAGE, this.page.url()).toString();
 
       // De redirect is engine-neutraal. `route.fulfill` met status 302 werkt in

@@ -102,9 +102,10 @@ export class ContactPage extends BasePage {
   /**
    * Vulde de honeypot: de bot-simulatie voor testcase F5.
    *
-   * Het honeypot-veld staat `display:none`, dus Playwright's actionability-check
-   * voor `fill()` slaagt daar niet. De waarde wordt direct op het element gezet,
-   * omdat F5 het payload-contract test en niet de interactie van een mens.
+   * Het honeypot-veld staat off-screen (`position:absolute; left:-9999px; opacity:0`),
+   * dus Playwright's actionability-check voor `fill()` slaagt daar niet. De waarde
+   * wordt direct op het element gezet, omdat F5 het payload-contract test en niet
+   * de interactie van een mens.
    *
    * @param value - De bot-waarde die in de submit mee moet gaan.
    */
@@ -133,11 +134,41 @@ export class ContactPage extends BasePage {
     await expect(this.page.getByLabel(label)).toBeVisible();
   }
 
-  async expectHoneypotHidden(): Promise<void> {
+  /**
+   * F5/R-02: het honeypot-veld staat off-screen en is dus niet zichtbaar of focusbaar.
+   *
+   * Formward adviseert off-screen-positionering in plaats van `display:none`, omdat
+   * sommige bots `display:none` detecteren. De assert controleert dat de box buiten
+   * de viewport staat (rechterrand ≤ 0), dat het veld visueel verborgen is
+   * (`opacity: 0`), dat het buiten de a11y-tree staat (`aria-hidden="true"`) en dat
+   * `tabindex="-1"` en `autocomplete="off"` het veld buiten de tabbar houden.
+   */
+  async expectHoneypotOffscreen(): Promise<void> {
     const honeypot = this.page.getByTestId(HONEYPOT_TEST_ID);
-    await expect(honeypot).toBeHidden();
+
+    await expect(honeypot).toHaveAttribute("aria-hidden", "true");
     await expect(honeypot).toHaveAttribute("tabindex", "-1");
     await expect(honeypot).toHaveAttribute("autocomplete", "off");
+
+    const box = await honeypot.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const style = window.getComputedStyle(element);
+
+      return {
+        right: rect.right,
+        position: style.position,
+        opacity: style.opacity,
+      };
+    });
+
+    expect(box.position, "Het honeypot-veld staat niet off-screen").toBe(
+      "absolute",
+    );
+    expect(box.opacity, "Het honeypot-veld is niet visueel verborgen").toBe("0");
+    expect(
+      box.right,
+      "Het honeypot-veld ligt binnen de viewport",
+    ).toBeLessThanOrEqual(0);
   }
 
   /**

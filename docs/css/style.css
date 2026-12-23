@@ -361,6 +361,15 @@ p {
   border: 0;
 }
 
+/* F-02/R-02: honeypot off-screen volgens het Formward-advies (sommige bots
+   detecteren display:none); tabindex="-1" en aria-hidden houden het veld buiten
+   de tabbar en de a11y-tree. */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+}
+
 .table {
   padding-left: 30px;
   list-style-type: disc;

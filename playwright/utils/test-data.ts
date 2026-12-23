@@ -8,9 +8,13 @@
 export const FORMWARD_URL =
   "https://forms.formward.eu/f/269c7657-9b51-4404-b3c8-0f3acd13c0d7";
 
-/** Pad naar de bedanktpagina. */
+/** Relatieve pad naar de bedanktpagina voor de mock-redirect: resolved tegen de pagina-URL (live de subpath `/Portfolio/`, lokaal de root van `docs/`). */
 
 export const THANK_YOU_PAGE = "bedankt.html";
+
+/** F1/F5/E2E-02: de verwachte `_redirect`-payloadwaarde van het Formward-formulier — een geldig pad met één leading `/` op de live subpath. */
+
+export const FORM_REDIRECT = "/Portfolio/bedankt.html";
 
 /** E-mailadres, gebruikt in contacttests en footerchecks. */
 
@@ -213,7 +217,7 @@ export const HOME_TAB_TRAIL = [
 
 /**
  * A11Y-01: de tabvolgorde op de contactpagina. Het honeypot-veld heeft
- * `tabindex="-1"` en `display:none`, dus de tabbar laat het veld overslaan;
+ * `tabindex="-1"` en staat off-screen, dus de tabbar laat het veld overslaan;
  * dat is hier expliciet als contract opgenomen.
  */
 

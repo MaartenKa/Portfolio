@@ -170,16 +170,18 @@
                 ></textarea>
               </div>
 
+              <!-- Honeypot: off-screen via de CSS-class `.honeypot` (Formward-advies; sommige bots detecteren display:none). -->
               <input
                 type="text"
                 name="_gotcha"
                 data-testid="field-honeypot"
-                style="display: none"
+                class="honeypot"
+                aria-hidden="true"
                 tabindex="-1"
                 autocomplete="off"
               />
 
-              <input type="hidden" name="_redirect" value="bedankt.html" />
+              <input type="hidden" name="_redirect" value="/Portfolio/bedankt.html" />
 
               <button
                 type="submit"
