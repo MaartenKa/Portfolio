@@ -141,8 +141,11 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
   `#86efac`).
 - **Contactformulier** (`contact.html`) post naar **Formward**:
   `https://forms.formward.eu/f/269c7657-9b51-4404-b3c8-0f3acd13c0d7`.
-  Heeft een verborgen **honeypot**-veld (`data-testid="field-honeypot"`,
-  `style="display:none"`) als spamfilter.
+  Heeft een **honeypot**-veld (`data-testid="field-honeypot"`) dat off-screen staat
+  via de CSS-class `.honeypot` (`position: absolute; left: -9999px; opacity: 0`;
+  `aria-hidden="true"`, `tabindex="-1"`, `autocomplete="off"`) als spamfilter — de
+  Formward-aanbeveling boven `display:none`, omdat sommige bots `display:none`
+  detecteren (R-02).
 - **Site-JS** (`src/ts/main.ts` → gebouwd naar `docs/js/ts/main.js` via
   `tsconfig.site.json`):
   beheert de mobiele navigatie en de CI-history UI. De toggle zet `#nav-links`
@@ -215,7 +218,7 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
     (`clickProjectsCta`, `clickCurriculumCta`, `clickContactNavLink`,
     `clickProjectsNavLink`, `clickTestingCardLink`).
   - `ContactPage extends BasePage` — `navigate()`, `fillForm()`,
-    `fillHoneypot()` (de bot-simulatie, omdat het veld `display:none` is),
+    `fillHoneypot()` (de bot-simulatie, omdat het veld off-screen staat en niet tabbaar is),
     `submitForm()`, `expectFormInvalid()`, `expectFieldInvalid()` en assertions op
     velden, honeypot, tabvolgorde en externe links. Voor F8:
     `expectMaxLengthContract()` (de `maxlength`-limieten uit de markup),
@@ -626,15 +629,15 @@ kan ook: `npm run test:localUi` (UI mode met watch mode) of `--debug`
     `https://maartenka.github.io/Portfolio/`. Een leading `/` zou dan naar
     `https://maartenka.github.io/curriculum.html` navigeren (404).
 
-- **`_redirect` in het Formward-formulier is bewust relatief:**
-  `<input type="hidden" name="_redirect" value="bedankt.html" />`
-  (`contact.html`). Formward resolve de redirect ten opzichte van de
-  verzendende URL, dus een relatieve waarde is subpath-safe
-  (`/Portfolio/bedankt.html`); een absolute `https://.../Portfolio/bedankt.html`
-  kan de subpath verliezen. Let op: de Playwright-mock (`FormwardMock`)
-  gebruikt een relatieve `Location`, resolved tegen de huidige pagina-URL.
-  Daarmee wordt lokaal `docs/bedankt.html` gebruikt; de echte
-  Formward-redirect blijft alleen handmatig/live geverifieerd.
+- **`_redirect` in het Formward-formulier is een geldig pad met één leading slash:**
+  `<input type="hidden" name="_redirect" value="/Portfolio/bedankt.html" />`
+  (`contact.html`). Formward eist een pad met één `/` of een absolute
+  allowed-origin URL; `/Portfolio/bedankt.html` houdt de subpath van de live site
+  en is daarmee de veiligste route. Let op: de Playwright-mock (`FormwardMock`)
+  gebruikt een relatieve redirect-target (`THANK_YOU_PAGE`, resolved tegen de
+  huidige pagina-URL), zodat lokaal `docs/bedankt.html` landt en de live site
+  `/Portfolio/bedankt.html`; de mock leest `_redirect` niet en formaliseert geen
+  allowed origins. De echte Formward-redirect blijft handmatig/live geverifieerd.
 
 - **Externe links:** elke link naar een andere domein heeft
   `target="_blank" rel="noopener noreferrer"` (footers, socials-knoppen op

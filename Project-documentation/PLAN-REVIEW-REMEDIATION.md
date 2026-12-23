@@ -3,7 +3,7 @@
 | Veld | Waarde |
 | --- | --- |
 | **Versie** | 1.0 — 12 december 2026 |
-| **Status** | Plan vastgesteld; batch 1 uitgevoerd (22 december 2026) |
+| **Status** | Plan vastgesteld; batch 1 en batch 2 uitgevoerd (22 december 2026) |
 | **Eigenaar** | QA-review; implementatie later in Act mode |
 | **Scope** | `docs/`, `playwright/`, `scripts/`, CI-workflow en alle projectdocumentatie |
 | **Doel** | bevindingen en fixes scheiden, zodat taken in losse batches kunnen worden uitgevoerd |
@@ -62,8 +62,8 @@ Status: `open`, `in uitvoering`, `geblokkeerd`, `klaar`, `geannuleerd`.
 
 | ID | Bevinding | Batch | Prioriteit | Afhankelijk van | Status |
 | --- | --- | --- | --- | --- | --- |
-| R-01 | F-01 | A | Hoog | — | open |
-| R-02 | F-02 | A | Middel | — | open |
+| R-01 | F-01 | A | Hoog | — | in uitvoering |
+| R-02 | F-02 | A | Middel | — | klaar |
 | R-03 | F-03 | A | Hoog | — | klaar |
 | R-04 | F-04 | A | Hoog | R-03 | klaar |
 | R-05 | F-05 | A | Middel | — | in uitvoering |
@@ -192,6 +192,7 @@ Het plan is af als:
 | 12 december 2026 | v1.0: review, F-01…F-21, R-01…R-21, batches en validatie vastgelegd. Code nog niet gewijzigd. |
 | 12 december 2026 | R-21 uitgevoerd: `test-data.ts` genormaliseerd, BOM’s verwijderd, terugkerende taal-/formaatartefacten in docs en comments gecorrigeerd; `npm run check`, `npm run build`, `test:ci-summary` 41/41 en `--list` 532/19 groen. |
 | 22 december 2026 | Batch 1 (perf-bewijs) uitgevoerd: R-03 (platte LHCI-assertvorm in `perf-summary`/`perf-report`, CIH-12b + CIH-12j), R-15 (ontbrekend `assertion-results.json` niet green, CIH-12k), R-13 (`perf-report` exit 1 zonder rapporten), R-04 (entries 100/102/104 `green: false`, `assertFailures: 1` — exacte pagina’s niet te reconstrueren, joblog-API 403), R-05 (`include-hidden-files: true` op de upload; artifactbewijs wacht op de volgende perf-run). Gemeten: `npm run check` exit 0, `npm run test:ci-summary` 43/43, `--list` 534 tests in 19 files. |
+| 22 december 2026 | Batch 2 (contactformulier) uitgevoerd: R-01 (`_redirect` → `/Portfolio/bedankt.html`, nieuwe payloadconstante `FORM_REDIRECT`, assert in F1/F5/E2E-02, mock-commentaar over de relatieve redirect-target en het niet-valideren van allowed origins; live-handcheck na deploy open) en R-02 (honeypot off-screen met `aria-hidden="true"`, `expectHoneypotOffscreen()` vervangt `toBeHidden()`, a11y-focusfilter sluit `tabindex="-1"` uit, docs/PLAYWRIGHT/TESTPLAN bijgewerkt). |
 
 
 ## 10. Detailbewijs per bevinding

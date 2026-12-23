@@ -521,7 +521,7 @@ De belangrijkste data-flow. Verwacht-gedrag per scenario:
 | F2  | Lege verplichte velden            | name/email/bericht leeg               | géén submit (native validatie), blijft op `contact.html`, validatiemelding                                        | Bestaand (checkValidity + invalid fields + 0 requests)                     |
 | F3  | Ongeldige e-mail                  | `ongeldig-email`                      | géén submit, e-mail-validatiemelding                                                                              | Bestaand (checkValidity + invalid field + 0 requests)                       |
 | F4  | Alleen optioneel veld ontbreekt   | `subject` leeg                        | WEL geldige submit (subject is niet `required`)                                                                   | Bestaand (mock; 1 request)                                                  |
-| F5  | Honeypot ingevuld (bot)           | `_gotcha` gevuld                      | de honeypot-waarde gaat mee in de Formward-POST (zes veldnamen en de `_gotcha`-waarde), het veld blijft verborgen en de tabvolgorde slaat het over; de verwijdering zelf is Formward-upstream (§3.2) | Bestaand (payload- en tabvolgorde-assert)                                 |
+| F5  | Honeypot ingevuld (bot)           | `_gotcha` gevuld                      | de honeypot-waarde gaat mee in de Formward-POST (zes veldnamen en de `_gotcha`-waarde), het veld blijft off-screen verborgen en de tabvolgorde slaat het over; de verwijdering zelf is Formward-upstream (§3.2) | Bestaand (payload- en tabvolgorde-assert)                                 |
 | F6  | Boundary: minimale/ extreme tekst | naam = 1 teken, bericht = 500 tekens (de `maxlength`-limiet) | WEL geldige submit; geen fouten/truncatie in UI — de bovenwaarde is nu de specificatiegrens uit de HTML (zie §5.5 en F8c…F8e)                                         | Bestaand (mock; 1 request)                                                  |
 | F7  | Speciale tekens / unicode         | emoji, quotes, accents                | WEL geldige submit; tekst wordt veilig gerenderd (geen HTML-injectie op static page)                              | Bestaand (mock; 1 request)                                                  |
 | F8  | Dubbel submit en de veldlimieten  | snel dubbel klikken op verstuurknop; veld tot op en boven de `maxlength` | Maximaal één POST naar Formward; redirect blijft idempotent; de afkapping boven de limiet is de waarde in de POST | **Bestaand** (5 tests F8a…F8e; guard in `src/ts/main.ts`, mock; 1 request)   |
@@ -573,12 +573,13 @@ zichtbaar open werk.
 > Deze matrix is een specificatie, geen bewijs van volledige dekking.
 >
 > **Aandachtspunt redirect (`_redirect`):** `contact.html` verstuurt
-> `value="bedankt.html"` (bewust **relatief**, zodat Formward de redirect ten
-> opzichte van de verzendende URL resolve en de `/Portfolio/`-subpath behouden
-> blijft). De mock in F1/F9 gebruikt een relatieve `Location`, resolved tegen de huidige
-> pagina-URL; F1/F9 bewijzen de _afhandeling_ van de redirect, niet
-> de waarde van `_redirect` bij de echte Formward-redirect. Dekking daarvan:
-> handmatige live-check na deploy (zie ook PLAYWRIGHT §8).
+> `value="/Portfolio/bedankt.html"` — een geldig pad met één leading slash op de
+> live subpath (Formward eist dat of een allowed-origin URL). De mock in
+> F1/F5/F9/E2E-02 gebruikt een relatieve redirect-target (`THANK_YOU_PAGE`, resolved
+> tegen de huidige pagina-URL), zodat de lokale root-build op `docs/bedankt.html`
+> landt; F1, F5 en E2E-02 asserten de `_redirect`-payloadwaarde (`FORM_REDIRECT`).
+> De echte Formward-redirect en allowed origins blijven een handmatige live-check
+> na deploy (zie ook PLAYWRIGHT §8).
 
 ---
 
@@ -658,7 +659,7 @@ is gebouwd (1 december 2026, SEC-01…SEC-05).
 | PERF-01 | Performance         | Lighthouse CI (Perf/A11y/BP-drempel + SEO per audit)              | Performance ≥ 90, Accessibility ≥ 95, Best Practices ≥ 90, LCP < 2,5 s, CLS < 0,1 en TBT < 200 ms, plus SEO-asserts op titel, description, viewport, canonical en linktekst; de SEO-**category**-score is niet geassert, omdat de site bewust niet indexeerbaar is (`DEFECT-LOG.md` §4) | **Bestaand** (`lhci.config.json` + `npm run perf:collect` en `npm run perf:assert` als twee stappen in het eigen `perf`-job, 10 live pagina's, niet-blokkerend) — de drempels zelf zijn sinds 3 december 2026 getest door CIH-11 (`playwright/tests/unit/lhci-config.spec.ts`) in de gate — lokaal gemeten Perf 99-100, A11y 98-100, BP 100, LCP 622-744 ms, CLS 0, TBT 0 ms, asserts groen; de runner-meting van run 94 is Perf 100 op alle 10 pagina's, A11y 98-100, BP 100, SEO 66, LCP 241-342 ms, CLS 0, TBT 0 ms, nul `runWarnings` per rapport, asserts groen op alle 10 pagina's (`CI-PLAYWRIGHT-HISTORY.md` §15.13) |
 | SEC-01  | Security            | HSTS op élke pagina van de live host                             | `Strict-Transport-Security` met `max-age ≥ 31 556 920` op de response van alle 10 pagina's — de ondergrens is de gemeten waarde van de live site, niet een verzonnen drempel                                                                                     | **Bestaand** (`playwright/tests/security/security.spec.ts`, 1 test in élke engine via de `request`-fixture) — de conditional skip op de lokale `docs/`-build staat in de spec; gemeten tegen de live site: chromium 1/1 groen (1 december 2026) |
 | SEC-02  | Security            | indexatie-uit als bestandscontract                                | élke HTML-pagina in `docs/` draagt `noindex, nofollow`, en `robots.txt` heeft `User-agent: *` + `Disallow: /`; de bestandsset is de pagina-set van het plan                                                          | **Bestaand** (`playwright/tests/unit/security.spec.ts`, datasuite in de poort `npm run test:ci-summary`) — de DOM-laag van dezelfde keus is SEO-02, de sitemap/robots-laag is SEO-04 |
-| SEC-03  | Security            | honeypot als spamfilter                                             | het `_gotcha`-veld bestaat, is verborgen, wordt door de tabbar overgeslagen en gaat bij een geldige submit leeg mee in de POST                                          | **Bestaand via F5, A11Y-01 en F1** (`contact-functional.spec.ts`, `accessibility.spec.ts`) — deze rij is trace, geen duplicaat (§8.7) |
+| SEC-03  | Security            | honeypot als spamfilter                                             | het `_gotcha`-veld bestaat, staat off-screen via de CSS-class `.honeypot` (`position:absolute; left:-9999px; opacity:0`), wordt door de tabbar overgeslagen en gaat bij een geldige submit leeg mee in de POST                                          | **Bestaand via F5, A11Y-01 en F1** (`contact-functional.spec.ts`, `accessibility.spec.ts`) — deze rij is trace, geen duplicaat (§8.7) |
 | SEC-04  | Security            | geen secrets in de site-publicatie                                | de HTML-pagina's, `robots.txt`, `sitemap.xml`, `css/style.css`, `js/ts/main.js` en `src/ts/main.ts` bevatten geen van de secret-patronen uit `SECRET_PATTERNS`; de Formward-form-ID, het e-mailadres en de profiel-links zijn expliciet toelaatbaar | **Bestaand** (`playwright/tests/unit/security.spec.ts`, datasuite) |
 | SEC-05  | Security            | externe links zonder window-opener-lek                           | elke externe link heeft `target="_blank"` + `rel="noopener noreferrer"`                                                     | **Bestaand via LINK-02** (`content-integrity.spec.ts`) — deze rij is trace, geen duplicaat |
 | COMP-01 | Compatibility       | de 152 browser-cases in drie engineprojecten                       | élke browser-case draait in `chromium`, `firefox` en `webkit` (`devices["Desktop Safari"]`); de CI installeert die drie engines. De engine-neutrale kern is de markupvolgorde van de focusbare elementen en de gemockte formulier-journey; de letterlijke Tab-reeks vanaf de body is een chromium-contract met conditional skip (3 tests × 2 engines = 6 skips); de security-suite (SEC-01) is host-conditional: skip op de lokale `docs/`-build | **Bestaand** (config in `playwright.config.ts` en `playwright.local.config.ts`, gemeten 30 november 2026: lokaal 464 geslaagd + 6 skips + 0 faalden; op de 500-opbouw lokaal 491 geslaagd + 9 skips + 0 faalden, 1 december 2026) |
@@ -1233,7 +1234,7 @@ werk, niet als bewijs.
 | F2 | `contact-functional.spec.ts` | `formulier zonder verplichte velden redirect niet` |
 | F3 | `contact-functional.spec.ts` | `formulier met ongeldige e-mail redirect niet` |
 | F4 | `contact-functional.spec.ts` | `F4: geldige submit zonder optioneel subject` |
-| F5 | `contact-functional.spec.ts` | `honeypot-veld is verborgen`, `F5: honeypot-waarde zit in de submit-payload`, `F5: tabvolgorde laat het honeypot-veld overslaan` |
+| F5 | `contact-functional.spec.ts` | `honeypot-veld staat off-screen en is niet focusbaar`, `F5: honeypot-waarde zit in de submit-payload`, `F5: tabvolgorde laat het honeypot-veld overslaan` |
 | F6 | `contact-functional.spec.ts` | `F6: boundary-waarden worden geaccepteerd` |
 | F7 | `contact-functional.spec.ts` | `F7: speciale tekens worden geaccepteerd` |
 | F10 | `contact-functional.spec.ts` | `F10: browser back na redirect werkt` |
