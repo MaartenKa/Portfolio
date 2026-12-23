@@ -10,7 +10,8 @@
 // De assert-stap zelf blijft niet-blokkerend (`continue-on-error` in `playwright.yml`,
 // zoals `TESTPLAN.md` §5.2 voorschrijft): de Lighthouse-meting is een target op een
 // shared runner met simulatie-throttling, geen regressie-contract. Dit rapport is
-// daarom bewijs zonder gate: de exit-code is 0, behalve als er geen rapporten zijn.
+// daarom bewijs zonder gate: de exit-code is 0 bij rapporten en 1 als de
+// LHCI-map of de rapporten ontbreken.
 // De SEO-category-score staat wél in de tabel, maar niet in de assert: de site is
 // bewust niet indexeerbaar, dus `is-crawlable` drukt die score naar 66 — context,
 // geen drempel (`DEFECT-LOG.md` §4).
@@ -183,8 +184,9 @@ const uniqueRunWarnings = (lhrs) => [
 ];
 
 /**
- * De assert-sectie: LHCI schrijft alleen uitval in `assertion-results.json`, dus een
- * lege array is het bewijs dat elke gemeten pagina aan elke drempel voldoet.
+ * De assert-sectie: LHCI 0.15.1 schrijft platte assert-resultaten
+ * (`{ name, auditId, auditProperty, expected, actual, operator, passed, url }`).
+ * Alleen regels met `passed === false` zijn uitval; de kop telt de unieke pagina's.
  *
  * @param {string} dir - De LHCI-map.
  * @returns {string[]} De leesbare assert-regels.
@@ -198,20 +200,29 @@ const assertionLines = (dir) => {
 
   const results = JSON.parse(fs.readFileSync(file, "utf8"));
 
-  if (!Array.isArray(results) || results.length === 0) {
+  if (!Array.isArray(results)) {
+    return ["Asserts: geen assert-resultaten — draai eerst `npm run perf`."];
+  }
+
+  const failures = results.filter((result) => result?.passed === false);
+
+  if (failures.length === 0) {
     return ["Asserts: geen uitval — alle drempels groen op elke gemeten pagina."];
   }
 
-  const lines = [`Asserts: ${results.length} pagina(s) met assert-uitval:`];
+  const pages = new Set(failures.map((result) => result.url)).size;
+  const lines = [`Asserts: ${pages} pagina(s) met assert-uitval:`];
 
-  for (const result of results) {
+  for (const result of failures) {
     const page = (result.url ?? "").replace(SITE_BASE_URL, "") || "—";
+    const label =
+      [result.auditId, result.auditProperty].filter(Boolean).join(":") ||
+      result.name ||
+      "—";
 
-    for (const property of result.properties ?? []) {
-      lines.push(
-        `  ${page} · ${property.key}: verwacht ${property.expectedValue} (${property.comparator}), gemeten ${property.value}`,
-      );
-    }
+    lines.push(
+      `  ${page} · ${label}: verwacht ${result.expected ?? "—"} (${result.operator ?? "—"}), gemeten ${result.actual ?? "—"}`,
+    );
   }
 
   return lines;
@@ -219,11 +230,13 @@ const assertionLines = (dir) => {
 
 /**
  * De hoofdreactie: environment-regel, tabel per pagina, samenvatting uit de LHR's
- * en de assert-sectie. Exit 0, want dit is een rapport en niet de gate.
+ * en de assert-sectie. Exit 0 bij rapporten en 1 zonder LHCI-map of rapporten:
+ * dit is een rapport, geen gate.
  */
 const main = () => {
   if (!fs.existsSync(LHCI_DIR)) {
     console.error(`Geen LHCI-map in ${LHCI_DIR} — draai eerst \`npm run perf:collect\`.`);
+    process.exitCode = 1;
     return;
   }
 
@@ -231,6 +244,7 @@ const main = () => {
 
   if (reports.length === 0) {
     console.error(`Geen Lighthouse-rapporten in ${LHCI_DIR} — draai eerst \`npm run perf:collect\`.`);
+    process.exitCode = 1;
     return;
   }
 

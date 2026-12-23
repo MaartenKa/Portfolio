@@ -502,9 +502,9 @@
       "lcpMaxMs": 414,
       "clsMax": 0,
       "tbtMaxMs": 212,
-      "assertFailures": 0,
+      "assertFailures": 1,
       "runWarnings": 0,
-      "green": true,
+      "green": false,
       "runUrl": "https://github.com/MaartenKa/Portfolio/actions/runs/47585330158"
     },
     {
@@ -558,9 +558,9 @@
       "lcpMaxMs": 394,
       "clsMax": 0,
       "tbtMaxMs": 228,
-      "assertFailures": 0,
+      "assertFailures": 1,
       "runWarnings": 0,
-      "green": true,
+      "green": false,
       "runUrl": "https://github.com/MaartenKa/Portfolio/actions/runs/47185815732"
     },
     {
@@ -586,9 +586,9 @@
       "lcpMaxMs": 507,
       "clsMax": 0,
       "tbtMaxMs": 693,
-      "assertFailures": 0,
+      "assertFailures": 1,
       "runWarnings": 0,
-      "green": true,
+      "green": false,
       "runUrl": "https://github.com/MaartenKa/Portfolio/actions/runs/47155518050"
     }
   ]

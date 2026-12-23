@@ -10,11 +10,13 @@
 // contract dat de kaarten op `automation.html` dragen.
 //
 // De contracten uit de producer: min/max van de category-scores als percentages,
-// de slechtste LCP/CLS/TBT, het aantal pagina's met assert-uitval uit
-// `assertion-results.json`, het aantal `runWarnings` van de meting, `complete` op
-// de tien pagina's, `green` op een volledige reeks zonder uitval, normalisatie van
-// niet-gemeten scores, `conclusion`-valback `no-report` bij nul rapporten, dedup
-// op `runId`, het `--max`-kap en de decoding van `--lhdir`/`--history`/`--max`.
+// de slechtste LCP/CLS/TBT, het aantal unieke pagina's met assert-uitval uit de
+// platte LHCI-vorm van `assertion-results.json` (`passed === false`), het aantal
+// `runWarnings` van de meting, `complete` op de tien pagina's, `green` op een
+// volledige reeks zonder uitval én met assert-resultaten (een ontbrekend bestand
+// is geen bewijs), normalisatie van niet-gemeten scores, `conclusion`-valback
+// `no-report` bij nul rapporten, dedup op `runId`, het `--max`-kap en de decoding
+// van `--lhdir`/`--history`/`--max`.
 //
 // Determinisme: vaste statistiek per LHR, vaste CI-omgeving per run, een schone
 // erfenis van de omgeving van het testproces, en `retries: 0` via
@@ -323,7 +325,7 @@ test("CIH-12a: een volledige reeks van tien pagina's geeft min/max, de slechtste
   }
 });
 
-test("CIH-12b: assert-uitval uit assertion-results.json telt per pagina en maakt de meting niet green", () => {
+test("CIH-12b: assert-uitval uit assertion-results.json telt per unieke pagina en maakt de meting niet green", () => {
   const fixture = makeFixture();
 
   try {
@@ -331,14 +333,33 @@ test("CIH-12b: assert-uitval uit assertion-results.json telt per pagina en maakt
     writeAssertResults(fixture.lhDir, [
       {
         url: "https://maartenka.github.io/Portfolio/contact.html",
-        properties: [{ key: "categories:performance", value: 84, expectedValue: 90 }],
+        name: "minScore",
+        expected: 0.9,
+        actual: 0.84,
+        operator: ">=",
+        passed: false,
+        auditId: "categories",
+        auditProperty: "performance",
       },
       {
         url: "https://maartenka.github.io/Portfolio/privacy.html",
-        properties: [
-          { key: "categories:accessibility", value: 94, expectedValue: 95 },
-          { key: "largest-contentful-paint", value: 2600, expectedValue: 2500 },
-        ],
+        name: "minScore",
+        expected: 0.95,
+        actual: 0.94,
+        operator: ">=",
+        passed: false,
+        auditId: "categories",
+        auditProperty: "accessibility",
+      },
+      {
+        url: "https://maartenka.github.io/Portfolio/privacy.html",
+        name: "maxNumeric",
+        expected: 2500,
+        actual: 2600,
+        operator: "<=",
+        passed: false,
+        auditId: "metrics",
+        auditProperty: "largest-contentful-paint",
       },
     ]);
 
@@ -348,10 +369,85 @@ test("CIH-12b: assert-uitval uit assertion-results.json telt per pagina en maakt
 
     const entry = readHistory(fixture).runs[0];
 
-    // De producer schrijft alleen uitval, dus twee records = twee pagina's met
-    // uitval; de reeks is wél compleet, dus green is false op de uitval.
+    // Drie uitvallende assert-regels op twee unieke pagina's: privacy.html heeft
+    // twee uitvallende regels die samen één pagina tellen. De reeks is compleet,
+    // dus green is false op de uitval.
     expect(entry.pagesMeasured).toBe(10);
     expect(entry.assertFailures).toBe(2);
+    expect(entry.green).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("CIH-12j: twee asserties op één pagina tellen als één pagina en een passing-regel telt niet", () => {
+  const fixture = makeFixture();
+
+  try {
+    writeReports(fixture.lhDir, Array.from({ length: 10 }, () => lhr()));
+    writeAssertResults(fixture.lhDir, [
+      {
+        url: "https://maartenka.github.io/Portfolio/contact.html",
+        name: "minScore",
+        expected: 0.9,
+        actual: 0.84,
+        operator: ">=",
+        passed: false,
+        auditId: "categories",
+        auditProperty: "performance",
+      },
+      {
+        url: "https://maartenka.github.io/Portfolio/contact.html",
+        name: "maxNumeric",
+        expected: 2500,
+        actual: 2600,
+        operator: "<=",
+        passed: false,
+        auditId: "metrics",
+        auditProperty: "largest-contentful-paint",
+      },
+      {
+        url: "https://maartenka.github.io/Portfolio/privacy.html",
+        name: "minScore",
+        expected: 0.95,
+        actual: 0.98,
+        operator: ">=",
+        passed: true,
+        auditId: "categories",
+        auditProperty: "accessibility",
+      },
+    ]);
+
+    const result = runProducer(fixture);
+
+    expect(result.status).toBe(0);
+
+    const entry = readHistory(fixture).runs[0];
+
+    // Twee uitvallende regels op contact.html zijn één pagina; de passing-regel
+    // op privacy.html is geen uitval.
+    expect(entry.assertFailures).toBe(1);
+    expect(entry.green).toBe(false);
+  } finally {
+    fixture.cleanup();
+  }
+});
+
+test("CIH-12k: een ontbrekend assertion-results.json is geen bewijs en dus niet green", () => {
+  const fixture = makeFixture();
+
+  try {
+    writeReports(fixture.lhDir, Array.from({ length: 10 }, () => lhr()));
+
+    const result = runProducer(fixture, { CI_SUMMARY_STATUS: "success" });
+
+    expect(result.status).toBe(0);
+
+    const entry = readHistory(fixture).runs[0];
+
+    // Tien gemeten pagina's, maar geen assert-resultaten: de meting is niet green.
+    expect(entry.pagesMeasured).toBe(10);
+    expect(entry.complete).toBe(true);
     expect(entry.green).toBe(false);
   } finally {
     fixture.cleanup();

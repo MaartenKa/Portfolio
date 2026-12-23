@@ -14,7 +14,9 @@
 // de entry legt vast wat er gemeten is: hoeveel pagina's, de min/max van de
 // category-scores, de slechtste LCP/CLS/TBT, de assert-uitval en de runWarnings
 // van de meting zelf. Een deelcollect is een meetbaar resultaat en geen
-// mislukking — vóór deze producer leverde een deelcollect geen bewijs.
+// mislukking — vóór deze producer leverde een deelcollect geen bewijs. Een
+// ontbrekend `assertion-results.json` is geen bewijs van groen: zonder
+// assert-resultaten wordt de entry niet green (F-15).
 
 import fs from "node:fs";
 import path from "node:path";
@@ -268,20 +270,24 @@ function countRunWarnings(reports) {
 }
 
 /**
- * Het aantal pagina's met assert-uitval: LHCI schrijft alleen uitval in
- * `assertion-results.json`, dus een lege array is het bewijs dat élke gemeten
- * pagina aan élke drempel voldoet.
+ * Het aantal pagina's met assert-uitval. LHCI 0.15.1 schrijft platte
+ * assert-resultaten (`{ name, expected, actual, passed, url, … }`), niet een
+ * `properties`-array: elke regel met `passed === false` telt, en meerdere
+ * uitvallende regels op één pagina tellen als één pagina.
  *
  * @param {unknown} results - De assert-resultaten uit `.lighthouseci/`.
- * @returns {number} Het aantal pagina's met uitval.
+ * @returns {number} Het aantal unieke pagina-URL's met uitval.
  */
 function countAssertFailures(results) {
   if (!Array.isArray(results)) return 0;
 
-  return results.filter(
-    (result) =>
-      Array.isArray(result?.properties) && result.properties.length > 0,
-  ).length;
+  const failedUrls = new Set(
+    results
+      .filter((result) => result?.passed === false && typeof result.url === "string")
+      .map((result) => result.url),
+  );
+
+  return failedUrls.size;
 }
 
 
@@ -303,6 +309,7 @@ function buildEntry(reports, assertResults) {
   const lcp = valuesOf(reports, "largest-contentful-paint");
   const cls = valuesOf(reports, "cumulative-layout-shift");
   const tbt = valuesOf(reports, "total-blocking-time");
+  const assertResultsAvailable = Array.isArray(assertResults);
   const assertFailures = countAssertFailures(assertResults);
   const first = reports[0] ?? {};
 
@@ -340,7 +347,7 @@ function buildEntry(reports, assertResults) {
     tbtMaxMs: normalizeNumber(maxOf(tbt) ?? 0),
     assertFailures,
     runWarnings: countRunWarnings(reports),
-    green: complete && assertFailures === 0,
+    green: complete && assertResultsAvailable && assertFailures === 0,
     runUrl: buildRunUrl(),
   };
 }
@@ -373,7 +380,9 @@ const lhDir = readArg("lhdir", DEFAULT_LH_DIR);
 const historyPath = readArg("history", DEFAULT_HISTORY_PATH);
 const maxRuns = normalizeNumber(readArg("max", DEFAULT_MAX_RUNS)) || DEFAULT_MAX_RUNS;
 const reports = readReports(lhDir);
-const assertResults = readJson(path.join(lhDir, "assertion-results.json"), []);
+// Een ontbrekend bestand is geen lege array: zonder assert-resultaten is er geen
+// bewijs dat de drempels groen zijn, dus de entry wordt niet green (F-15).
+const assertResults = readJson(path.join(lhDir, "assertion-results.json"), null);
 const history = readJson(historyPath, {
   schemaVersion: 1,
   workflow: "playwright.yml",
