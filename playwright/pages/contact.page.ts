@@ -4,6 +4,7 @@ import { Page, expect } from "@playwright/test";
 import { BasePage } from "./base.page";
 import {
   EMAIL,
+  FORMWARD_URL,
   GITHUB_URL,
   LINKEDIN_URL,
   MESSAGE_MAX_LENGTH,
@@ -124,6 +125,16 @@ export class ContactPage extends BasePage {
     await expect(
       this.page.getByText("Bedankt, uw bericht is ontvangen"),
     ).toBeVisible();
+  }
+
+  /**
+   * F1/R-19: het formuliercontract in de markup — action = Formward-URL, method POST.
+   */
+  async expectFormContract(): Promise<void> {
+    const form = this.page.getByTestId("contact-form");
+
+    await expect(form).toHaveAttribute("action", FORMWARD_URL);
+    await expect(form).toHaveAttribute("method", "POST");
   }
 
   async expectNotRedirected(): Promise<void> {

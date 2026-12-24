@@ -26,8 +26,9 @@ export default defineConfig({
     ["json", { outputFile: "./playwright/test-results/report.json" }],
   ],
 
+  // R-18: env-gestuurd (`SITE_BASE_URL`), met de demo-host als valback.
   use: {
-    baseURL: "https://maartenka.github.io/Portfolio/",
+    baseURL: process.env.SITE_BASE_URL ?? "https://maartenka.github.io/Portfolio/",
 
     trace: "on-first-retry",
 

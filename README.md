@@ -295,6 +295,8 @@ Afgeronde reviews en plannen staan in `Project-documentation/Obselete/`.
   Tab-reeks is een chromium-contract en telt in `firefox` en `webkit` als skip.
   Lokaal komt de SEC-01-skip erbij, omdat de lokale build geen HSTS stuurt.
 
+- **De suite is aan de demo-host gebonden (R-18).** `playwright.config.ts`, `scripts/site-check.mjs`, `scripts/perf-report.mjs` en `playwright/utils/test-data.ts` lezen `SITE_BASE_URL` uit de omgeving, met `https://maartenka.github.io/Portfolio/` als fallback; `LIVE_HOST` wordt uit die URL afgeleid. `lhci.config.json` blijft statisch: de tien collect-URL's staan vast op de demo-host en moeten op een fork met de hand worden aangepast; ook `playwright/tests/unit/lhci-config.spec.ts` (CIH-11) gebruikt de vaste demo-host-constante.
+
 De cijfers in deze README komen uit `docs/data/playwright-history.json` en
 `docs/data/perf-history.json` (bijgewerkt 13 december 2026) en uit
 `npx playwright test --list` op de werkbom.

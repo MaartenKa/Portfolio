@@ -20,6 +20,7 @@ const CARD_LINK_PAGE_NAMES: Record<(typeof CARD_LINK_TEST_IDS)[number], string> 
   "card-link-testing": "testing-pagina",
   "card-link-automation": "automatiseringspagina",
   "card-link-projects": "projectenpagina",
+  "card-link-scrum": "curriculum-pagina",
 };
 
 test.describe("Homepage - functionele navigatie", () => {
@@ -39,6 +40,12 @@ test.describe("Homepage - functionele navigatie", () => {
     await homePage.clickCurriculumCta();
   });
 
+  test('CTA-knop onderaan "Naar mijn projecten" opent de projecten-pagina', async ({
+    homePage,
+  }) => {
+    await homePage.clickProjectsCtaBottom();
+  });
+
   test.describe("Desktopnavigatie (>850px)", () => {
     test.use({ viewport: DESKTOP_VIEWPORT });
 
@@ -54,7 +61,7 @@ test.describe("Homepage - functionele navigatie", () => {
   });
 
   test.describe("Card-links", () => {
-    // NAV-03: alle drie de card-links op de homepage.
+    // NAV-03: alle vier de card-links op de homepage.
     for (const testId of CARD_LINK_TEST_IDS) {
       test(
         `NAV-03: card-link "${testId}" opent de ${CARD_LINK_PAGE_NAMES[testId]}`,

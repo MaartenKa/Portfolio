@@ -63,6 +63,7 @@ test.describe("Contactpagina - functionele tests", () => {
       contactPage,
       formwardMock,
     }) => {
+      await contactPage.expectFormContract();
       await contactPage.fillForm(VALID_CONTACT);
       await contactPage.submitForm();
       await contactPage.expectRedirectToThankYouPage();
@@ -166,6 +167,10 @@ test.describe("Contactpagina - functionele tests", () => {
       await contactPage.expectRedirectToThankYouPage();
       await page.goBack();
       await contactPage.expectNotRedirected();
+
+      // R-10: na de browser-back (bfcache) staat de submit-guard weer rustend en
+      // is de knop opnieuw bruikbaar: de `pageshow`-listener in `src/ts/main.ts`.
+      await contactPage.expectSubmitGuardIdle();
       await formwardMock.expectRequestCount(1);
     });
   });

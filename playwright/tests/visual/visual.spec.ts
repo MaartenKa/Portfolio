@@ -7,6 +7,15 @@ import {
   VISUAL_VIEWPORTS,
 } from "../../utils/test-data";
 
+/**
+ * R-09/F-09: alle 20 VIS-01-baselines zijn in 2026 vastgelegd en bevatten het
+ * copyright-jaar 2026 (de footer van de site). De site-JS (`src/ts/main.ts`)
+ * schrijft het jaar met `new Date().getFullYear()`. `setFixedTime` bevries de klok
+ * voor elke navigatie op 1 januari 2026, zodat de snapshots in 2027 geldig blijven
+ * zonder baseline-herbouw.
+ */
+const FROZEN_CLOCK = new Date("2026-01-01T00:00:00Z");
+
 // VIS-01 (TESTPLAN §5.2 en §8.4): de visuele baseline per pagina × viewport. De
 // suite draait in het `visual`-project — chromium, want de baseline wordt op de
 // runner met vaste fonts gelegd en de engines renderen `backdrop-filter` anders
@@ -32,8 +41,10 @@ test.describe("Visual regression – Baseline per pagina × viewport (VIS-01)", 
       // (`playwright/no-conditional-in-test`).
       for (const page of STATIC_VISUAL_PAGES) {
         test(`VIS-01: ${page} × ${viewport.width}×${viewport.height} komt overeen met de baseline`, async ({
+          page: browserPage,
           visualPage,
         }) => {
+          await browserPage.clock.setFixedTime(FROZEN_CLOCK);
           await visualPage.navigateStably(page);
           await visualPage.expectVisual(`${page}-${viewport.width}x${viewport.height}.png`);
         });
@@ -46,9 +57,11 @@ test.describe("Visual regression – Baseline per pagina × viewport (VIS-01)", 
       // (`TESTPLAN.md` §6.2: cijfers van één run zijn snapshot-data, geen
       // regressie-bewijs). De fixture is dezelfde route als CIH-08a…e gebruikt.
       test(`VIS-01: automation.html × ${viewport.width}×${viewport.height} komt overeen met de baseline van de gemockte CI-sectie`, async ({
+        page: browserPage,
         visualPage,
         ciHistoryPage,
       }) => {
+        await browserPage.clock.setFixedTime(FROZEN_CLOCK);
         await ciHistoryPage.mockHistory(VISUAL_HISTORY_RUNS);
         // De perf-kaarten hebben een eigen bron (`docs/data/perf-history.json`,
         // geschreven door het `perf`-job), dus die mock is een eigen route. Zonder

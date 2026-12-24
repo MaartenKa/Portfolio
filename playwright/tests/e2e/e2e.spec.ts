@@ -160,7 +160,13 @@ test.describe("E2E – Gebruikersflows (E2E-01…E2E-06, TESTPLAN §7 S1–S6)",
       // De mock staat vóór de navigatie: de kaarten en de tabel rendert de site
       // client-side uit deze fixture-cijfers (CIH-01…CIH-03, TESTPLAN §8.5).
       await ciHistoryPage.mockHistory(dashboardRuns);
-      await ciHistoryPage.navigate();
+      await flowPage.navigateTo("");
+      await flowPage.expectLandedOn(HOME_LANDING);
+      await flowPage.followCardLink("card-link-automation");
+      await flowPage.expectLandedOn({
+        url: /automation\.html/,
+        heading: "Automatiseren",
+      });
 
       // Laatste-run kaarten: de nieuwste run (run 74, groen, 145 tests).
       await expect(ciHistoryPage.value("ci-suite-size")).toHaveText("145 tests");

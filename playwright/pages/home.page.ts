@@ -8,6 +8,7 @@ export const CARD_LINK_TEST_IDS = [
   "card-link-testing",
   "card-link-automation",
   "card-link-projects",
+  "card-link-scrum",
 ] as const;
 
 /** Mapping van card-link-testid naar de verwachte URL. */
@@ -15,6 +16,7 @@ export const CARD_LINK_URLS: Record<string, RegExp> = {
   "card-link-testing": /testing\.html/,
   "card-link-automation": /automation\.html/,
   "card-link-projects": /projects\.html/,
+  "card-link-scrum": /curriculum\.html/,
 };
 
 /** Page object voor de homepage en de belangrijkste navigatie-CTA's. */
@@ -52,6 +54,12 @@ export class HomePage extends BasePage {
   async clickCurriculumCta() {
     await this.page.getByTestId("cta-curriculum").click();
     await expect(this.page).toHaveURL(/curriculum\.html/);
+  }
+
+  /** Onderaan-CTA van de homepage (R-19): "Naar mijn projecten" opent projects.html. */
+  async clickProjectsCtaBottom() {
+    await this.page.getByTestId("cta-projects-bottom").click();
+    await expect(this.page).toHaveURL(/projects\.html/);
   }
 
   /**

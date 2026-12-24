@@ -1,5 +1,5 @@
 // Portfolio — playwright/pages/base.page.ts
-import { Page, expect } from "@playwright/test";
+import { Page, Response, expect } from "@playwright/test";
 
 /**
  * Basispagina voor alle page objects.
@@ -43,7 +43,18 @@ export class BasePage {
    */
   async gotoWithRetry(path: string, attempts = 3) {
     for (let attempt = 1; attempt <= attempts; attempt += 1) {
-      const response = await this.goto(path);
+      let response: Response | null;
+
+      try {
+        response = await this.goto(path);
+      } catch {
+        // Een netwerkfout van `page.goto()` geldt als hostfout — dezelfde regel als
+        // een 5xx-antwoord: opnieuw proberen tot de laatste poging (R-12).
+        if (attempt === attempts) return null;
+
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+        continue;
+      }
 
       if (response && response.status() < 500) return response;
       if (attempt === attempts) return response;

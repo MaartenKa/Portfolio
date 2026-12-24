@@ -252,7 +252,8 @@ export const MIN_CONTRAST_AA = 4.5;
 
 /** Basis-URL van de site, voor canonical en social-card asserts (SEO-03). */
 
-export const SITE_BASE_URL = "https://maartenka.github.io/Portfolio/";
+export const SITE_BASE_URL =
+  process.env.SITE_BASE_URL ?? "https://maartenka.github.io/Portfolio/";
 
 /** Titelvoorvoetsel dat op elke pagina in de `<title>` staat (SEO-01). */
 
@@ -372,7 +373,7 @@ export const CI_TABLE_COLUMNS = [
   "Datum",
   "Status",
   "Tests",
-  "Geslaagd",
+  "Pass-rate",
   "Flaky",
 ] as const;
 
@@ -501,7 +502,7 @@ export const VISUAL_HISTORY_RUNS = [
  * `eslint.config.mjs` met `allowConditional: { skip: true }`).
  */
 
-export const LIVE_HOST = "maartenka.github.io";
+export const LIVE_HOST = new URL(SITE_BASE_URL).host;
 
 /**
  * SEC-01: de header en de ondergrens van de transportbeveiliging, gemeten op de live

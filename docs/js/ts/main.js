@@ -72,6 +72,16 @@ if (contactForm) {
         if (submitButton)
             submitButton.disabled = true;
     });
+    // F-10/R-10: na een bfcache-restore of een mislukte POST (browser-back) moet het
+    // formulier opnieuw bruikbaar zijn: `pageshow` (`event.persisted`) reset de guard
+    // en de submitknop zodra de browser de pagina uit de bfcache herstelt.
+    window.addEventListener("pageshow", (event) => {
+        if (!event.persisted)
+            return;
+        delete contactForm.dataset.submitted;
+        if (submitButton)
+            submitButton.disabled = false;
+    });
 }
 /** De volledige meetreeks van PERF-01: de tien live pagina's. */
 const TARGET_PAGES = 10;
@@ -144,14 +154,22 @@ const normalizeRun = (raw) => {
         ? run.conclusion
         : "unknown";
     const createdAt = typeof run.createdAt === "string" ? run.createdAt : "";
-    const runNumber = Number(run.runNumber);
+    // F-14/R-14: `Number(null)` is 0, dus een expliciete null/undefined voor
+    // `runNumber` of `suiteTests` wordt "—" en niet "Run 0".
+    const runNumberRaw = run.runNumber === null || run.runNumber === undefined
+        ? null
+        : Number(run.runNumber);
     const runUrl = typeof run.runUrl === "string" ? run.runUrl : "";
     const total = safeNumber(Number(run.total));
     const flaky = safeNumber(Number(run.flaky));
     const failed = safeNumber(Number(run.failed));
     const passed = safeNumber(Number(run.passed));
-    const suiteTestsRaw = Number(run.suiteTests);
-    const suiteTests = Number.isFinite(suiteTestsRaw) ? safeNumber(suiteTestsRaw) : null;
+    const suiteTestsRaw = run.suiteTests === null || run.suiteTests === undefined
+        ? null
+        : Number(run.suiteTests);
+    const suiteTests = suiteTestsRaw !== null && Number.isFinite(suiteTestsRaw)
+        ? safeNumber(suiteTestsRaw)
+        : null;
     return {
         conclusion,
         total,
@@ -161,7 +179,9 @@ const normalizeRun = (raw) => {
         suiteTests,
         passRate: safePassRate(Number(run.passRate)),
         createdAt,
-        runNumber: Number.isFinite(runNumber) ? Math.trunc(runNumber) : null,
+        runNumber: runNumberRaw !== null && Number.isFinite(runNumberRaw)
+            ? Math.trunc(runNumberRaw)
+            : null,
         runUrl: isSafeRunUrl(runUrl) ? runUrl : "",
     };
 };

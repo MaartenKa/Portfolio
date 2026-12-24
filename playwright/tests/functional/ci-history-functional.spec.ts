@@ -124,6 +124,9 @@ test.describe("CI-resultaten - kaarten en geschiedenis", () => {
 
     const rows = ciHistoryPage.historyRows();
     await expect(rows).toHaveCount(3);
+    await expect(
+      ciHistoryPage.value("ci-history-table").getByRole("columnheader"),
+    ).toHaveText(["Run", "Datum", "Status", "Tests", "Pass-rate", "Flaky"]);
 
     const expectedRows = [
       { run: "Run 42", status: "Geslaagd", total: "40", pass: "100%", flaky: "0" },
@@ -204,6 +207,19 @@ test.describe("CI-resultaten - kaarten en geschiedenis", () => {
     await expect(ciHistoryPage.value("ci-metrics-note")).toContainText(
       "2 van 3 CI-runs geteld",
     );
+  });
+
+  test(`R-14: een run met runNumber: null toont "—" en niet "Run 0"`, async ({
+    ciHistoryPage,
+  }) => {
+    await ciHistoryPage.mockHistory([
+      run({ runId: 7, runNumber: null, createdAt: "2026-11-05T18:18:00.000Z" }),
+    ]);
+    await ciHistoryPage.navigate();
+
+    const cells = ciHistoryPage.historyRows().first().getByRole("cell");
+
+    await expect(cells.nth(0)).toHaveText("—");
   });
 
   test("lege geschiedenis toont placeholders en de placeholder-rij", async ({

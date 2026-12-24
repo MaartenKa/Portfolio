@@ -28,7 +28,8 @@ const LHCI_DIR = ".lighthouseci";
 const ASSERTION_FILE = "assertion-results.json";
 
 /** De basis-URL van de site, afgekort in de paginakolom van de tabel. */
-const SITE_BASE_URL = "https://maartenka.github.io/Portfolio/";
+const SITE_BASE_URL =
+  process.env.SITE_BASE_URL || "https://maartenka.github.io/Portfolio/";
 
 /** De kolomvolslagen van de tabel, zodat de log uitgelijnd leesbaar blijft. */
 const COLUMN_WIDTHS = { page: 15, score: 4, lcp: 6, cls: 5, tbt: 6, warn: 5 };
