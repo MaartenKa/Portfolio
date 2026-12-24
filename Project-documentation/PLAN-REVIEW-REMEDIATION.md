@@ -3,7 +3,7 @@
 | Veld | Waarde |
 | --- | --- |
 | **Versie** | 1.0 — 12 december 2026 |
-| **Status** | Plan vastgesteld; batch 1 en batch 2 uitgevoerd (22 december 2026) |
+| **Status** | Plan vastgesteld; batch 1 t/m batch 3 uitgevoerd (22 december 2026) |
 | **Eigenaar** | QA-review; implementatie later in Act mode |
 | **Scope** | `docs/`, `playwright/`, `scripts/`, CI-workflow en alle projectdocumentatie |
 | **Doel** | bevindingen en fixes scheiden, zodat taken in losse batches kunnen worden uitgevoerd |
@@ -70,17 +70,17 @@ Status: `open`, `in uitvoering`, `geblokkeerd`, `klaar`, `geannuleerd`.
 | R-06 | F-06 | B | Hoog | — | open |
 | R-07 | F-07 | B | Hoog | — | open |
 | R-08 | F-08 | B | Hoog | R-03/R-04 | open |
-| R-09 | F-09 | C | Middel | — | open |
-| R-10 | F-10 | C | Middel | — | open |
-| R-11 | F-11 | C | Middel | — | open |
-| R-12 | F-12 | C | Laag/Middel | — | open |
+| R-09 | F-09 | C | Middel | — | klaar |
+| R-10 | F-10 | C | Middel | — | klaar |
+| R-11 | F-11 | C | Middel | — | klaar |
+| R-12 | F-12 | C | Laag/Middel | — | klaar |
 | R-13 | F-13 | C | Laag/Middel | — | klaar |
-| R-14 | F-14 | C | Middel | — | open |
+| R-14 | F-14 | C | Middel | — | klaar |
 | R-15 | F-15 | C | Middel | R-03 | klaar |
-| R-16 | F-16 | C | Laag | — | open |
-| R-17 | F-17 | C | Middel | — | open |
-| R-18 | F-18 | C | Middel | — | open |
-| R-19 | F-19 | C | Middel | — | open |
+| R-16 | F-16 | C | Laag | — | klaar |
+| R-17 | F-17 | C | Middel | — | klaar |
+| R-18 | F-18 | C | Middel | — | klaar |
+| R-19 | F-19 | C | Middel | — | klaar |
 | R-20 | F-20 | D | Laag/Middel | — | open |
 | R-21 | F-21 | D | Laag | — | klaar |
 
@@ -193,6 +193,7 @@ Het plan is af als:
 | 12 december 2026 | R-21 uitgevoerd: `test-data.ts` genormaliseerd, BOM’s verwijderd, terugkerende taal-/formaatartefacten in docs en comments gecorrigeerd; `npm run check`, `npm run build`, `test:ci-summary` 41/41 en `--list` 532/19 groen. |
 | 22 december 2026 | Batch 1 (perf-bewijs) uitgevoerd: R-03 (platte LHCI-assertvorm in `perf-summary`/`perf-report`, CIH-12b + CIH-12j), R-15 (ontbrekend `assertion-results.json` niet green, CIH-12k), R-13 (`perf-report` exit 1 zonder rapporten), R-04 (entries 100/102/104 `green: false`, `assertFailures: 1` — exacte pagina’s niet te reconstrueren, joblog-API 403), R-05 (`include-hidden-files: true` op de upload; artifactbewijs wacht op de volgende perf-run). Gemeten: `npm run check` exit 0, `npm run test:ci-summary` 43/43, `--list` 534 tests in 19 files. |
 | 22 december 2026 | Batch 2 (contactformulier) uitgevoerd: R-01 (`_redirect` → `/Portfolio/bedankt.html`, nieuwe payloadconstante `FORM_REDIRECT`, assert in F1/F5/E2E-02, mock-commentaar over de relatieve redirect-target en het niet-valideren van allowed origins; live-handcheck na deploy open) en R-02 (honeypot off-screen met `aria-hidden="true"`, `expectHoneypotOffscreen()` vervangt `toBeHidden()`, a11y-focusfilter sluit `tabindex="-1"` uit, docs/PLAYWRIGHT/TESTPLAN bijgewerkt). |
+| 22 december 2026 | Batch 3 (robuustheid en coverage) uitgevoerd: R-09 (VIS-01: `page.clock.setFixedTime(FROZEN_CLOCK)` zet de klok op 1 januari 2026; snapshots blijven in 2027 geldig), R-10 (`pageshow`-reset van de submit-guard; F10 asserteert de guard-idle na browser-back), R-11 (build-parity-stap in de gate: `npm run build` + `git diff --exit-code -- docs/js/ts/main.js`), R-12 (`gotoWithRetry` retryt netwerkfouten), R-14 (`normalizeRun` behandelt null/undefined voor `runNumber`/`suiteTests`), R-16 (kolom `Geslaagd` → `Pass-rate`; CIH-03 en CIH-08a bijgewerkt; snapshots blijven binnen de 1 %-tolerantie), R-17 (job-niveau permissions; gate `contents: read`; test/perf `contents: write` + `actions: write`; perf-commentaar), R-18 (`SITE_BASE_URL` env-driven in config, scripts en test-data; `LIVE_HOST` afgeleid; `lhci.config.json` expliciet gedocumenteerd), R-19 (`card-link-scrum`, `cta-projects-bottom`, E2E-04 vanaf de homepage, form-`action`/`method`, F10-reset). Gemeten: `npm run check` exit 0, `npm run test:ci-summary` 43/43, chromium-lokaal 159 geslaagd + 1 skip, visual 20/20, `--list` 543 tests in 19 files (160 browser-cases per engine). |
 
 
 ## 10. Detailbewijs per bevinding

@@ -35,7 +35,7 @@ Op `docs/automation.html` staat een sectie **TESTRESULTATEN** met:
 5. Een history-tabel met de laatste 10 CI-runs:
    - `data-testid="ci-history-table"` — de tabel zelf.
    - `data-testid="ci-history-body"` — de body van de tabel.
-   - Kolommen: `Run`, `Datum`, `Status`, `Tests`, `Geslaagd`, `Flaky`.
+   - Kolommen: `Run`, `Datum`, `Status`, `Tests`, `Pass-rate`, `Flaky`.
 
 Zonder CI-data toont de pagina placeholders (`—`) en één tabelrij met
 `Geen CI-historie beschikbaar.`
@@ -244,9 +244,7 @@ commit-tekst van de history-commit, die op `[skip ci]` eindigt, plus de
 ### 5.2 Permissies en concurrency
 
 ```yaml
-permissions:
-  contents: write
-
+# R-17: rechten op job-niveau — gate: contents: read; test en perf: contents: write + actions: write.
 concurrency:
   group: playwright-${{ github.ref }}
   cancel-in-progress: false

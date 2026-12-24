@@ -217,13 +217,13 @@ en **met welke rechten**.
   (`tsconfig*.json`, `eslint.config.mjs`, `.htmlvalidate.json`,
   `playwright*.config.ts`), `package*.json` en de workflow zelf. Documentatie en
   `docs/data/playwright-history.json` zitten er niet in.
-- `permissions: contents: write` → mag terugpushen naar de repo.
+- `permissions` op job-niveau (R-17): `gate` heeft `contents: read`; `test` en `perf` hebben `contents: write` (bot-commit) en `actions: write` (upload-artifact v7).
 - `concurrency: playwright-${{ github.ref }}` met `cancel-in-progress: false` →
   twee runs pushen niet tegelijk naar dezelfde branch.
 - `env: CI: "1"` → Playwright ziet dat het CI is, dus `retries: 2`, `workers: 1` en
   `forbidOnly: true` uit `playwright.config.ts` gaan op.
 - Job `gate` (steps): checkout → setup-node → `npm ci` → `typecheck` → `lint` →
-  `validate:html` → `test:ci-summary`. Geen browserinstall, geen suite,
+  `validate:html` → `build-parity` → `test:ci-summary`. Geen browserinstall, geen suite,
   `timeout-minutes: 10`.
 - Job `test` (`needs: gate`, `if: github.event_name != 'push'`): checkout →
   setup-node → `npm ci` → `check:site` → `actions/cache` op `~/.cache/ms-playwright`
@@ -483,7 +483,7 @@ begrijp mijn CI".
 | `ci-flaky-runs` — Flaky runs | Runs met minstens én flaky test |
 | `ci-failed-runs` — Gefaalde runs | Runs met `conclusion = "failure"` **of** `failed > 0` |
 | `ci-metrics-note` — Toelichting | Noemt het aantal meegerekende runs en Σ geslaagd / Σ uitgevoerd |
-| `ci-history-table` — Laatste CI-runs | Laatste 10 runs: Run, Datum, Status, Tests, Geslaagd, Flaky |
+| `ci-history-table` — Laatste CI-runs | Laatste 10 runs: Run, Datum, Status, Tests, Pass-rate, Flaky |
 
 `ci-pass-ratio` is bewust **geen** gemiddelde van de losse run-percentages. Een
 gemiddelde geeft elke run evenveel gewicht, dus een afgebroken run van 5 tests

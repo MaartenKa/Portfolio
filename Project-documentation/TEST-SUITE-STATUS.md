@@ -364,7 +364,7 @@
 | **Formward-mock** | `FormwardMock` registreert requests; F1 assert 1 request, F2/F3 asserten 0 requests. |
 | **Native validatie** | F2/F3 asserten `checkValidity()` en ongeldige velden. |
 | **Menu** | `.open`-asserts vervangen door zichtbaarheid en ARIA; MENU-07…10 toegevoegd. |
-| **Navigatie** | NAV-01 dekt alle 7 nav-links op desktop; NAV-03 dekt alle drie card-links op de homepage. |
+| **Navigatie** | NAV-01 dekt alle 7 nav-links op desktop; NAV-03 dekt alle vier card-links op de homepage. |
 | **Menu-state** | MENU-04 assert een herhaalde open-sluit-cyclus en verborgen menu-items bij sluiten. |
 | **Footer** | `FooterPage` + `footer-functional.spec.ts`; NAV-04/05 gedekt. |
 | **Contact** | F4, F6, F7 en F10 toegevoegd; nieuwe datasets in `test-data.ts`. |
@@ -528,7 +528,7 @@ Expliciet vastgelegd, zodat de audit niet als afrekening gelezen wordt.
 - SM-03 lokale `404.html`-test.
 - MENU-04 herhaalde state-transition.
 - NAV-01 desktopdekking van alle 7 nav-links.
-- NAV-03 alle drie card-links.
+- NAV-03 alle vier card-links.
 - Live-host-503 als testflake (run #64; nu preflight + host-retry).
 - **CIH-09 datasuite op de preflight (stap 10, 30 november 2026):** 8 tests in
   `playwright/tests/unit/site-check.spec.ts` op `scripts/site-check.mjs` — HTTP 200, de
