@@ -102,7 +102,7 @@ bijhouden" én "site publiceren".
    met eigen LHR-stubjes in eigen temp-mappen en een gefilterde omgeving van het
    kinderprocess (`CI_LEAK_KEYS` en `cleanEnv()`), zodat de valback van de run-URL ook
    in het `gate`-job meetbaar is), draaiend in het browserloze `unit`-project via
-   `playwright.unit.config.ts` (eigen `outputDir`, `list`-reporter, `retries: 0`) - samen **41**
+   `playwright.unit.config.ts` (eigen `outputDir`, `list`-reporter, `retries: 0`) - samen **43**
    tests. De
    poort staat na `validate:html` en vóór `check:site` en de browserinstall, dus een
    rekenfout faalt zonder downloadkosten.
@@ -406,8 +406,8 @@ Twee dingen die opvallen:
 | `playwright/tests/seo/seo.spec.ts` | SEO-suite (SEO-01…SEO-04, 32 tests) — de waarden worden uit de DOM gelezen, omdat meta-attributes in de bron op aparte regels staan |
 | `playwright/pages/responsive.page.ts` | Page object `ResponsivePage`: geen horizontale scroll, nav-contract per viewport, compacte layout (full-width knoppen, gestapelde hero-knoppen), hero-tilt, en `expectViewportContract()` met de viewport-vertakking in het page object |
 | `playwright/tests/responsive/responsive.spec.ts` | Responsive-suite (RESP-01, 8 tests) op 7 viewports uit `RESPONSIVE_VIEWPORTS`, alle 10 pagina's per viewport, inclusief de CSS-grenzen 850/849 en 500/499 |
-| `playwright/tests/unit/ci-summary.spec.ts` | **gebouwd (CIH-06/07)**: 9 datasuite-tests op `scripts/ci-summary.mjs` in het niet-browser `unit`-project — formules uit `stats`, `passRate`-afronding, `total = 0` en getalnormalisatie, `no-report`, `CI_SUMMARY_STATUS`, dedup op `runId`, `--max`-kappen en de CLI-args met de run-URL. Telling op die meting: **490 tests in 14 files**; de actuele telling is **500 tests in 17 files** (152 browser-cases × 3 engines + 20 visual + 24 datasuite) |
-| `playwright/tests/unit/site-check.spec.ts` | **gebouwd (CIH-09, 30 november 2026)**: 8 datasuite-tests op de preflight `scripts/site-check.mjs` in het niet-browser `unit`-project — HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder retry, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. Kappen op die meting: **165 tests in 13 files** (148 browser + 17 datasuite); de actuele telling is **508 tests in 18 files** (152 browser-cases × 3 engines + 20 visual in het `visual`-project + 32 datasuite, gemeten met `--list` op 3 december 2026) |
+| `playwright/tests/unit/ci-summary.spec.ts` | **gebouwd (CIH-06/07)**: 9 datasuite-tests op `scripts/ci-summary.mjs` in het niet-browser `unit`-project — formules uit `stats`, `passRate`-afronding, `total = 0` en getalnormalisatie, `no-report`, `CI_SUMMARY_STATUS`, dedup op `runId`, `--max`-kappen en de CLI-args met de run-URL. Telling op die meting: **490 tests in 14 files**; de actuele telling is **543 tests in 19 files** (160 browser-cases × 3 engines + 20 visual + 43 datasuite) |
+| `playwright/tests/unit/site-check.spec.ts` | **gebouwd (CIH-09, 30 november 2026)**: 8 datasuite-tests op de preflight `scripts/site-check.mjs` in het niet-browser `unit`-project — HTTP 200, de 5xx-retry met `MAX_ATTEMPTS` 3, een 404 zonder retry, een 503 die op de tweede poging 200 geeft, de base-URL-normalisatie op de afsluitende slash, paginediscovery uit `docs/` (alleen `.html`, gesorteerd), een lege `docs`-map en een afgesloten verbinding. Kappen op die meting: **165 tests in 13 files** (148 browser + 17 datasuite); de actuele telling is **543 tests in 19 files** (160 browser-cases × 3 engines + 20 visual in het `visual`-project + 43 datasuite, gemeten met `--list` op 24 december 2026) |
 | `playwright/pages/security.page.ts` | Page object `SecurityPage`: `expectHstsOnPages()` leest de `Strict-Transport-Security`-header van élke pagina via de `request`-fixture, zonder browserrendering; de ondergrens `max-age ≥ 31 556 920` is de gemeten waarde van de live site |
 | `playwright/tests/security/security.spec.ts` | **gebouwd (SEC-01, 1 december 2026)**: 1 test in élke van de drie engines, met conditional skip als de base URL niet de live host is — de lokale `docs/`-build heeft geen HSTS, dus dat is een contract van de host, niet van de site |
 | `playwright/tests/unit/security.spec.ts` | **gebouwd (SEC-02, SEC-04, 1 december 2026)**: 2 datasuite-tests op de site-publicatie — de indexatie-uit als bestandscontract (élke HTML in `docs/` + `robots.txt`) en de secretscan van HTML, CSS, gebouwde site-JS en `src/ts/main.ts`, met de Formward-form-ID als expliciet toelaatbaar. De suite leest alleen repo-bestanden: geen netwerk, geen browser, geen temp-map |
@@ -641,10 +641,10 @@ toon de site niet als link: `main.ts` accepteert uitsluitend
    staat in `playwright/tests/unit/security.spec.ts`.
    **`e2e/` is gevuld:** de zes gebruikersflows S1–S6 (E2E-01…E2E-06) draaien in
    `playwright/tests/e2e/e2e.spec.ts` met page object `flows.page.ts`; doel G14, de
-   cases en de traceability staan in `TESTPLAN.md` §2, §8.6 en §15. De suite telt **500**
-   tests in 17 spec-bestanden (152 browser-cases in élke van de drie engineprojecten
+   cases en de traceability staan in `TESTPLAN.md` §2, §8.6 en §15. De suite telt **543**
+   tests in 19 spec-bestanden (160 browser-cases in élke van de drie engineprojecten
    `chromium`, `firefox` en `webkit` + 20 visual-tests in het eigen `visual`-project
-   + 24 datasuite, sinds de matrix, de visual-bouw van 30 november 2026 en de security- en
+   + 43 datasuite, sinds de matrix, de visual-bouw van 30 november 2026 en de security- en
    CIH-10-bouw van 1 december 2026).
    De CI-cijfers van run 72 toonden de 139-suite op de
    runner met 135 geslaagd en 4 faalden — de RESP-01 op de smalle viewports (500, 499, 390

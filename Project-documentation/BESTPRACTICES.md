@@ -406,8 +406,8 @@ Gebruik meerdere browser projects wanneer cross-browser gedrag onderdeel van het
 > **Projectstatus:** `playwright.config.ts` en `playwright.local.config.ts` definiëren sinds
 > 30 november 2026 drie projecten — `chromium` (`devices["Desktop Chrome"]`), `firefox`
 > (`devices["Desktop Firefox"]`) en `webkit` (`devices["Desktop Safari"]`, de descriptor met
-> `defaultBrowserType: "webkit"`). De 152 browser-cases draaien in élke engine, dus
-> 152 × 3 + 20 visual + 24 datasuite = 500 tests, en `playwright.yml` installeert precies die drie
+> `defaultBrowserType: "webkit"`). De 160 browser-cases draaien in élke engine, dus
+> 160 × 3 + 20 visual + 43 datasuite = 543 tests, en `playwright.yml` installeert precies die drie
 > engines — de visual-suite (VIS-01) draait chromium-only in een eigen project, omdat de
 > baseline één contract in één engine is (§37). De matrix leverde drie engine-tekens op die niet als site-defect zijn getrieerd:
 > een 302-`route.fulfill` is Chromium-only (de Formward-mock redirectt nu via een

@@ -20,10 +20,10 @@ en als kaarten op het dashboard getoond.
 
 | Kenmerk | Waarde |
 | --- | --- |
-| Testsuite | **532 tests in 19 spec-bestanden**: 157 browser-cases × 3 engine-projecten, 20 visual-baselines (chromium) en 41 browserloze datasuite-tests |
+| Testsuite | **543 tests in 19 spec-bestanden**: 160 browser-cases × 3 engine-projecten, 20 visual-baselines (chromium) en 43 browserloze datasuite-tests |
 | Browsers | Chromium (`Desktop Chrome`), Firefox (`Desktop Firefox`) en WebKit (`Desktop Safari`) — de compatibiliteitsmatrix uit het testplan |
-| Laatste gelogde suite-run | Run **111** (`schedule`, 13 december 2026): **526 geslaagd, 6 conditional skips, 0 gefaald**, `suiteTests` **532**, `passRate` **100**, `flaky` 0. De tien laatste gelogde runs (102–111) zijn alle groen met diezelfde telling. |
-| Lighthouse (laatste meting) | 10 pagina's: Performance **100**, Accessibility **98–100**, Best Practices **100**, SEO **66**, LCP ≤ **317 ms**, CLS **0**, TBT ≤ **70 ms**, 0 assert-failures en 0 `runWarnings` |
+| Laatste gelogde suite-run | Run **130** (`schedule`, 23 december 2026): **528 geslaagd, 6 conditional skips, 0 faalden**, `suiteTests` **534**, `passRate` **100**, `flaky` 0. De tien nieuwste gelogde runs staan op groen (negen op `suiteTests` 532, run 130 op 534). |
+| Lighthouse (laatste meting) | 10 pagina's: Performance **100**, Accessibility **98–100**, Best Practices **100**, SEO **63–66**, LCP ≤ **379 ms**, CLS **0**, TBT ≤ **71 ms**, 0 assert-failures en 0 `runWarnings` (run 130, 23 december 2026) |
 | CI | GitHub Actions: nightly om **18:17 UTC** en handmatig via `workflow_dispatch` (met optionele `update_baselines`); een push naar `main` draait alleen de kwaliteitspoorten, niet de suite |
 | Runtime | Node.js **>= 24.8 < 25** (uit `engines.node`), TypeScript strict, Playwright **1.65**, Lighthouse CI **0.15** |
 | Stack | Statische HTML/CSS/TypeScript, geen framework, geen backend, geen database |
@@ -42,7 +42,7 @@ en als kaarten op het dashboard getoond.
   Open Graph, Twitter card, sitemap, robots) en content-integriteit van interne links,
   externe link-attributen en asset-referenties.
 - **Cross-browsermatrix** — élke browser-case draait in `chromium`, `firefox` en `webkit`
-  (157 tests × 3 engines). De engine-gevoelige contracten zijn getrieerd: de
+  (160 tests × 3 engines). De engine-gevoelige contracten zijn getrieerd: de
   engine-neutrale assert is de markupvolgorde van de focusbare elementen, de
   letterlijke Tab-reeks is een chromium-contract met conditional skip
   (`TESTPLAN.md` §6.3 en §8.4, COMP-01).
@@ -79,7 +79,7 @@ npm ci                    # dependencies, exact uit package-lock.json
 npx playwright install chromium firefox webkit   # de drie engines van de matrix
 npm run build             # site-JS → docs/js/ts + typecheck van alle TS
 npm run check             # typecheck + lint + HTML-validatie
-npm run test:ci-summary   # 41 browserloze datasuite-tests (CIH-06/07/09/10/11/12 + security)
+npm run test:ci-summary   # 43 browserloze datasuite-tests (CIH-06/07/09/10/11/12 + security)
 npm run test:local        # suite tegen de lokale docs/ op poort 8080, in drie engines
 npm run test:localBrowsers # alleen firefox + webkit, lokaal tegen docs/
 npm run test:localVisual   # VIS-01: de visual-suite tegen docs/ (chromium, 20 tests)
@@ -120,7 +120,7 @@ De workflow `playwright.yml` heeft drie jobs:
 
 - **`gate`** — draait op een push naar `main` (met een `paths`-filter), op de nightly
   en op `workflow_dispatch`. Voert `typecheck`, `lint`, `validate:html` en de
-  browserloze datasuite (`npm run test:ci-summary`, 41 tests) uit. Een rode poort
+  browserloze datasuite (`npm run test:ci-summary`, 43 tests) uit. Een rode poort
   stopt de suite; de browserinstall is hier niet nodig.
 - **`test`** — draait niet op een push, maar op de nightly en op een dispatch. Draait
   de preflight `npm run check:site`, installeert de drie engines, draait de suite,
@@ -159,7 +159,7 @@ playwright/
   tests/seo/                   # SEO-01…04 (32 tests)
   tests/responsive/            # RESP-01 (8 tests op 7 viewports)
   tests/security/              # SEC-01 op de live-host-transport (1 test)
-  tests/unit/                  # 6 browserloze datasuite-specs, samen 41 tests
+  tests/unit/                  # 6 browserloze datasuite-specs, samen 43 tests
   tests/visual/                # VIS-01: 20 tests (10 pagina's × 2 viewports), chromium
   tests/visual/visual.spec.ts-snapshots/  # 40 PNG-baselines: win32- en linux-set
 scripts/
@@ -180,10 +180,10 @@ assets/readme-automation.png   # dashboard-screenshot in deze README
 | Suite            | Spec-bestand                                                 |  Tests |
 | ---------------- | ------------------------------------------------------------ | -----: |
 | Smoke            | `playwright/tests/smoke/smoke.spec.ts`                       |     10 |
-| Homepage         | `playwright/tests/functional/homepage-functional.spec.ts`    |     12 |
+| Homepage         | `playwright/tests/functional/homepage-functional.spec.ts`    |     14 |
 | Contactformulier | `playwright/tests/functional/contact-functional.spec.ts`     |     21 |
 | Mobiel menu      | `playwright/tests/functional/mobile-menu-functional.spec.ts` |     17 |
-| CI-history UI    | `playwright/tests/functional/ci-history-functional.spec.ts`  |     12 |
+| CI-history UI    | `playwright/tests/functional/ci-history-functional.spec.ts`  |     13 |
 | Footer           | `playwright/tests/functional/footer-functional.spec.ts`      |      3 |
 | Accessibility    | `playwright/tests/accessibility/accessibility.spec.ts`       |     24 |
 | Content-integrity | `playwright/tests/content-integrity/content-integrity.spec.ts` |     11 |
@@ -197,12 +197,12 @@ assets/readme-automation.png   # dashboard-screenshot in deze README
 | CIH-10 kijkmodus-wrapper | `playwright/tests/unit/view-tests.spec.ts` (zonder browser) |      5 |
 | Security datasuite (SEC-02, SEC-04) | `playwright/tests/unit/security.spec.ts` (zonder browser) |      2 |
 | CIH-11 Lighthouse-config datasuite | `playwright/tests/unit/lhci-config.spec.ts` (zonder browser) |      8 |
-| CIH-12 perf-historie datasuite | `playwright/tests/unit/perf-summary.spec.ts` (zonder browser) |      9 |
-| **Totaal**       | **19 spec-bestanden**                                        | **532** |
+| CIH-12 perf-historie datasuite | `playwright/tests/unit/perf-summary.spec.ts` (zonder browser) |      11 |
+| **Totaal**       | **19 spec-bestanden**                                        | **543** |
 
-De suites zijn per engine 157 tests (10+12+21+17+12+3+24+11+32+8+1+6). Die 157 draaien in
-`chromium`, `firefox` en `webkit` — 157 × 3 = 471 — plus de 41 browserloze
-datasuite-tests en de 20 visual-tests in het eigen `visual`-project: **532** in de
+De suites zijn per engine 160 tests (10+14+21+17+13+3+24+11+32+8+1+6). Die 160 draaien in
+`chromium`, `firefox` en `webkit` — 160 × 3 = 480 — plus de 43 browserloze
+datasuite-tests en de 20 visual-tests in het eigen `visual`-project: **543** in de
 telling van `npx playwright test --list`.
 
 De datasuite en de visual-suite tellen dus één keer, de browser-cases per engine. De
@@ -211,7 +211,7 @@ want de baseline wordt op de runner met vaste fonts gelegd). Drie tests (de
 letterlijke Tab-reeks vanaf de body) zijn chromium-only met conditional skip: in
 `firefox` en `webkit` telt dat 6 skips. Lokaal komt daar de conditional skip van
 SEC-01 bij, omdat de lokale `docs/`-build geen HSTS stuurt: `npm run test:local`
-geeft daardoor 523 geslaagd en 9 skips.
+geeft daardoor 534 geslaagd en 9 skips.
 
 ## Kwaliteitspoorten
 
@@ -221,7 +221,7 @@ geeft daardoor 523 geslaagd en 9 skips.
 | `npm run lint`          | ESLint 10 inclusief `eslint-plugin-playwright`, `--max-warnings=0` |
 | `npm run validate:html` | html-validate over `docs/**/*.html`                                |
 | `npm run check`         | de drie hierboven achter elkaar                                    |
-| `npm run test:ci-summary` | 41 datasuite-tests op `scripts/ci-summary.mjs`, `site-check.mjs`, `view-tests.mjs`, de security-publicatie en `lhci.config.json`; zonder browser |
+| `npm run test:ci-summary` | 43 datasuite-tests op `scripts/ci-summary.mjs`, `site-check.mjs`, `view-tests.mjs`, de security-publicatie en `lhci.config.json`; zonder browser |
 | `npm run check:site`    | preflight: de live pagina's vooraf op HTTP 200 controleren         |
 | `npm run build`         | compileert `src/ts/main.ts` naar `docs/js/ts/main.js` en typecheckt alle TS |
 
@@ -298,7 +298,7 @@ Afgeronde reviews en plannen staan in `Project-documentation/Obselete/`.
 - **De suite is aan de demo-host gebonden (R-18).** `playwright.config.ts`, `scripts/site-check.mjs`, `scripts/perf-report.mjs` en `playwright/utils/test-data.ts` lezen `SITE_BASE_URL` uit de omgeving, met `https://maartenka.github.io/Portfolio/` als fallback; `LIVE_HOST` wordt uit die URL afgeleid. `lhci.config.json` blijft statisch: de tien collect-URL's staan vast op de demo-host en moeten op een fork met de hand worden aangepast; ook `playwright/tests/unit/lhci-config.spec.ts` (CIH-11) gebruikt de vaste demo-host-constante.
 
 De cijfers in deze README komen uit `docs/data/playwright-history.json` en
-`docs/data/perf-history.json` (bijgewerkt 13 december 2026) en uit
+`docs/data/perf-history.json` (bijgewerkt 23 december 2026) en uit
 `npx playwright test --list` op de werkbom.
 
 ## Contact & licentie

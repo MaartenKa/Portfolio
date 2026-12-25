@@ -1256,7 +1256,7 @@ tabel, met de endpoints gemockt via `page.route()` zodat de verwachting
 deterministisch is — sinds 3 december 2026 ook de perf-endpoint, met CIH-13a…e op de
 zes Lighthouse-kaarten. De **datalaag** (`scripts/ci-summary.mjs`: report → entry) is sinds november 2026 gedekt
 door de datasuite CIH-06/07; de **perd-datalaag** (`scripts/perf-summary.mjs`: LHR's +
-assert-resultaten → perf-entry) wordt gedekt door CIH-12 (9 tests), en de **configlaag**
+assert-resultaten → perf-entry) wordt gedekt door CIH-12 (11 tests), en de **configlaag**
 van de drempels door CIH-11 (8 tests). De **CI-keten** zelf (commit → Pages → browser) heeft géén
 geautomatiseerde test, en §15 is daarvan het handmatige bewijs.
 
@@ -1267,12 +1267,12 @@ De uitvoeringsvorm van de datasuites CIH-06/07/09/10 en de security-datasuite is
 de Playwright-runner in het
 **niet-browser project** `unit` (`playwright/tests/unit/ci-summary.spec.ts`,
 `playwright/tests/unit/site-check.spec.ts`, `playwright/tests/unit/view-tests.spec.ts` en
-`playwright/tests/unit/security.spec.ts` — 9 + 8 + 5 + 2 = **24 tests**), geen `devices`-use, geen
+`playwright/tests/unit/security.spec.ts` — 9 + 8 + 5 + 2 + 8 + 11 = **43 tests**), geen `devices`-use, geen
 `page`-fixture, met `npm run test:ci-summary` als CI-poort
 vóór de browserinstall en de gate-config `playwright.unit.config.ts` (eigen `outputDir`,
-`list`-reporter, `retries: 0`). De suite telt **500 tests in 17 spec-bestanden** (152
+`list`-reporter, `retries: 0`). De suite telt **543 tests in 19 spec-bestanden** (160
 browser-cases in élke van de drie engineprojecten `chromium`, `firefox` en `webkit`
-+ 20 visual-tests in het eigen `visual`-project + 24 datasuite, inclusief de zes E2E-flows,
++ 20 visual-tests in het eigen `visual`-project + 43 datasuite, inclusief de zes E2E-flows,
 de vijf CIH-08-tests, de vijf F8-tests en de security-suite `SEC-01` in de browserprojecten);
 project en
 poort staan in `playwright.config.ts`, `playwright.local.config.ts` en `package.json`.

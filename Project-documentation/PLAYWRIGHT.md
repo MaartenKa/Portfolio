@@ -370,7 +370,7 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
    **Gebouwd november 2026, in de CI bewezen in runs 76, 77 en 78 — run 77 is de eerste
    CI-run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0) en de nightly in run 78
    bevestigde die stand (157/157, `suiteTests` 157), en run 81 (`workflow_dispatch`,
-   29 november 2026) bevestigde de 165-suite (165/165, `suiteTests` 165, `flaky` 0):** de suite telt inmiddels **500 tests in 17 spec-bestanden** (152 browser-cases in élke van de drie engineprojecten + 20 visual in het `visual`-project + 24 datasuite: CIH-06/07, CIH-09, CIH-10 en de security-datasuite). Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
+   29 november 2026) bevestigde de 165-suite (165/165, `suiteTests` 165, `flaky` 0):** de suite telt inmiddels **543 tests in 19 spec-bestanden** (160 browser-cases in élke van de drie engineprojecten + 20 visual in het `visual`-project + 43 datasuite: CIH-06/07, CIH-09, CIH-10 en de security-datasuite). Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
 8. **E2E-gebruikersflows** — `tests/e2e/e2e.spec.ts` (6 tests, E2E-01…E2E-06 =
    scenarios S1–S6, TESTPLAN §8.6): de navigatietour langs de zeven nav-links, de
    contactjourney (lege validatie → invullen → submit → `bedankt.html` → back), het
@@ -382,14 +382,14 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
    **Gebouwd november 2026, in de CI bewezen in runs 76, 77 en 78 — run 77 is de eerste
    CI-run van de 157-suite (157/157, `suiteTests` 157, `flaky` 0) en de nightly in run 78
    bevestigde die stand, en run 81 (`workflow_dispatch`, 29 november 2026) draaide de
-   165-suite voor het eerst groen (165/165, `suiteTests` 165, `flaky` 0):** de suite telt inmiddels **500 tests in 17 spec-bestanden** (152 browser-cases in élke van de drie engineprojecten + 20 visual in het `visual`-project + 24 datasuite: CIH-06/07, CIH-09, CIH-10 op de kijkmodus-wrapper en de security-datasuite SEC-02/SEC-04); de a11y-tests van de CI-sectie (CIH-08a…e) draaiden in al die runs mee. Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
+   165-suite voor het eerst groen (165/165, `suiteTests` 165, `flaky` 0):** de suite telt inmiddels **543 tests in 19 spec-bestanden** (160 browser-cases in élke van de drie engineprojecten + 20 visual in het `visual`-project + 43 datasuite: CIH-06/07, CIH-09, CIH-10 op de kijkmodus-wrapper en de security-datasuite SEC-02/SEC-04); de a11y-tests van de CI-sectie (CIH-08a…e) draaiden in al die runs mee. Plan: `PLAN-CI-HISTORY-TESTS.md` §7.
 
-9. **Compatibiliteitsmatrix** — geen eigen spec-bestand: de 152 browser-cases draaien in
+9. **Compatibiliteitsmatrix** — geen eigen spec-bestand: de 160 browser-cases draaien in
    de drie engineprojecten `chromium` (`devices["Desktop Chrome"]`), `firefox`
    (`devices["Desktop Firefox"]`) en `webkit` (`devices["Desktop Safari"]`, de officiële
    descriptor met `defaultBrowserType: "webkit"`). De matrix is config in
    `playwright.config.ts` en `playwright.local.config.ts`; de CI installeert precies die
-   drie engines. De telling is 152 × 3 + 20 visual + 24 datasuite = **500**. Drie tests (de letterlijke
+   drie engines. De telling is 152 × 3 + 20 visual + 43 datasuite = **500**. Drie tests (de letterlijke
    Tab-reeks vanaf de body) zijn chromium-only met conditional skip, dus in `firefox` en
    `webkit` count de suite 6 skips. De security-suite draait in élke engine met conditional
    skip op de lokale `docs/`-build, dus lokaal count de suite 9 skips. `tests/compatibility/` blijft gereserveerd voor een
