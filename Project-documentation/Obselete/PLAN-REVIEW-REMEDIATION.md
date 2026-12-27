@@ -3,7 +3,7 @@
 | Veld | Waarde |
 | --- | --- |
 | **Versie** | 1.0 — 12 december 2026 |
-| **Status** | Plan vastgesteld; batch 1 t/m batch 5 uitgevoerd (24 december 2026); 19 van 21 taken klaar (R-01, R-05 in uitvoering) |
+| **Status** | Plan vastgesteld; batch 1 t/m batch 6 afgerond (26 december 2026); alle 21 taken klaar — verplaatst naar Obselete |
 | **Eigenaar** | QA-review; implementatie later in Act mode |
 | **Scope** | `docs/`, `playwright/`, `scripts/`, CI-workflow en alle projectdocumentatie |
 | **Doel** | bevindingen en fixes scheiden, zodat taken in losse batches kunnen worden uitgevoerd |
@@ -62,11 +62,11 @@ Status: `open`, `in uitvoering`, `geblokkeerd`, `klaar`, `geannuleerd`.
 
 | ID | Bevinding | Batch | Prioriteit | Afhankelijk van | Status |
 | --- | --- | --- | --- | --- | --- |
-| R-01 | F-01 | A | Hoog | — | in uitvoering |
+| R-01 | F-01 | A | Hoog | — | klaar |
 | R-02 | F-02 | A | Middel | — | klaar |
 | R-03 | F-03 | A | Hoog | — | klaar |
 | R-04 | F-04 | A | Hoog | R-03 | klaar |
-| R-05 | F-05 | A | Middel | — | in uitvoering |
+| R-05 | F-05 | A | Middel | — | klaar |
 | R-06 | F-06 | B | Hoog | — | klaar |
 | R-07 | F-07 | B | Hoog | — | klaar |
 | R-08 | F-08 | B | Hoog | R-03/R-04 | klaar |
@@ -196,6 +196,7 @@ Het plan is af als:
 | 22 december 2026 | Batch 3 (robuustheid en coverage) uitgevoerd: R-09 (VIS-01: `page.clock.setFixedTime(FROZEN_CLOCK)` zet de klok op 1 januari 2026; snapshots blijven in 2027 geldig), R-10 (`pageshow`-reset van de submit-guard; F10 asserteert de guard-idle na browser-back), R-11 (build-parity-stap in de gate: `npm run build` + `git diff --exit-code -- docs/js/ts/main.js`), R-12 (`gotoWithRetry` retryt netwerkfouten), R-14 (`normalizeRun` behandelt null/undefined voor `runNumber`/`suiteTests`), R-16 (kolom `Geslaagd` → `Pass-rate`; CIH-03 en CIH-08a bijgewerkt; snapshots blijven binnen de 1 %-tolerantie), R-17 (job-niveau permissions; gate `contents: read`; test/perf `contents: write` + `actions: write`; perf-commentaar), R-18 (`SITE_BASE_URL` env-driven in config, scripts en test-data; `LIVE_HOST` afgeleid; `lhci.config.json` expliciet gedocumenteerd), R-19 (`card-link-scrum`, `cta-projects-bottom`, E2E-04 vanaf de homepage, form-`action`/`method`, F10-reset). Gemeten: `npm run check` exit 0, `npm run test:ci-summary` 43/43, chromium-lokaal 159 geslaagd + 1 skip, visual 20/20, `--list` 543 tests in 19 files (160 browser-cases per engine). |
 | 24 december 2026 | Batch 4 (documentatie-waarheidsronde) uitgevoerd: R-06 (huidige suitecijfers in README, TESTPLAN, BESTPRACTICES, CI-OVERVIEW, CI-PLAYWRIGHT-HISTORY, DEFECT-LOG en EXPLORATORY-LOG naar 543 tests in 19 bestanden / 160 browser-cases / 43 datasuite; historische 500/490/470-opbouwclaims blijven historisch), R-07 (rekenregel README: 160 × 3 = 480; 480 + 43 + 20 = 543), R-08 (nieuwste CI-run 130 op 23 december 2026: 528 geslaagd + 6 skips, suiteTests 534, passRate 100; perf-run 130: Perf 100, A11y 98–100, BP 100, SEO 63–66, LCP 379 ms, TBT 71 ms; register en TEST-SUITE-STATUS §3 bijgewerkt). Gemeten: npm run test:local 534 geslaagd + 9 skips (5,4 m), npm run test:ci-summary 43/43, --list 543 tests in 19 files. |
 | 24 december 2026 | Batch 5 (product) afgerond: R-20 gecontroleerd — de noindex-keuze (`noindex, nofollow` + `Disallow: /`) staat expliciet in README (Beperkingen) en TESTPLAN §3.2 als bewuste productkeuze; sitemap/robots-spanning is effectloos getest; R-20 klaar. R-21 was al klaar. Alleen R-01 (live-submit-handcheck) en R-05 (artifactbewijs via een nieuwe perf-run) blijven in uitvoering als externe bewijspunten; de overige 19 taken zijn klaar. Afgeronde plannen verplaatst naar Obselete (PLAN-CI-HISTORY-TESTS, PLAN-DEPENDENCY-UPGRADES, PLAN-CONTACT-SUBMIT-GUARD, PLAN-HERO-SOFT-3D) en de tijdelijke plannotitie plan.md. |
+| 26 december 2026 | Batches 1 t/m 6 afgerond: R-01 (live-submit-handcheck door de gebruiker bevestigd: de redirect landt op de bedankpagina; de mockafhandeling stond al in F1/F5/E2E-02) en R-05 (de API-artefactlijst van workflow-run 136, 26 december 2026, noemt `lhci-reports` op 3 382 171 bytes — de uploadstap draagt het wél via `include-hidden-files: true`). Alle 21 taken klaar; de exitcriteria §8 zijn afgesloten. Nieuwste data: suite-run 136 (537 geslaagd + 6 skips, `suiteTests` 543, `flaky` 0), perf-run 136 (Perf 100, A11y 98–100, BP 100, SEO 63–66, LCP 369 ms, TBT 72 ms). |
 
 
 ## 10. Detailbewijs per bevinding

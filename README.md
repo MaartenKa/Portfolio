@@ -22,8 +22,8 @@ en als kaarten op het dashboard getoond.
 | --- | --- |
 | Testsuite | **543 tests in 19 spec-bestanden**: 160 browser-cases × 3 engine-projecten, 20 visual-baselines (chromium) en 43 browserloze datasuite-tests |
 | Browsers | Chromium (`Desktop Chrome`), Firefox (`Desktop Firefox`) en WebKit (`Desktop Safari`) — de compatibiliteitsmatrix uit het testplan |
-| Laatste gelogde suite-run | Run **130** (`schedule`, 23 december 2026): **528 geslaagd, 6 conditional skips, 0 faalden**, `suiteTests` **534**, `passRate` **100**, `flaky` 0. De tien nieuwste gelogde runs staan op groen (negen op `suiteTests` 532, run 130 op 534). |
-| Lighthouse (laatste meting) | 10 pagina's: Performance **100**, Accessibility **98–100**, Best Practices **100**, SEO **63–66**, LCP ≤ **379 ms**, CLS **0**, TBT ≤ **71 ms**, 0 assert-failures en 0 `runWarnings` (run 130, 23 december 2026) |
+| Laatste gelogde suite-run | Run **136** (`schedule`, 26 december 2026): **537 geslaagd, 6 conditional skips, 0 faalden**, `suiteTests` **543**, `passRate` **100**, `flaky` 0. De tien nieuwste gelogde runs staan op groen. |
+| Lighthouse (laatste meting) | 10 pagina's: Performance **100**, Accessibility **98–100**, Best Practices **100**, SEO **63–66**, LCP ≤ **369 ms**, CLS **0**, TBT ≤ **72 ms**, 0 assert-failures en 0 `runWarnings` (run 136, 26 december 2026) |
 | CI | GitHub Actions: nightly om **18:17 UTC** en handmatig via `workflow_dispatch` (met optionele `update_baselines`); een push naar `main` draait alleen de kwaliteitspoorten, niet de suite |
 | Runtime | Node.js **>= 24.8 < 25** (uit `engines.node`), TypeScript strict, Playwright **1.65**, Lighthouse CI **0.15** |
 | Stack | Statische HTML/CSS/TypeScript, geen framework, geen backend, geen database |
@@ -234,16 +234,15 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de browserdow
 | --- | --- |
 | [PLAYWRIGHT.md](Project-documentation/PLAYWRIGHT.md) | Projectopbouw, Page Objects, conventies, commando's |
 | [TESTPLAN.md](Project-documentation/TESTPLAN.md) | Teststrategie, testmatrix en roadmap |
-| [TEST-SUITE-STATUS.md](Project-documentation/TEST-SUITE-STATUS.md) | Actuele backlog: wat gedaan is en wat nog open is |
 | [DEFECT-LOG.md](Project-documentation/DEFECT-LOG.md) | Defectregister: ID's, ernst en de testcase die het opheft |
 | [EXPLORATORY-LOG.md](Project-documentation/EXPLORATORY-LOG.md) | Charters en sessieregister voor de handmatige checks |
 | [BESTPRACTICES.md](Project-documentation/BESTPRACTICES.md) | ISTQB-, Playwright-methodiek en commentaarconventies |
 | [CI-OVERVIEW.md](Project-documentation/CI-OVERVIEW.md) | CI/CD in gewoon taalgebruik + bestandsgids |
 | [CI-PLAYWRIGHT-HISTORY.md](Project-documentation/CI-PLAYWRIGHT-HISTORY.md) | Technische CI-spec: schema's en verificatie |
-| [PLAN-REVIEW-REMEDIATION.md](Project-documentation/PLAN-REVIEW-REMEDIATION.md) | Review en reparatieplan met bevindingen en batches |
+| [PLAN-SHOWCASE-MEDIA.md](Project-documentation/PLAN-SHOWCASE-MEDIA.md) | Showcase-media: video's van de suite op de portfolio (volgende stap) |
 | [AGENTS.md](AGENTS.md) | Werkwijze en commitconventies voor agenten |
 
-Afgeronde reviews en plannen staan in `Project-documentation/Obselete/` — waaronder `PLAN-CI-HISTORY-TESTS.md`, `PLAN-DEPENDENCY-UPGRADES.md`, `PLAN-CONTACT-SUBMIT-GUARD.md`, `PLAN-HERO-SOFT-3D.md` en de tijdelijke plannotitie `plan.md`.
+Afgeronde reviews en plannen staan in `Project-documentation/Obselete/` — waaronder `PLAN-CI-HISTORY-TESTS.md`, `PLAN-DEPENDENCY-UPGRADES.md`, `PLAN-CONTACT-SUBMIT-GUARD.md`, `PLAN-HERO-SOFT-3D.md`, `PLAN-REVIEW-REMEDIATION.md`, `TEST-SUITE-STATUS.md` en de tijdelijke plannotitie `plan.md`.
 
 ## Beperkingen (eerlijk benoemd)
 
@@ -294,7 +293,7 @@ Afgeronde reviews en plannen staan in `Project-documentation/Obselete/` — waar
 - **De suite is aan de demo-host gebonden (R-18).** `playwright.config.ts`, `scripts/site-check.mjs`, `scripts/perf-report.mjs` en `playwright/utils/test-data.ts` lezen `SITE_BASE_URL` uit de omgeving, met `https://maartenka.github.io/Portfolio/` als fallback; `LIVE_HOST` wordt uit die URL afgeleid. `lhci.config.json` blijft statisch: de tien collect-URL's staan vast op de demo-host en moeten op een fork met de hand worden aangepast; ook `playwright/tests/unit/lhci-config.spec.ts` (CIH-11) gebruikt de vaste demo-host-constante.
 
 De cijfers in deze README komen uit `docs/data/playwright-history.json` en
-`docs/data/perf-history.json` (bijgewerkt 23 december 2026) en uit
+`docs/data/perf-history.json` (bijgewerkt 26 december 2026) en uit
 `npx playwright test --list` op de werkbom.
 
 ## Contact & licentie
@@ -303,8 +302,6 @@ De cijfers in deze README komen uit `docs/data/playwright-history.json` en
 - LinkedIn: <https://www.linkedin.com/in/maarten-kamps-a6909527/>
 - GitHub: <https://github.com/MaartenKa/Portfolio>
 - Licentie: MITNC-1.0 (MIT + NO CLAUDE) zie [LICENSE](LICENSE)
-
-
 
 
 
