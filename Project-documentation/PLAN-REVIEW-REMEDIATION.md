@@ -3,7 +3,7 @@
 | Veld | Waarde |
 | --- | --- |
 | **Versie** | 1.0 — 12 december 2026 |
-| **Status** | Plan vastgesteld; batch 1 t/m batch 4 uitgevoerd (24 december 2026) |
+| **Status** | Plan vastgesteld; batch 1 t/m batch 5 uitgevoerd (24 december 2026); 19 van 21 taken klaar (R-01, R-05 in uitvoering) |
 | **Eigenaar** | QA-review; implementatie later in Act mode |
 | **Scope** | `docs/`, `playwright/`, `scripts/`, CI-workflow en alle projectdocumentatie |
 | **Doel** | bevindingen en fixes scheiden, zodat taken in losse batches kunnen worden uitgevoerd |
@@ -81,7 +81,7 @@ Status: `open`, `in uitvoering`, `geblokkeerd`, `klaar`, `geannuleerd`.
 | R-17 | F-17 | C | Middel | — | klaar |
 | R-18 | F-18 | C | Middel | — | klaar |
 | R-19 | F-19 | C | Middel | — | klaar |
-| R-20 | F-20 | D | Laag/Middel | — | open |
+| R-20 | F-20 | D | Laag/Middel | — | klaar |
 | R-21 | F-21 | D | Laag | — | klaar |
 
 ### 4.1 Taken en acceptatie
@@ -195,6 +195,7 @@ Het plan is af als:
 | 22 december 2026 | Batch 2 (contactformulier) uitgevoerd: R-01 (`_redirect` → `/Portfolio/bedankt.html`, nieuwe payloadconstante `FORM_REDIRECT`, assert in F1/F5/E2E-02, mock-commentaar over de relatieve redirect-target en het niet-valideren van allowed origins; live-handcheck na deploy open) en R-02 (honeypot off-screen met `aria-hidden="true"`, `expectHoneypotOffscreen()` vervangt `toBeHidden()`, a11y-focusfilter sluit `tabindex="-1"` uit, docs/PLAYWRIGHT/TESTPLAN bijgewerkt). |
 | 22 december 2026 | Batch 3 (robuustheid en coverage) uitgevoerd: R-09 (VIS-01: `page.clock.setFixedTime(FROZEN_CLOCK)` zet de klok op 1 januari 2026; snapshots blijven in 2027 geldig), R-10 (`pageshow`-reset van de submit-guard; F10 asserteert de guard-idle na browser-back), R-11 (build-parity-stap in de gate: `npm run build` + `git diff --exit-code -- docs/js/ts/main.js`), R-12 (`gotoWithRetry` retryt netwerkfouten), R-14 (`normalizeRun` behandelt null/undefined voor `runNumber`/`suiteTests`), R-16 (kolom `Geslaagd` → `Pass-rate`; CIH-03 en CIH-08a bijgewerkt; snapshots blijven binnen de 1 %-tolerantie), R-17 (job-niveau permissions; gate `contents: read`; test/perf `contents: write` + `actions: write`; perf-commentaar), R-18 (`SITE_BASE_URL` env-driven in config, scripts en test-data; `LIVE_HOST` afgeleid; `lhci.config.json` expliciet gedocumenteerd), R-19 (`card-link-scrum`, `cta-projects-bottom`, E2E-04 vanaf de homepage, form-`action`/`method`, F10-reset). Gemeten: `npm run check` exit 0, `npm run test:ci-summary` 43/43, chromium-lokaal 159 geslaagd + 1 skip, visual 20/20, `--list` 543 tests in 19 files (160 browser-cases per engine). |
 | 24 december 2026 | Batch 4 (documentatie-waarheidsronde) uitgevoerd: R-06 (huidige suitecijfers in README, TESTPLAN, BESTPRACTICES, CI-OVERVIEW, CI-PLAYWRIGHT-HISTORY, DEFECT-LOG en EXPLORATORY-LOG naar 543 tests in 19 bestanden / 160 browser-cases / 43 datasuite; historische 500/490/470-opbouwclaims blijven historisch), R-07 (rekenregel README: 160 × 3 = 480; 480 + 43 + 20 = 543), R-08 (nieuwste CI-run 130 op 23 december 2026: 528 geslaagd + 6 skips, suiteTests 534, passRate 100; perf-run 130: Perf 100, A11y 98–100, BP 100, SEO 63–66, LCP 379 ms, TBT 71 ms; register en TEST-SUITE-STATUS §3 bijgewerkt). Gemeten: npm run test:local 534 geslaagd + 9 skips (5,4 m), npm run test:ci-summary 43/43, --list 543 tests in 19 files. |
+| 24 december 2026 | Batch 5 (product) afgerond: R-20 gecontroleerd — de noindex-keuze (`noindex, nofollow` + `Disallow: /`) staat expliciet in README (Beperkingen) en TESTPLAN §3.2 als bewuste productkeuze; sitemap/robots-spanning is effectloos getest; R-20 klaar. R-21 was al klaar. Alleen R-01 (live-submit-handcheck) en R-05 (artifactbewijs via een nieuwe perf-run) blijven in uitvoering als externe bewijspunten; de overige 19 taken zijn klaar. Afgeronde plannen verplaatst naar Obselete (PLAN-CI-HISTORY-TESTS, PLAN-DEPENDENCY-UPGRADES, PLAN-CONTACT-SUBMIT-GUARD, PLAN-HERO-SOFT-3D) en de tijdelijke plannotitie plan.md. |
 
 
 ## 10. Detailbewijs per bevinding

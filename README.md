@@ -240,14 +240,10 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de browserdow
 | [BESTPRACTICES.md](Project-documentation/BESTPRACTICES.md) | ISTQB-, Playwright-methodiek en commentaarconventies |
 | [CI-OVERVIEW.md](Project-documentation/CI-OVERVIEW.md) | CI/CD in gewoon taalgebruik + bestandsgids |
 | [CI-PLAYWRIGHT-HISTORY.md](Project-documentation/CI-PLAYWRIGHT-HISTORY.md) | Technische CI-spec: schema's en verificatie |
-| [PLAN-CI-HISTORY-TESTS.md](Project-documentation/PLAN-CI-HISTORY-TESTS.md) | Testplan voor de CI-history tests |
-| [PLAN-DEPENDENCY-UPGRADES.md](Project-documentation/PLAN-DEPENDENCY-UPGRADES.md) | Versiebeleid en upgrade-reeks |
 | [PLAN-REVIEW-REMEDIATION.md](Project-documentation/PLAN-REVIEW-REMEDIATION.md) | Review en reparatieplan met bevindingen en batches |
-| [PLAN-CONTACT-SUBMIT-GUARD.md](Project-documentation/PLAN-CONTACT-SUBMIT-GUARD.md) | Plan en resultaat van de submit-guard op het contactformulier |
-| [PLAN-HERO-SOFT-3D.md](Project-documentation/PLAN-HERO-SOFT-3D.md) | Plan en resultaat van de soft-3D homepage-card |
 | [AGENTS.md](AGENTS.md) | Werkwijze en commitconventies voor agenten |
 
-Afgeronde reviews en plannen staan in `Project-documentation/Obselete/`.
+Afgeronde reviews en plannen staan in `Project-documentation/Obselete/` — waaronder `PLAN-CI-HISTORY-TESTS.md`, `PLAN-DEPENDENCY-UPGRADES.md`, `PLAN-CONTACT-SUBMIT-GUARD.md`, `PLAN-HERO-SOFT-3D.md` en de tijdelijke plannotitie `plan.md`.
 
 ## Beperkingen (eerlijk benoemd)
 

@@ -412,11 +412,6 @@
 | 7 | **Pre-deploy gate (G12)** — **gesloten (29 november 2026)** | `.github/workflows/playwright.yml`: `push` op `main` met een `paths`-filter, een `gate`-job op de vier poorten (`timeout-minutes: 10`), het `test`-job met `needs: gate` en `if: github.event_name != 'push'`. Besluit in `TESTPLAN.md` §10.2, rol en anti-recursie in `CI-OVERVIEW.md` §3 en §7. | **Het CI-bewijs is binnen:** in de eerste twee pushes naar `main` na de gate-commit — run 79 (11:33 UTC, `gate` success in 40 s, datasuite-stap CIH-06) en run 80 (19:35 UTC, `gate` success in 1 m 2 s, datasuite-stap CIH-06/07/09) — draaiden alle acht stappen van het `gate`-job op `success` en stond het `test`-job op `skipped`. De `paths`-filter is daarmee ook gemeten: de documentatie-commits tussen de gate-commit en run 79 triggerden géén gate-run. |
 | 8 | **Failure-artefacten in CI** — **gesloten (30 november 2026)** | De upload-stap in het `test`-job draait `if: failure() && hashFiles('playwright/test-results/**') != ''` op `playwright/test-results/` (30 dagen), dus trace, screenshots en video van een mislukking staan in de artifacts (`TESTPLAN.md` §10.3 punt 4). | Het bewijs is de eerste rode CI-run na de commit; bij een groene run draait de stap niet. De commit raakt de workflow, dus deze push triggert óók de gate. De eerste rode CI-runs zijn binnen — de suite-runs 87 en 88 op de 490-opbouw met de 20 visual-uitvallen: bij élke van die tests staan de `actual`-PNG, `test-failed-1.png`, `video.webm` en `error-context.md` in de CI-log. De artifactlijst van run 88 is gemeten via de Actions-API en telt vier items: `playwright-failure-artifacts` op **13 175 475 bytes** (13,2 MB), `playwright-report` op 7 953 559 bytes, `playwright-json-report` op 25 172 bytes en `playwright-history` op 1 755 bytes — daarmee is het upload-bewijs van de failure-stap gemeten, niet alleen uit de log. Wat reste is het openen van die zip voor de debug-zicht op trace, screenshot en video van die 20 uitvallen. |
 | 9 | **Stabiliteit op de huidige opbouw — geslaagd op de 532-opbouw (15+ groene runs), 1 van 5 op de 534-opbouw (run 130, 23 december 2026)** | De tien nieuwste gelogde runs (115–130) zijn alle groen (`flaky` 0). Op de 532-opbouw staan 15+ opeenvolgende groene runs (105–128); run 130 is de eerste groene run op de 534-opbouw (528 geslaagd + 6 skips, `suiteTests` **534**). De werkbom-suite draait op 24 december 2026 **534 geslaagd + 9 skips** op 543 tests (5,4 m). | De komende vijf groene runs op de 543-opbouw volgen via de nightly (cron `17 18 * * *`) of `workflow_dispatch`; élke run moet `flaky` 0 blijven. |
-   is afgebroken in de Lighthouse-collect op `contact.html` (`Error: The operation was
-   canceled.`), dus die run levert geen runner-tabel; de suite draaide vóór die stap en de
-   history-stap heeft `if: !cancelled()`, dus of die run meetelt hangt af van de `conclusion`
-   in de history-entry — de telling blijft **1 van 5** tot die entry is nagelopen
-   (`CI-PLAYWRIGHT-HISTORY.md` §15.15). |
 | 10 | **Runner-Lighthouse-meting en de Node-vloer — beide gesloten (2 december 2026)** | De assert-stap `npm run perf` draait niet-blokkerend in het `test`-job en de uploadstap voor `lhci-reports` stond in het `test`-job — de getallen zelf waren niet leesbaar in de CI-log, dus de runner-meting was niet bewijsbaar. Sinds 1 december 2026 print het `test`-job direct ná de assert-stap `npm run perf:report` (`scripts/perf-report.mjs`): de environment-regel, de tabel per pagina en de assert-uitval. Lokaal gemeten op de 10 committed rapporten: Perf 99-100, A11y 98-100, BP 100, SEO 66, LCP 622-744 ms, CLS 0.00, TBT 0 ms, `assertion-results.json` leeg, élk rapport met één `runWarning` over de te trage paginalading — precies de documentclaims in §1 en `README.md`. | De runner-tabel is er: in run 94 (1 december 2026 om 19:44 UTC, `workflow_dispatch`, `suiteTests` 500) concludeerden de Lighthouse-assert-stap (120 s) en de rapportstap `npm run perf:report` (1 s) op `success` op `ubuntu-latest`, en de runner-tabel per pagina staat in de CI-log van die run. De artifactclaim is bijgesteld op meting: de artifactlijst van run 94 is via de Actions-API gemeten op **drie** items — `playwright-report` (483 315 bytes), `playwright-json-report` (23 773 bytes) en `playwright-history` (1 768 bytes) — en er is géén `lhci-reports`, in runs 89 en 91 niet minder. `.lighthouseci/` staat in `.gitignore` en `hashFiles` laat gitignore-paden buiten de hash, dus die uploadstap is geen bewijskanaal: de CI-log is het kanaal van deze meting. De runner-getallen per pagina staan in de documentatie, uit de CI-log van run 94 gehaald op 2 december 2026: de volledige tabel in `CI-PLAYWRIGHT-HISTORY.md` §15.13, en de samenvatting in `TESTPLAN.md` §5.2, §8.2 (PERF-01-rij) en §11, in `README.md` en in §1 en §2 van deze status. De runner is Perf **100** op alle 10 pagina's, A11y **98-100** (`privacy.html` 98), BP **100**, SEO **66**, LCP **241-342 ms**, CLS **0**, TBT **0 ms**, **nul** `runWarnings` per rapport, alle asserts groen, environment `formFactor desktop · Lighthouse 12.6.1 · gatherMode navigation · benchmarkIndex 2283.5 · host X11; Linux x86_64`. De Node-vloer is **gesloten op 2 december 2026**: de poorten zijn op de vloer van de repo zelf gevalideerd met `npx -y node@24` (Node **v24.23.0**): `tsc --noEmit` exit 0, `eslint . --max-warnings=0` exit 0, `html-validate "docs/**/*.html"` exit 0 zonder `ExperimentalWarning`, datasuite **24/24 in 9,4 s**. De lokale systeem-Node is **v24.23.0**, gezet op 2 december 2026 met de officiële MSI (SHA-256 nagerekend tegen `SHASUMS256.txt`, install-exit 0); de `globSync`-`ExperimentalWarning` van Node 22 en de twee `EBADENGINE`-warns zijn daarmee weg. Wat reste aan de Node-kant is niets in de repo: de verhoging is de gebruikerstap geweest en `npx -y node@24` blijft de valideer-route. De Lighthouse-meting is op de vloer herhaald: Perf 99-100, A11y 98-100, BP 100, SEO 66, LCP 620-699 ms, CLS 0, TBT 0 ms, één `runWarning` per rapport, assert exit 0 — de lokale claims zijn daarmee op de eigen vloer bevestigd (`PLAN-DEPENDENCY-UPGRADES.md` §13 met de per-poortlijst). De assert-stap blijft niet-blokkerend, dus runner-afwijkingen zijn meetwaarden, geen run-failure. |
 
 
@@ -810,10 +805,7 @@ Actief:
 - `CI-OVERVIEW.md`
 - `CI-PLAYWRIGHT-HISTORY.md`
 - `BESTPRACTICES.md`
-- `PLAN-CI-HISTORY-TESTS.md`
-- `PLAN-DEPENDENCY-UPGRADES.md`
-- `PLAN-HERO-SOFT-3D.md`
-- `PLAN-CONTACT-SUBMIT-GUARD.md`
+- `PLAN-REVIEW-REMEDIATION.md`
 - `DEFECT-LOG.md`
 - `EXPLORATORY-LOG.md`
 
@@ -823,6 +815,11 @@ Historisch/obsolete:
 - `Obselete/REVIEW-TESTPLAN.md`
 - `Obselete/PLAN-TEST-IMPROVEMENTS.md`
 - `Obselete/PLAN-FUNCTIONAL-COVERAGE.md`
+- `Obselete/PLAN-CI-HISTORY-TESTS.md`
+- `Obselete/PLAN-DEPENDENCY-UPGRADES.md`
+- `Obselete/PLAN-CONTACT-SUBMIT-GUARD.md`
+- `Obselete/PLAN-HERO-SOFT-3D.md`
+- `Obselete/plan.md`
 
 ## 8. Test closure (`TESTPLAN.md` §12.4)
 
@@ -1044,4 +1041,3 @@ samenvatting uit het geheugen.
   een besluit wordt pas bewijs als er een testcase, een config en een meting bij staan —
   en de meting van een pixelcontract is platform-peculair, dus de baseline-set hoort bij de
   omgeving waarin hij vergeleken wordt.
-
