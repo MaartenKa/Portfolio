@@ -390,7 +390,7 @@ Twee dingen die opvallen:
 | `playwright/pages/home.page.ts` | Page object voor de homepagina (CTA's, navigatie en card-links) |
 | `playwright/pages/contact.page.ts` | Page object voor contact: formuliervelden, validatie-asserts, honeypot en externe links; de Formward-mock staat in `FormwardMock` |
 | `playwright/pages/mobile.page.ts` | Mobiele menu-data: `NAV_ITEM_TEST_IDS` en `NAV_ITEM_URLS` |
-| `playwright/utils/test-data.ts` | Gedeelde constanten: `FORMWARD_URL`, `THANK_YOU_PAGE`, `EMAIL`, `GITHUB_URL`, `LINKEDIN_URL`, `OTHER_PAGES_TO_TEST` (8 pagina's), `ALL_PAGES` (10 pagina's), viewports `DESKTOP_VIEWPORT` en `MOBILE_VIEWPORT`, formulierdatasets `VALID_CONTACT`, `INVALID_EMAIL_CONTACT`, `OPTIONAL_SUBJECT_CONTACT`, `BOUNDARY_CONTACT` en `SPECIAL_CHARS_CONTACT`; voor de non-functionele suites: `RESPONSIVE_VIEWPORTS` (7), `NAV_BREAKPOINT` (850), `COMPACT_BREAKPOINT` (500), `NAV_LINK_TEST_IDS`, `SITE_BASE_URL`, `TITLE_PREFIX`, de titel- en description-grenzen, `ROBOTS_CONTENT`, de OG-waarden, `SITEMAP_PAGES` (8), `NON_SITEMAP_PAGES` (2), `SITE_ASSETS` (5) en `LOCAL_IMAGE_SOURCES` (leeg) |
+| `playwright/utils/test-data.ts` | Gedeelde constanten: `FORMWARD_URL`, `THANK_YOU_PAGE`, `EMAIL`, `GITHUB_URL`, `LINKEDIN_URL`, `OTHER_PAGES_TO_TEST` (8 pagina's), `ALL_PAGES` (10 pagina's), viewports `DESKTOP_VIEWPORT` en `MOBILE_VIEWPORT`, formulierdatasets `VALID_CONTACT`, `INVALID_EMAIL_CONTACT`, `OPTIONAL_SUBJECT_CONTACT`, `BOUNDARY_CONTACT` en `SPECIAL_CHARS_CONTACT`; voor de non-functionele suites: `RESPONSIVE_VIEWPORTS` (7), `NAV_BREAKPOINT` (850), `COMPACT_BREAKPOINT` (500), `NAV_LINK_TEST_IDS`, `SITE_BASE_URL`, `TITLE_PREFIX`, de titel- en description-grenzen, `ROBOTS_CONTENT`, de OG-waarden, `SITEMAP_PAGES` (8), `NON_SITEMAP_PAGES` (2), `SITE_ASSETS` (7) en `LOCAL_IMAGE_SOURCES` (leeg) |
 | `playwright/tests/smoke/smoke.spec.ts` | Deep check op `index.html` plus lightweight check op de overige pagina's; gebruikt de `basePage`-fixture en assert console- én page-errors |
 | `playwright/tests/functional/homepage-functional.spec.ts` | CTA's, nav-links en card-links openen de juiste pagina's |
 | `playwright/tests/functional/contact-functional.spec.ts` | Paginastructuur en formulierinzending (Formward gemockt; valide submit redirect naar `bedankt.html`; invalid submit veroorzaakt 0 Formward-requests) |
@@ -551,6 +551,8 @@ wat de `if` op `github.event_name` voorschrijft.
 ```bash
 npm run build                     # site-JS naar docs/js/ts/main.js + type-check
 npm run check:site                # live pagina's vooraf op HTTP 200 controleren
+npm run serve                     # lokale webserver voor docs/ op poort 8080
+npm run demo:video                # bouwt docs/media/demo.webm + demo.png uit de kijkmodus-opnames (e2e)
 npm test                          # volledige suite
 npm run test_smoke                # alleen de smoke-set
 npm run test:ui                   # Playwright UI-modus

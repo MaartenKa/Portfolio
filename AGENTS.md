@@ -68,3 +68,11 @@ Updated comments: scripts, configs and CI workflow
   statuslogs; beschrijf in plaats daarvan wat er in de bestanden staat en welke poorten
   groen zijn (`npm run check`, `npm run test:local`).
 
+## Tool-calls
+
+- Roep een tool aan met de toolnaam en **geldige JSON**-argumenten volgens het schema van de tool: `files` voor `read_files`, `commands` voor `run_commands`, `path`/`old_text`/`new_text` voor `editor`. Eén call per blok.
+- Gebruik **geen eigen wrappers** rond de call (zoals `<tool_calls>`, `<tool_call_target>` of `<parameter>`); die worden als tekst gezien, waardoor de call niet wordt uitgevoerd. Volg de kanaal-conventie voor een call.
+- Wacht eerst op het resultaat vóór je verdergaat; onafhankelijke calls mogen in één bericht gebundeld worden.
+- Na een mislukte call, lees de foutmelding, corrigeer de argumenten en probeer opnieuw. Na een weigering wegens `plan mode` (bestandsmutatie): herhaal de mutatie niet, maar vraag de gebruiker om naar **Act mode** te schakelen.
+
+

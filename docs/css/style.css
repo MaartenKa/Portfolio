@@ -349,6 +349,31 @@ p {
   color: var(--secondary-light);
 }
 
+.showcase-media {
+  margin: 0 0 44px;
+  max-width: 960px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.showcase-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: #05070c;
+}
+
+.showcase-media figcaption {
+  padding: 14px 18px 16px;
+  color: var(--text-subtle);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

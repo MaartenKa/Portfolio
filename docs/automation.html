@@ -293,10 +293,30 @@
               van GitHub Actions. De bovenste kaarten gaan over de suite en de
               laatste run, de middelste kaarten over de gelogde CI-runs en de
               Lighthouse-kaarten over de perf-meting van het eigen
-              <code>perf</code>-job. Screenshots, video's en de volledige
-              HTML-report volgen in een volgende stap.
+              <code>perf</code>-job. De opname hieronder toont de zes
+              E2E-gebruikersflows (S1–S6) uit de lokale suite-run (kijkmodus,
+              <code>npm run test:localVideo</code>). De cijfers in een clip zijn
+              snapshot-data van één run, geen regressie-bewijs; screenshots,
+              traces en de volledige HTML-report staan in de ontwikkelomgeving in
+              de kijkmodus.
             </p>
           </div>
+
+          <figure class="showcase-media">
+            <video
+              controls
+              preload="none"
+              poster="media/demo.png"
+              aria-label="Opname van de zes E2E-gebruikersflows op de portfolio"
+            >
+              <source src="media/demo.webm" type="video/webm" />
+            </video>
+            <figcaption>
+              De zes E2E-gebruikersflows (S1–S6): navigatie, contactformulier,
+              mobiel menu, dashboard, footer en 404-herstel — opgenomen uit de
+              lokale suite-run (kijkmodus).
+            </figcaption>
+          </figure>
 
           <div class="automation-status-badge">
             <span class="eyebrow">CI STATUS</span>

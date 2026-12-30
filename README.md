@@ -80,6 +80,8 @@ npx playwright install chromium firefox webkit   # de drie engines van de matrix
 npm run build             # site-JS → docs/js/ts + typecheck van alle TS
 npm run check             # typecheck + lint + HTML-validatie
 npm run test:ci-summary   # 43 browserloze datasuite-tests (CIH-06/07/09/10/11/12 + security)
+npm run serve             # lokale webserver voor docs/ op poort 8080
+npm run demo:video        # bouwt docs/media/demo.webm + demo.png uit de kijkmodus-opnames (e2e)
 npm run test:local        # suite tegen de lokale docs/ op poort 8080, in drie engines
 npm run test:localBrowsers # alleen firefox + webkit, lokaal tegen docs/
 npm run test:localVisual   # VIS-01: de visual-suite tegen docs/ (chromium, 20 tests)
@@ -144,6 +146,7 @@ Details per schakel staan in
 docs/                          # statische site, root van GitHub Pages (10 pagina's)
   data/playwright-history.json   # CI-history die het dashboard leest (suite, test-job)
   data/perf-history.json         # perf-history die het dashboard leest (Lighthouse, perf-job)
+  media/                         # showcase-media: de doorlopende demo (demo.webm + poster, PLAN-SHOWCASE-MEDIA.md)
   js/ts/main.js                  # gebouwd bestand — niet met de hand aanpassen
 src/ts/main.ts                 # bron van de site-JS (menu + CI-history UI + perf-kaarten)
 playwright/
@@ -168,6 +171,7 @@ scripts/
   site-check.mjs               # live-site-preflight vóór de tests
   perf-report.mjs              # Lighthouse-rapporten → leesbare tabel op de console
   view-tests.mjs               # kijkmodus-wrapper voor video/trace per run
+  demo-video.mjs               # bouwt docs/media/demo.webm + poster uit de kijkmodus-opnames (e2e)
 lhci.config.json               # PERF-01: de Lighthouse-asserts (drempels uit TESTPLAN §5.2)
 eslint.config.mjs              # lint-regels, inclusief eslint-plugin-playwright
 .htmlvalidate.json             # HTML-validatie-regels
@@ -239,7 +243,7 @@ suite; de datasuite heeft geen browser nodig, dus hij faalt vóór de browserdow
 | [BESTPRACTICES.md](Project-documentation/BESTPRACTICES.md) | ISTQB-, Playwright-methodiek en commentaarconventies |
 | [CI-OVERVIEW.md](Project-documentation/CI-OVERVIEW.md) | CI/CD in gewoon taalgebruik + bestandsgids |
 | [CI-PLAYWRIGHT-HISTORY.md](Project-documentation/CI-PLAYWRIGHT-HISTORY.md) | Technische CI-spec: schema's en verificatie |
-| [PLAN-SHOWCASE-MEDIA.md](Project-documentation/PLAN-SHOWCASE-MEDIA.md) | Showcase-media: video's van de suite op de portfolio (volgende stap) |
+| [PLAN-SHOWCASE-MEDIA.md](Project-documentation/PLAN-SHOWCASE-MEDIA.md) | Showcase-media: de doorlopende demo-video + poster van de e2e-flows op automation.html (lokaal uitgevoerd; live-embed na deploy) |
 | [AGENTS.md](AGENTS.md) | Werkwijze en commitconventies voor agenten |
 
 Afgeronde reviews en plannen staan in `Project-documentation/Obselete/` — waaronder `PLAN-CI-HISTORY-TESTS.md`, `PLAN-DEPENDENCY-UPGRADES.md`, `PLAN-CONTACT-SUBMIT-GUARD.md`, `PLAN-HERO-SOFT-3D.md`, `PLAN-REVIEW-REMEDIATION.md`, `TEST-SUITE-STATUS.md` en de tijdelijke plannotitie `plan.md`.

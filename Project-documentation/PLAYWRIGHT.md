@@ -45,6 +45,7 @@ network mocking, CI-ready configuratie).
 │   ├── ci-summary.mjs        # Playwright JSON-report → CI-history JSON
 │   ├── site-check.mjs        # preflight van de live site vóór de suite
 │   ├── view-tests.mjs        # de kijkmodus-wrapper (PW_VIEW) achter npm run test:localVideo
+│   ├── demo-video.mjs        # bouwt docs/media/demo.webm + demo.png uit de kijkmodus-opnames
 │   └── perf-report.mjs       # PERF-01: de Lighthouse-rapporten → leesbare tabel op de console
 ├── docs/                   # STATISCHE WEBSITE (root van de site)
 │   ├── index.html            # Home pagina
@@ -60,6 +61,7 @@ network mocking, CI-ready configuratie).
 │   ├── robots.txt
 │   ├── css/style.css
 │   ├── data/playwright-history.json # CI-history data voor automation.html
+│   ├── media/                    # showcase-media: de doorlopende demo (demo.webm + poster, PLAN-SHOWCASE-MEDIA.md)
 │   ├── images/
 │   └── js/ts/main.js         # gebouwd bestand (output van tsconfig.site.json, geladen door site)
 ├── src/
@@ -446,7 +448,8 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
   http://127.0.0.1:8080/` + eigen `webServer`). De vaste help-config staat in
   de repo; de standaardconfig blijft op live staan.
 - `webServer` (alleen in `playwright.local.config.ts`): `npx http-server docs
-  -p 8080 -s`, auto-start, `reuseExistingServer: !CI`
+  -p 8080 -s`, auto-start, `reuseExistingServer: !CI`. Hetzelfde `docs/`-root
+  en poort 8080 start ook handmatig via `npm run serve`.
 - Reporter: HTML → `./playwright/playwright-report`; JSON →
   `./playwright/test-results/report.json`
 - Op failure: screenshot; op retry: trace; op failure: video (retained)
@@ -481,6 +484,8 @@ Statische site. Elke `.html` is een zelfstandige pagina. Belangrijkste punten:
 | `npm run validate:html`   | `html-validate "docs/*.html"` (testcase HTML-01)          |
 | `npm run check`           | typecheck + lint + html-validate, in één keer             |
 | `npm run check:site`      | live pagina's vóór de suite op HTTP 200 controleren       |
+| `npm run serve`           | lokale webserver op poort 8080 (`http-server docs -p 8080 -s`), voor handmatig werk aan `docs/` |
+| `npm run demo:video`      | bouwt `docs/media/demo.webm` + poster uit de kijkmodus-opnames (e2e) in normaal tempo |
 | `npm run test:ci-summary` | **CIH-06/07/09/10 + SEC-02/SEC-04** — de datasuite op `scripts/ci-summary.mjs`, de preflight `scripts/site-check.mjs`, de kijkmodus-wrapper `scripts/view-tests.mjs` en de site-publicatie, zonder browser, via `playwright.unit.config.ts` (24 tests) |
 | `npm test`                | `playwright test` (alle tests, live site)                 |
 | `npm run test:browsers`   | de matrix in `firefox` + `webkit` tegen de live site       |
@@ -528,8 +533,9 @@ npm run build               # TS: site-JS → docs/js/ts, al het rest type-check
 > ```
 >
 > `webServer` start de server zelf (`reuseExistingServer: !CI`); een handmatige
-> `npx http-server docs -p 8080 -s` is dus alleen nodig als je de server wil
-> hergebruiken tussen runs door. De config schrijft dezelfde reports als de
+> `npm run serve` (hetzelfde `docs/`-root en poort 8080) is dus alleen nodig
+> als je de server wil hergebruiken tussen runs door. De config schrijft dezelfde
+> reports als de
 > standaardconfig: HTML (`playwright/playwright-report/`) én JSON
 > (`playwright/test-results/report.json`), beide `gitignore`-gebied.
 >
@@ -588,6 +594,7 @@ kan ook: `npm run test:localUi` (UI mode met watch mode) of `--debug`
   `data/playwright-history.json`; die file moet in de repo bestaan om 404
   console errors te voorkomen. De UI mag geen console errors loggen bij een
   ontbrekende, ongeldige of lege history-response.
+- **Showcase-media (`docs/media/`):** `PLAN-SHOWCASE-MEDIA.md` — de showcase is één doorlopende opname (`docs/media/demo.webm`, 19,68 s, 800×450) plus poster (`docs/media/demo.png`) uit de kijkmodus-opnames van de zes e2e-flows: `npm run test:localVideo -- --project=chromium e2e`, daarna `npm run demo:video`. Het script `scripts/demo-video.mjs` speelt de chromium-clips op een stage-pagina en maakt de opname met `page.screencast` in normaal tempo. De embed staat op `automation.html`; de live-embed na deploy is nog te verifiëren.
 - **TypeScript strict mode**; `noEmitOnError: true`; `noEmit: true` in
   `tsconfig.json` → de gezende `tsc`-run **type-checkt alleen** (no `dist/`
   output). `tsconfig.site.json` overrules met `noEmit: false` voor de site-JS.
@@ -614,7 +621,7 @@ kan ook: `npm run test:localUi` (UI mode met watch mode) of `--debug`
   (7 viewports), `NAV_BREAKPOINT` (850), `COMPACT_BREAKPOINT` (500),
   `NAV_LINK_TEST_IDS`, `SITE_BASE_URL`, `TITLE_PREFIX`, de titel- en
   description-lengtegrenzen, `ROBOTS_CONTENT`, de OG-waarden, `SITEMAP_PAGES` (8),
-  `NON_SITEMAP_PAGES` (2), `SITE_ASSETS` (5) en `LOCAL_IMAGE_SOURCES` (leeg). De grenswaarden zijn
+  `NON_SITEMAP_PAGES` (2), `SITE_ASSETS` (7; inclusief de twee demo-assets) en `LOCAL_IMAGE_SOURCES` (leeg). De grenswaarden zijn
   gemeten op de 10 pagina's.
 - De website is **Nederlands**; test-namen en UI-teksten zijn dus in het
   Nederlands.
@@ -759,5 +766,5 @@ dezelfde wijziging** als de oorzaak, niet later.
 
 De screenshot vernieuw je met een element-screenshot van
 `section[aria-label="Testresultaten"]` op `http://127.0.0.1:8080/automation.html`
-(2× resolutie), met `npx http-server docs -p 8080 -s` als lokale server. Laat de
+(2× resolutie), met `npm run serve` als lokale server. Laat de
 vaste site-header weg: die overlapt de kaarten in een element-screenshot.

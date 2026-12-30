@@ -310,6 +310,8 @@ export const SITE_ASSETS = [
   "data/playwright-history.json",
   "robots.txt",
   "sitemap.xml",
+  "media/demo.png",
+  "media/demo.webm",
 ] as const;
 
 /** IMG-01: de site bevat geen lokale afbeeldingsbronnen. */

@@ -133,15 +133,26 @@ export class ContentIntegrityPage extends BasePage {
 
   /**
    * IMG-01: elke interne referentie in de markup (`img[src]`, `link[href]`,
-   * `script[src]`) is een bekend site-bestand. De lege favicon-data-URI
-   * (`href="data:,"`) is een bewuste placeholder en dus toegestaan.
+   * `script[src]`, `video[src]`/`video[poster]` en `source[src]`) is een bekend
+   * site-bestand. De lege favicon-data-URI (`href="data:,"`) is een bewuste
+   * placeholder en dus toegestaan.
    */
   async expectAssetReferences(knownAssets: readonly string[]): Promise<void> {
     const offenders = await this.page.evaluate(
       (known: string[]) => {
         const allowed = new Set([...known, "data:,"]);
-        return [...document.querySelectorAll("img[src], link[href], script[src]")]
-          .map((el) => el.getAttribute("src") ?? el.getAttribute("href") ?? "")
+        return [
+          ...document.querySelectorAll(
+            "img[src], link[href], script[src], video[poster], video[src], source[src]",
+          ),
+        ]
+          .map(
+            (el) =>
+              el.getAttribute("src") ??
+              el.getAttribute("href") ??
+              el.getAttribute("poster") ??
+              "",
+          )
           .filter((ref) => ref !== "" && !ref.startsWith("#"))
           .filter((ref) => !/^https?:\/\//.test(ref))
           .filter((ref) => !allowed.has(ref.replace(/^\.\/+/, "")));
