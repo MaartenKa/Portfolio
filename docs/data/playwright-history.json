@@ -1,8 +1,26 @@
 {
   "schemaVersion": 2,
   "workflow": "playwright.yml",
-  "updated": "2026-12-30T23:43:26.486Z",
+  "updated": "2026-12-31T23:40:53.682Z",
   "runs": [
+    {
+      "runId": 53055823486,
+      "runNumber": 142,
+      "createdAt": "2026-12-31T23:40:53.682Z",
+      "event": "schedule",
+      "branch": "main",
+      "commit": "289ea03",
+      "conclusion": "success",
+      "total": 537,
+      "passed": 537,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 6,
+      "suiteTests": 543,
+      "passRate": 100,
+      "durationMs": 387087,
+      "runUrl": "https://github.com/MaartenKa/Portfolio/actions/runs/53055823486"
+    },
     {
       "runId": 52863122670,
       "runNumber": 141,
@@ -524,24 +542,6 @@
       "passRate": 100,
       "durationMs": 446478,
       "runUrl": "https://github.com/MaartenKa/Portfolio/actions/runs/47457776208"
-    },
-    {
-      "runId": 47185815732,
-      "runNumber": 102,
-      "createdAt": "2026-12-03T19:58:58.247Z",
-      "event": "schedule",
-      "branch": "main",
-      "commit": "b4a78e6",
-      "conclusion": "success",
-      "total": 526,
-      "passed": 526,
-      "failed": 0,
-      "flaky": 0,
-      "skipped": 6,
-      "suiteTests": 532,
-      "passRate": 100,
-      "durationMs": 382191,
-      "runUrl": "https://github.com/MaartenKa/Portfolio/actions/runs/47185815732"
     }
   ]
 }
